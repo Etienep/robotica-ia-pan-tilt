@@ -27,11 +27,12 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 01 | [Placa conversa com o computador](testes/teste_01_placa/teste_01_placa.ino) | 11/12/2026 | ✅ ESP32-S3, 8 MB de PSRAM, LED verde piscando |
 | 02 | [Procurar redes Wi-Fi](testes/teste_02_wifi_redes/teste_02_wifi_redes.ino) | 11/12/2026 | ✅ 11 redes encontradas; rede 2.4 GHz de casa com sinal -73 |
 | 03 | [Conectar no Wi-Fi](testes/teste_03_wifi_conectar/teste_03_wifi_conectar.ino) | 11/12/2026 | ✅ Conectou e recebeu um endereço na rede local |
+| 04 | [LED pelo navegador (celular e computador)](testes/teste_04_wifi_led_celular/teste_04_wifi_led_celular.ino) | 11/12/2026 | ✅ Página com botões liga e desliga o LED da placa pelo Wi-Fi |
 
 > A senha do Wi-Fi **nunca** vai para este repositório. Nos arquivos ela aparece como `COLOQUE_SUA_SENHA_AQUI`.
 
 ## Situação da montagem
 
 - ✅ Cabeça girando para os lados montada (1 servo).
-- ✅ Placa ESP32-S3 testada, com Wi-Fi funcionando.
+- ✅ Placa ESP32-S3 testada, com Wi-Fi funcionando e controle pelo celular (LED).
 - ⏳ Faltam: 2º servo SG90, jumpers macho-macho e fêmea-macho, solda dos pinos da telinha, cabo OTG curto (USB-C macho → USB-A fêmea) para a câmera, adaptador P4 para a fonte.

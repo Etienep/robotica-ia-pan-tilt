@@ -102,6 +102,7 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <tr><td>01</td><td>Placa conversa com o computador</td><td>11/12</td><td>✅ ESP32-S3, 8 MB de PSRAM, LED verde piscando.</td></tr>
 <tr><td>02</td><td>Procurar redes Wi-Fi</td><td>11/12</td><td>✅ 11 redes encontradas; Etienestarlink2g com sinal -73 (médio).</td></tr>
 <tr><td>03</td><td>Conectar no Wi-Fi de casa</td><td>11/12</td><td>✅ Conectou. Endereço da placa: <b>192.168.1.118</b>.</td></tr>
+<tr><td>04</td><td>LED pelo navegador (celular e computador)</td><td>11/12</td><td>✅ A página em <b>http://192.168.1.118</b> liga e desliga o LED da placa pelo Wi-Fi, no computador e no celular.</td></tr>
 </table>
 <details style="margin:8px 0"><summary><b>Código do teste 01</b> (teste_01_placa)</summary><pre>// Teste 01 - A placa conversa com o computador
 // Placa: ESP32S3 Dev Module | Porta: COM7 | Flash 16MB | PSRAM OPI | 115200 baud
@@ -183,7 +184,71 @@ void setup() {
 
 void loop() {}
 </pre></details>
-<div class="box nao"><b>Senha do Wi-Fi</b>Nos arquivos salvos a senha fica como COLOQUE_SUA_SENHA_AQUI. Troque só na hora de gravar e não envie a senha para o GitHub.</div>
+<details style="margin:8px 0"><summary><b>Código do teste 04</b> (teste_04_wifi_led_celular)</summary><pre>// Teste 04 - Controlar o LED da placa pelo navegador (celular ou computador)
+// Troque a senha antes de gravar. Nao envie a senha para o GitHub.
+// Depois de gravar, abra no navegador o endereco que aparece no Serial Monitor.
+
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+
+const char* REDE  = &quot;Etienestarlink2g&quot;;
+const char* SENHA = &quot;COLOQUE_SUA_SENHA_AQUI&quot;;
+
+WebServer servidor(80);
+bool ledLigado = false;
+
+const char PAGINA[] PROGMEM = R&quot;HTML(
+&lt;!DOCTYPE html&gt;&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Robo&lt;/title&gt;
+&lt;style&gt;
+body{font-family:sans-serif;text-align:center;background:#111;color:#eee;margin:0;padding:30px}
+button{font-size:26px;width:80%;max-width:320px;padding:22px;margin:12px;border:0;border-radius:14px}
+.on{background:#2ea043;color:#fff}.off{background:#555;color:#fff}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;Robo ESP32-S3&lt;/h1&gt;
+&lt;p&gt;LED da placa: &lt;b id=&quot;st&quot;&gt;?&lt;/b&gt;&lt;/p&gt;
+&lt;button class=&quot;on&quot; onclick=&quot;go(&#x27;/ligar&#x27;)&quot;&gt;Ligar LED&lt;/button&gt;
+&lt;button class=&quot;off&quot; onclick=&quot;go(&#x27;/desligar&#x27;)&quot;&gt;Desligar LED&lt;/button&gt;
+&lt;script&gt;
+function go(u){fetch(u).then(r=&gt;r.text()).then(t=&gt;document.getElementById(&#x27;st&#x27;).textContent=t)}
+go(&#x27;/estado&#x27;);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+)HTML&quot;;
+
+void mostrarPagina()  { servidor.send_P(200, &quot;text/html&quot;, PAGINA); }
+void ligar()          { ledLigado = true;  rgbLedWrite(48, 0, 40, 0); servidor.send(200, &quot;text/plain&quot;, &quot;ligado&quot;);    Serial.println(&quot;LED ligado pelo navegador&quot;); }
+void desligar()       { ledLigado = false; rgbLedWrite(48, 0, 0, 0);  servidor.send(200, &quot;text/plain&quot;, &quot;desligado&quot;); Serial.println(&quot;LED desligado pelo navegador&quot;); }
+void estado()         { servidor.send(200, &quot;text/plain&quot;, ledLigado ? &quot;ligado&quot; : &quot;desligado&quot;); }
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  rgbLedWrite(48, 0, 0, 0);
+  Serial.print(&quot;Conectando em &quot;);
+  Serial.println(REDE);
+  WiFi.begin(REDE, SENHA);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(&quot;.&quot;);
+  }
+  Serial.println();
+  Serial.println(&quot;Conectado!&quot;);
+  Serial.print(&quot;Abra no navegador: http://&quot;);
+  Serial.println(WiFi.localIP());
+
+  servidor.on(&quot;/&quot;, mostrarPagina);
+  servidor.on(&quot;/ligar&quot;, ligar);
+  servidor.on(&quot;/desligar&quot;, desligar);
+  servidor.on(&quot;/estado&quot;, estado);
+  servidor.begin();
+}
+
+void loop() {
+  servidor.handleClient();
+}
+</pre></details>
+<div class="box nao"><b>Senha do Wi-Fi</b>Nos arquivos salvos a senha fica como COLOQUE_SUA_SENHA_AQUI. Troque só na hora de gravar e não envie a senha para o GitHub. Atenção: o Arduino IDE salva sozinho, então a senha digitada fica gravada no arquivo do seu computador.</div>
 </section>
 
 <section class="card">
