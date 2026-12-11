@@ -13,6 +13,8 @@ Testes:
   02 teste_02_wifi_redes     11/12/2026  OK  11 redes; Etienestarlink2g sinal -73
   03 teste_03_wifi_conectar  11/12/2026  OK  conectou, IP 192.168.1.118
   04 teste_04_wifi_led_celular 11/12/2026 OK  pagina no navegador liga/desliga o LED (computador e celular)
+  05 teste_05_motor_celular   11/12/2026 PREPARADO  girar a cabeca pelo celular (aguardando jumpers macho-macho)
+  06 teste_06_conversar_com_ia 11/12/2026 PREPARADO  placa pergunta ao Claude pela internet (aguardando chave de API)
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 

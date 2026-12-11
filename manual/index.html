@@ -103,6 +103,8 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <tr><td>02</td><td>Procurar redes Wi-Fi</td><td>11/12</td><td>✅ 11 redes encontradas; Etienestarlink2g com sinal -73 (médio).</td></tr>
 <tr><td>03</td><td>Conectar no Wi-Fi de casa</td><td>11/12</td><td>✅ Conectou. Endereço da placa: <b>192.168.1.118</b>.</td></tr>
 <tr><td>04</td><td>LED pelo navegador (celular e computador)</td><td>11/12</td><td>✅ A página em <b>http://192.168.1.118</b> liga e desliga o LED da placa pelo Wi-Fi, no computador e no celular.</td></tr>
+<tr><td>05</td><td>Girar a cabeça pelo celular</td><td>11/12</td><td>⏳ Programa pronto. Falta ligar o motor (precisa dos jumpers macho-macho).</td></tr>
+<tr><td>06</td><td>Placa conversa com a IA</td><td>11/12</td><td>⏳ Programa pronto. Falta a chave de API da Anthropic.</td></tr>
 </table>
 <details style="margin:8px 0"><summary><b>Código do teste 01</b> (teste_01_placa)</summary><pre>// Teste 01 - A placa conversa com o computador
 // Placa: ESP32S3 Dev Module | Porta: COM7 | Flash 16MB | PSRAM OPI | 115200 baud
@@ -248,6 +250,218 @@ void loop() {
   servidor.handleClient();
 }
 </pre></details>
+<details style="margin:8px 0"><summary><b>Código do teste 05</b> (teste_05_motor_celular)</summary><pre>// Teste 05 - Girar a cabeca (motor 1) pelo celular
+// Troque a senha antes de gravar. Nao envie a senha para o GitHub.
+//
+// Ligacao do motor 1 (com o cabo de extensao + 3 jumpers macho-macho):
+//   fio preto  (marrom do motor)  -&gt; borne GND
+//   fio vermelho                  -&gt; borne 5V
+//   fio branco (laranja do motor) -&gt; borne 4
+// Nao precisa instalar biblioteca: o motor e controlado direto pelo pino.
+
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+
+const char* REDE  = &quot;Etienestarlink2g&quot;;
+const char* SENHA = &quot;COLOQUE_SUA_SENHA_AQUI&quot;;
+
+const int PINO_MOTOR = 4;
+const int ANG_MIN = 10;     // limites de seguranca (evita bater no fim do curso)
+const int ANG_MAX = 170;
+
+WebServer servidor(80);
+int anguloAtual = 90;
+
+// Converte angulo (0-180) em pulso de 500 a 2400 microssegundos (padrao SG90)
+void moverMotor(int angulo) {
+  angulo = constrain(angulo, ANG_MIN, ANG_MAX);
+  int pulso = map(angulo, 0, 180, 500, 2400);
+  uint32_t duty = (uint32_t)pulso * 16384 / 20000;   // 50 Hz, 14 bits
+  ledcWrite(PINO_MOTOR, duty);
+  anguloAtual = angulo;
+  Serial.print(&quot;Angulo: &quot;);
+  Serial.println(anguloAtual);
+}
+
+const char PAGINA[] PROGMEM = R&quot;HTML(
+&lt;!DOCTYPE html&gt;&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Cabeca do robo&lt;/title&gt;
+&lt;style&gt;
+body{font-family:sans-serif;text-align:center;background:#111;color:#eee;margin:0;padding:24px}
+input[type=range]{width:90%;max-width:420px;height:40px}
+button{font-size:22px;padding:16px 22px;margin:8px;border:0;border-radius:12px;background:#2f6fd6;color:#fff}
+#v{font-size:48px;font-weight:bold}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;Cabeca do robo&lt;/h1&gt;
+&lt;div id=&quot;v&quot;&gt;90&lt;/div&gt;&lt;div&gt;graus&lt;/div&gt;
+&lt;input type=&quot;range&quot; id=&quot;s&quot; min=&quot;10&quot; max=&quot;170&quot; value=&quot;90&quot; oninput=&quot;mover(this.value)&quot;&gt;
+&lt;div&gt;
+&lt;button onclick=&quot;mover(45)&quot;&gt;Esquerda&lt;/button&gt;
+&lt;button onclick=&quot;mover(90)&quot;&gt;Meio&lt;/button&gt;
+&lt;button onclick=&quot;mover(135)&quot;&gt;Direita&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+let t;
+function mover(a){document.getElementById(&#x27;v&#x27;).textContent=a;document.getElementById(&#x27;s&#x27;).value=a;
+clearTimeout(t);t=setTimeout(()=&gt;fetch(&#x27;/angulo?v=&#x27;+a),60)}
+fetch(&#x27;/estado&#x27;).then(r=&gt;r.text()).then(a=&gt;{document.getElementById(&#x27;v&#x27;).textContent=a;document.getElementById(&#x27;s&#x27;).value=a});
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+)HTML&quot;;
+
+void mostrarPagina() { servidor.send_P(200, &quot;text/html&quot;, PAGINA); }
+void angulo() {
+  if (servidor.hasArg(&quot;v&quot;)) moverMotor(servidor.arg(&quot;v&quot;).toInt());
+  servidor.send(200, &quot;text/plain&quot;, String(anguloAtual));
+}
+void estado() { servidor.send(200, &quot;text/plain&quot;, String(anguloAtual)); }
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  ledcAttach(PINO_MOTOR, 50, 14);   // sinal de servo: 50 vezes por segundo
+  moverMotor(90);                   // comeca no meio
+
+  Serial.print(&quot;Conectando em &quot;);
+  Serial.println(REDE);
+  WiFi.begin(REDE, SENHA);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(&quot;.&quot;);
+  }
+  Serial.println();
+  Serial.print(&quot;Abra no navegador: http://&quot;);
+  Serial.println(WiFi.localIP());
+
+  servidor.on(&quot;/&quot;, mostrarPagina);
+  servidor.on(&quot;/angulo&quot;, angulo);
+  servidor.on(&quot;/estado&quot;, estado);
+  servidor.begin();
+}
+
+void loop() {
+  servidor.handleClient();
+}
+</pre></details>
+<details style="margin:8px 0"><summary><b>Código do teste 06</b> (teste_06_conversar_com_ia)</summary><pre>// Teste 06 - A placa conversa com a IA (Claude) pela internet
+// Troque a senha do Wi-Fi e a chave de API antes de gravar.
+// NUNCA envie a chave de API para o GitHub nem mostre em fotos: ela gasta creditos da sua conta.
+//
+// Como usar: grave, abra o Serial Monitor (115200), escreva uma pergunta
+// na caixa de cima e aperte Enter. A resposta aparece embaixo.
+
+#include &lt;WiFi.h&gt;
+#include &lt;WiFiClientSecure.h&gt;
+#include &lt;HTTPClient.h&gt;
+
+const char* REDE    = &quot;Etienestarlink2g&quot;;
+const char* SENHA   = &quot;COLOQUE_SUA_SENHA_AQUI&quot;;
+const char* API_KEY = &quot;COLOQUE_SUA_CHAVE_DE_API_AQUI&quot;;   // comeca com sk-ant-
+const char* MODELO  = &quot;claude-haiku-5-5&quot;;                // modelo rapido e barato
+
+// Prepara um texto para ir dentro do JSON (escapa aspas, barras e quebras de linha)
+String escaparJson(const String&amp; s) {
+  String r;
+  for (size_t i = 0; i &lt; s.length(); i++) {
+    char c = s[i];
+    if (c == &#x27;&quot;&#x27;) r += &quot;\\\&quot;&quot;;
+    else if (c == &#x27;\\&#x27;) r += &quot;\\\\&quot;;
+    else if (c == &#x27;\n&#x27;) r += &quot;\\n&quot;;
+    else if (c == &#x27;\r&#x27;) continue;
+    else r += c;
+  }
+  return r;
+}
+
+// Pega o texto da resposta: o que vem depois de &quot;text&quot;:&quot; ate a aspa que fecha
+String extrairTexto(const String&amp; json) {
+  int i = json.indexOf(&quot;\&quot;text\&quot;:\&quot;&quot;);
+  if (i &lt; 0) return &quot;&quot;;
+  i += 8;
+  String r;
+  while (i &lt; (int)json.length()) {
+    char c = json[i];
+    if (c == &#x27;\\&#x27; &amp;&amp; i + 1 &lt; (int)json.length()) {
+      char n = json[i + 1];
+      if (n == &#x27;n&#x27;) r += &#x27;\n&#x27;;
+      else if (n == &#x27;t&#x27;) r += &#x27; &#x27;;
+      else if (n == &#x27;u&#x27; &amp;&amp; i + 5 &lt; (int)json.length()) {   // caracteres especiais
+        long cp = strtol(json.substring(i + 2, i + 6).c_str(), NULL, 16);
+        if (cp &lt; 0x80) r += (char)cp;
+        else if (cp &lt; 0x800) { r += (char)(0xC0 | (cp &gt;&gt; 6)); r += (char)(0x80 | (cp &amp; 0x3F)); }
+        else { r += (char)(0xE0 | (cp &gt;&gt; 12)); r += (char)(0x80 | ((cp &gt;&gt; 6) &amp; 0x3F)); r += (char)(0x80 | (cp &amp; 0x3F)); }
+        i += 6;
+        continue;
+      }
+      else r += n;
+      i += 2;
+      continue;
+    }
+    if (c == &#x27;&quot;&#x27;) break;
+    r += c;
+    i++;
+  }
+  return r;
+}
+
+String perguntarIA(const String&amp; pergunta) {
+  WiFiClientSecure cliente;
+  cliente.setInsecure();   // teste: nao confere o certificado do site
+  HTTPClient http;
+  http.setTimeout(30000);
+  if (!http.begin(cliente, &quot;https://api.anthropic.com/v1/messages&quot;)) return &quot;Erro: nao abriu a conexao.&quot;;
+  http.addHeader(&quot;content-type&quot;, &quot;application/json&quot;);
+  http.addHeader(&quot;x-api-key&quot;, API_KEY);
+  http.addHeader(&quot;anthropic-version&quot;, &quot;2023-06-01&quot;);
+
+  String corpo = String(&quot;{\&quot;model\&quot;:\&quot;&quot;) + MODELO + &quot;\&quot;,\&quot;max_tokens\&quot;:300,&quot;
+    &quot;\&quot;system\&quot;:\&quot;Voce e o cerebro de um pequeno robo feito com uma placa ESP32-S3. &quot;
+    &quot;Responda sempre em portugues do Brasil, de forma curta e simpatica (no maximo 3 frases).\&quot;,&quot;
+    &quot;\&quot;messages\&quot;:[{\&quot;role\&quot;:\&quot;user\&quot;,\&quot;content\&quot;:\&quot;&quot; + escaparJson(pergunta) + &quot;\&quot;}]}&quot;;
+
+  int codigo = http.POST(corpo);
+  String resposta = http.getString();
+  http.end();
+
+  if (codigo != 200) {
+    return &quot;Erro &quot; + String(codigo) + &quot;: &quot; + resposta.substring(0, 300);
+  }
+  String texto = extrairTexto(resposta);
+  if (texto.length() == 0) texto = &quot;Resposta vazia: &quot; + resposta.substring(0, 300);
+  return texto;
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  Serial.print(&quot;Conectando em &quot;);
+  Serial.println(REDE);
+  WiFi.begin(REDE, SENHA);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(&quot;.&quot;);
+  }
+  Serial.println();
+  Serial.println(&quot;Conectado! Escreva uma pergunta na caixa do Serial Monitor e aperte Enter.&quot;);
+}
+
+void loop() {
+  if (Serial.available()) {
+    String pergunta = Serial.readStringUntil(&#x27;\n&#x27;);
+    pergunta.trim();
+    if (pergunta.length() == 0) return;
+    Serial.println();
+    Serial.print(&quot;Voce: &quot;);
+    Serial.println(pergunta);
+    Serial.println(&quot;Pensando...&quot;);
+    String resposta = perguntarIA(pergunta);
+    Serial.print(&quot;Robo: &quot;);
+    Serial.println(resposta);
+    Serial.println(&quot;----&quot;);
+  }
+}
+</pre></details>
+<div class="box nao"><b>Chave de API</b>A chave da Anthropic (começa com sk-ant-) é como uma senha que gasta créditos da sua conta. Nos arquivos ela fica como COLOQUE_SUA_CHAVE_DE_API_AQUI. Nunca mostre em fotos nem envie para o GitHub.</div>
 <div class="box nao"><b>Senha do Wi-Fi</b>Nos arquivos salvos a senha fica como COLOQUE_SUA_SENHA_AQUI. Troque só na hora de gravar e não envie a senha para o GitHub. Atenção: o Arduino IDE salva sozinho, então a senha digitada fica gravada no arquivo do seu computador.</div>
 </section>
 

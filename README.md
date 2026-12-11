@@ -28,8 +28,10 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 02 | [Procurar redes Wi-Fi](testes/teste_02_wifi_redes/teste_02_wifi_redes.ino) | 11/12/2026 | ✅ 11 redes encontradas; rede 2.4 GHz de casa com sinal -73 |
 | 03 | [Conectar no Wi-Fi](testes/teste_03_wifi_conectar/teste_03_wifi_conectar.ino) | 11/12/2026 | ✅ Conectou e recebeu um endereço na rede local |
 | 04 | [LED pelo navegador (celular e computador)](testes/teste_04_wifi_led_celular/teste_04_wifi_led_celular.ino) | 11/12/2026 | ✅ Página com botões liga e desliga o LED da placa pelo Wi-Fi |
+| 05 | [Girar a cabeça pelo celular](testes/teste_05_motor_celular/teste_05_motor_celular.ino) | 11/12/2026 | ⏳ Programa pronto; aguardando os jumpers para ligar o motor |
+| 06 | [Placa conversa com a IA (Claude)](testes/teste_06_conversar_com_ia/teste_06_conversar_com_ia.ino) | 11/12/2026 | ⏳ Programa pronto; aguardando a chave de API |
 
-> A senha do Wi-Fi **nunca** vai para este repositório. Nos arquivos ela aparece como `COLOQUE_SUA_SENHA_AQUI`.
+> A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.
 
 ## Situação da montagem
 
