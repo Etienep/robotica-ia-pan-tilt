@@ -1,0 +1,4 @@
+# Arquivos com senhas ou chaves nunca vão para o GitHub
+secrets.h
+segredos.h
+*.env

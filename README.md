@@ -1,0 +1,37 @@
+# Robótica com IA: cabeça pan-tilt com ESP32-S3
+
+Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 micro servos SG90), controlada por uma placa **ESP32-S3**, com telinha OLED e câmera USB, para depois conversar com uma IA.
+
+## Onde está cada coisa
+
+| Pasta | O que tem |
+|---|---|
+| [`manual/`](manual/) | Manual ilustrado com desenho 3D animado (abra `manual/index.html` no navegador). Fotos das peças reais em `manual/img/`. |
+| [`testes/`](testes/) | Um programa do Arduino IDE para cada teste, na ordem em que foram feitos, e o diário (`DIARIO.txt`). |
+
+## Configuração usada no Arduino IDE
+
+- Arduino IDE 2.3.4 + pacote **esp32 by Espressif Systems 3.3.12**
+- Board: **ESP32S3 Dev Module** · Port: **COM7** · Flash Size: **16MB** · PSRAM: **OPI PSRAM**
+- Serial Monitor: **115200 baud**
+
+### Entradas USB-C da placa (ela não tem as letras impressas)
+
+- **COM** (gravar programas): ao lado dos pinos 19 e 20 e do chip quadradinho. No Windows: `USB-Enhanced-SERIAL CH343 (COM7)`.
+- **USB** (câmera, no futuro): ao lado dos pinos 14 e 5Vin. No Windows: `Dispositivo Serial USB (COM6)`, VID_303A.
+
+## Diário de testes
+
+| Nº | Teste | Data | Resultado |
+|---|---|---|---|
+| 01 | [Placa conversa com o computador](testes/teste_01_placa/teste_01_placa.ino) | 11/12/2026 | ✅ ESP32-S3, 8 MB de PSRAM, LED verde piscando |
+| 02 | [Procurar redes Wi-Fi](testes/teste_02_wifi_redes/teste_02_wifi_redes.ino) | 11/12/2026 | ✅ 11 redes encontradas; rede 2.4 GHz de casa com sinal -73 |
+| 03 | [Conectar no Wi-Fi](testes/teste_03_wifi_conectar/teste_03_wifi_conectar.ino) | 11/12/2026 | ✅ Conectou e recebeu um endereço na rede local |
+
+> A senha do Wi-Fi **nunca** vai para este repositório. Nos arquivos ela aparece como `COLOQUE_SUA_SENHA_AQUI`.
+
+## Situação da montagem
+
+- ✅ Cabeça girando para os lados montada (1 servo).
+- ✅ Placa ESP32-S3 testada, com Wi-Fi funcionando.
+- ⏳ Faltam: 2º servo SG90, jumpers macho-macho e fêmea-macho, solda dos pinos da telinha, cabo OTG curto (USB-C macho → USB-A fêmea) para a câmera, adaptador P4 para a fonte.

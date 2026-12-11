@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montagem do pan-tilt em 3D</title>
+<meta name="claude:search" content="Manual em português, com fotos das peças reais e desenho 3D animado, para montar um suporte que gira e inclina feito para micro servos SG90. Cada passo mostra as peças se movendo até o lugar, com etiquetas, e dá para girar o desenho com o dedo. Começa com um motor só (giro para os lados) e mostra depois como acrescentar o segundo.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#151514);--card:light-dark(#fff,#20201e);--ink:light-dark(#1c1c1a,#ecebe6);--mut:light-dark(#5c5b56,#a8a7a1);--line:light-dark(#e2e0da,#33322e);--acc:light-dark(#0f6e56,#5dcaa5);--accbg:light-dark(#e1f5ee,#0c2e25);--warnbg:light-dark(#faeeda,#3a2a10);--badbg:light-dark(#fcebeb,#3a1616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:16px 14px 50px}
+h1{font-size:24px;line-height:1.2;margin:4px 0 4px}
+.sub{color:var(--mut);font-size:15px;margin:0 0 12px}
+.fig{position:relative;background:#fbfaf6;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;height:min(60vh,450px)}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#6b6a64;background:#fbfaf6cc;padding:2px 6px;border-radius:6px}
+.tag{position:absolute;right:10px;top:8px;font-size:13px;font-weight:600;color:#633806;background:#faeeda;padding:3px 8px;border-radius:6px;display:none}
+.nav{display:flex;gap:8px;align-items:center;margin:12px 0}
+.nav button{font:inherit;font-weight:600;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.nav button.pri{background:var(--acc);color:light-dark(#fff,#04342c);border-color:var(--acc);flex:1}
+.nav button:disabled{opacity:.4}
+.parts{display:flex;gap:6px;margin:0 0 10px}.parts button{flex:1;font:inherit;font-weight:600;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.parts button.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.pills button{flex:none;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.pills button.on{background:var(--acc);color:light-dark(#fff,#04342c);border-color:var(--acc)}
+.pills button.later{border-style:dashed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.card h2{font-size:20px;margin:0 0 6px}
+.card ol{padding-left:22px;margin:6px 0}.card li{margin:5px 0}
+.fotos{display:flex;gap:8px;overflow-x:auto;margin:8px 0 10px}
+.fotos figure{margin:0;flex:none;width:118px}
+.fotos img{width:118px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.fotos figcaption{font-size:13px;color:var(--mut);line-height:1.3;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.peca{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.peca img{width:100%;height:130px;object-fit:cover;display:block}
+.peca p{margin:0;padding:8px 10px;font-size:15px;line-height:1.35}
+.peca b{display:block}
+.peca.nao{border-color:light-dark(#a32d2d,#f09595)}.peca.nao p{background:var(--badbg)}
+.box{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:16px}
+.ok{background:var(--accbg)}.aviso{background:var(--warnbg)}.nao{background:var(--badbg)}
+.box b{display:block}
+pre{background:#1e1e1e;color:#eaeaea;border-radius:10px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.45}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.calc label{font-size:14px;color:var(--mut)}
+.calc input{width:100%;font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.res{font-weight:700;font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Montagem com as suas peças, em 3D</h1>
+<p class="sub">Feito a partir das suas fotos. Agora com <b>um motor só</b>: a cabeça gira para os lados. Os passos com borda tracejada são para quando o segundo motor chegar. <b>Novidade:</b> a placa ESP32-S3 e a câmera chegaram; a ligação delas está na <b>Parte 2</b> do desenho.</p>
+
+<div class="parts" id="parts"><button data-p="0" class="on">Parte 1 · Cabeça</button><button data-p="1">Parte 2 · Placa e fios</button></div>
+<div class="fig" id="fig"><canvas id="cv" aria-label="Desenho 3D da montagem"></canvas><span class="hint">arraste para girar</span><span class="tag" id="tag">para depois (2º motor)</span></div>
+
+<div class="nav"><button id="prev">Voltar</button><button id="again">Repetir</button><button id="next" class="pri">Próximo passo</button></div>
+<div class="pills" id="pills"></div>
+
+<section class="card" id="txt"></section>
+
+<section class="card">
+<h2>Peças que ainda faltam</h2>
+<table><tr><th>Peça</th><th>Para quê</th><th>Situação</th></tr>
+<tr><td>2º motorzinho SG90</td><td>Inclinar a cabeça (Parte 1, passos 8 e 9)</td><td>Falta</td></tr>
+<tr><td>Fonte de tomada 5V 3A</td><td>Energia para placa, motores e câmera</td><td><b>Já tem</b> (FNT-0503, 5V 3A, centro positivo)</td></tr>
+<tr><td>Adaptador P4 fêmea com borne</td><td>Ligar a fonte (Parte 2, passo 7)</td><td>Escolhido (kit de 10). Quando chegar, teste o encaixe do plugue da fonte</td></tr>
+<tr><td>Solda dos pininhos da telinha</td><td>Ligar a telinha (Parte 2, passo 4)</td><td>Falta soldar</td></tr>
+<tr><td>2 emendas de alavanca, 5 vias (tipo Wago 221-415)</td><td>Juntar todos os + e todos os − (Parte 2, passo 7)</td><td>Falta</td></tr>
+<tr><td>Jumpers macho-macho (uns 10)</td><td>Motores e câmera até os bornes</td><td>Falta</td></tr>
+<tr><td>Jumpers fêmea-macho (uns 10)</td><td>Telinha até os bornes</td><td>Falta</td></tr>
+<tr><td>Cabo OTG curto: USB-C macho → USB-A fêmea, com fio (uns 15 cm)</td><td>Ligar a câmera na entrada USB da placa. O adaptador pequeno é largo demais e bate no cabo da entrada COM, que fica colada ao lado</td><td>Falta</td></tr></table>
+<div class="box ok"><b>Quando chegar uma peça</b>Mande uma foto dela e o link deste manual no chat. Eu coloco a peça no desenho 3D com o passo a passo e a posição.</div>
+</section>
+<section class="card" id="chegou">
+<h2>Chegou: placa, câmera e cabos</h2>
+<p class="sub" style="margin-bottom:10px">Fotos das peças novas. A placa principal era o que faltava: agora dá para fazer os passos 1 a 7 inteiros.</p>
+<div class="grid">
+<div class="peca"><img src="img/esp32s3.jpg" alt="Placa ESP32-S3"><p><b>Placa ESP32-S3 (o cérebro)</b>Encaixa na placa dos bornes verdes. Tem 2 entradas USB-C: para gravar, use a <b>COM</b>.</p></div>
+<div class="peca"><img src="img/camera.jpg" alt="Câmera"><p><b>Câmera USB</b>Plaquinha com lente e conector branco. Vai em cima da plataforma A.</p></div>
+<div class="peca"><img src="img/cabo_usb_jst.jpg" alt="Cabo USB para conector branco"><p><b>Cabo USB → conector branco</b>Liga a câmera numa entrada USB comum (computador ou adaptador).</p></div>
+<div class="peca"><img src="img/cabo_jumpers.jpg" alt="Cabo de 4 fios com pontas pretas"><p><b>Cabo de 4 fios</b>Conector branco de um lado, 4 pontinhas pretas do outro.</p></div>
+<div class="peca"><img src="img/adaptador.jpg" alt="Adaptador USB-C"><p><b>Adaptador USB-C</b>Transforma uma entrada USB-C numa entrada USB grande.</p></div>
+<div class="peca"><img src="img/fonte5v.jpg" alt="Etiqueta da fonte"><p><b>Fonte de tomada 5V 3A</b>Serve! A etiqueta diz 5V e 3A, com o + no meio do plugue. Liga pelo adaptador P4 (Parte 2, passo 7).</p></div>
+<div class="peca"><img src="img/cabo_usbc.jpg" alt="Cabo USB-C"><p><b>Cabo USB-C</b>Liga a placa no computador para gravar os códigos.</p></div>
+</div>
+<div class="box aviso"><b>Qual entrada USB-C é qual (confirmado no seu computador)</b>A sua placa não tem as letrinhas COM e USB impressas. Pelo teste no Gerenciador de Dispositivos:<br>• <b>USB</b> (a da câmera, jeito 1) = a entrada ao lado dos pinos <b>14 e 5Vin</b>. No Windows ela aparece como <b>Dispositivo Serial USB (COM6)</b>, código VID_303A.<br>• <b>COM</b> (para gravar os códigos) = a outra entrada, ao lado dos pinos <b>19 e 20</b> e do chip quadradinho. No Windows ela aparece como <b>USB-Enhanced-SERIAL CH343 (COM7)</b>. É a <b>COM7</b> que você escolhe no Arduino IDE.<br>As portas COM3 e COM4 do seu computador são do Bluetooth: ignore.</div>
+<div class="box ok"><b>Placa testada e funcionando (11/12)</b>Arduino IDE 2.3.4 com o pacote <b>esp32 by Espressif 3.3.12</b>. Configuração usada: Board <b>ESP32S3 Dev Module</b> · Port <b>COM7</b> · Flash Size <b>16MB (128Mb)</b> · PSRAM <b>OPI PSRAM</b>. O Serial Monitor em <b>115200 baud</b> mostrou: chip <b>ESP32-S3</b> e <b>8 MB</b> de memória extra (PSRAM). O LED colorido (pino 48) pisca em verde. Teste de Wi-Fi: a placa encontrou 11 redes, entre elas a de casa (<b>Etienestarlink2g</b>, sinal -73, médio).</div>
+<div class="box ok"><b>Encaixar a placa nos bornes</b>Encaixe a placa ESP32-S3 na placa dos bornes verdes (ela foi feita para este modelo: "YD-ESP32-S3"). Confira se as letrinhas <b>3V3</b> e <b>RST</b> da placa ficam do mesmo lado das letrinhas 3V3 e RST da placa dos bornes. Empurre por igual, sem entortar os pinos.</div>
+</section>
+
+<section class="card" id="testes">
+<h2>Diário de testes</h2>
+<p class="sub" style="margin-bottom:10px">Cada teste fica salvo no seu computador em <b>Documentos\Arduino\robotica_ia</b>. No Arduino IDE: <b>File → Sketchbook → robotica_ia</b>.</p>
+<table><tr><th>Nº</th><th>Teste</th><th>Data</th><th>Resultado</th></tr>
+<tr><td>01</td><td>Placa conversa com o computador</td><td>11/12</td><td>✅ ESP32-S3, 8 MB de PSRAM, LED verde piscando.</td></tr>
+<tr><td>02</td><td>Procurar redes Wi-Fi</td><td>11/12</td><td>✅ 11 redes encontradas; Etienestarlink2g com sinal -73 (médio).</td></tr>
+<tr><td>03</td><td>Conectar no Wi-Fi de casa</td><td>11/12</td><td>✅ Conectou. Endereço da placa: <b>192.168.1.118</b>.</td></tr>
+</table>
+<details style="margin:8px 0"><summary><b>Código do teste 01</b> (teste_01_placa)</summary><pre>// Teste 01 - A placa conversa com o computador
+// Placa: ESP32S3 Dev Module | Porta: COM7 | Flash 16MB | PSRAM OPI | 115200 baud
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+}
+
+void loop() {
+  Serial.println(&quot;Ola! A ESP32 esta falando com o computador.&quot;);
+  Serial.print(&quot;Chip: &quot;);
+  Serial.println(ESP.getChipModel());
+  Serial.print(&quot;Memoria extra (PSRAM): &quot;);
+  Serial.print(ESP.getPsramSize() / 1024 / 1024);
+  Serial.println(&quot; MB&quot;);
+  rgbLedWrite(48, 0, 40, 0);   // LED verde
+  delay(1000);
+  rgbLedWrite(48, 0, 0, 0);    // apaga
+  delay(1000);
+}
+</pre></details>
+<details style="margin:8px 0"><summary><b>Código do teste 02</b> (teste_02_wifi_redes)</summary><pre>// Teste 02 - Procurar redes Wi-Fi (nao precisa de senha)
+// A ESP32 so enxerga redes de 2.4 GHz.
+
+#include &lt;WiFi.h&gt;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  WiFi.mode(WIFI_STA);
+}
+
+void loop() {
+  Serial.println(&quot;Procurando redes Wi-Fi...&quot;);
+  int n = WiFi.scanNetworks();
+  Serial.print(&quot;Redes encontradas: &quot;);
+  Serial.println(n);
+  for (int i = 0; i &lt; n; i++) {
+    Serial.print(i + 1);
+    Serial.print(&quot;) &quot;);
+    Serial.print(WiFi.SSID(i));
+    Serial.print(&quot;  sinal: &quot;);
+    Serial.println(WiFi.RSSI(i));
+  }
+  Serial.println(&quot;----&quot;);
+  delay(10000);
+}
+</pre></details>
+<details style="margin:8px 0"><summary><b>Código do teste 03</b> (teste_03_wifi_conectar)</summary><pre>// Teste 03 - Conectar na rede Wi-Fi de casa
+// Troque a senha antes de gravar. Nao envie a senha para o GitHub.
+
+#include &lt;WiFi.h&gt;
+
+const char* REDE  = &quot;Etienestarlink2g&quot;;
+const char* SENHA = &quot;COLOQUE_SUA_SENHA_AQUI&quot;;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  Serial.print(&quot;Conectando em &quot;);
+  Serial.println(REDE);
+  WiFi.begin(REDE, SENHA);
+  int tentativas = 0;
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; tentativas &lt; 40) {
+    delay(500);
+    Serial.print(&quot;.&quot;);
+    tentativas++;
+  }
+  Serial.println();
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println(&quot;Conectado!&quot;);
+    Serial.print(&quot;Endereco da placa na rede: &quot;);
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println(&quot;Nao conectou. Confira a senha.&quot;);
+  }
+}
+
+void loop() {}
+</pre></details>
+<div class="box nao"><b>Senha do Wi-Fi</b>Nos arquivos salvos a senha fica como COLOQUE_SUA_SENHA_AQUI. Troque só na hora de gravar e não envie a senha para o GitHub.</div>
+</section>
+
+<section class="card">
+<h2>O que dá para montar agora</h2>
+<table>
+<tr><th>Montagem</th><th>Precisa de</th><th>Dificuldade</th></tr>
+<tr><td><b>1. Cabeça girando para os lados</b> (passos 1 a 7)</td><td>Tudo já chegou. Só faltam os jumpers macho-macho, se o seu cabo não entrar direto no borne.</td><td>Fácil</td></tr>
+<tr><td><b>2. Girar a cabeça pelo celular</b></td><td>Só o código abaixo e o Wi-Fi de casa.</td><td>Fácil</td></tr>
+<tr><td><b>3. Telinha mostrando mensagens</b></td><td>A telinha OLED e 4 jumpers fêmea-macho.</td><td>Fácil</td></tr>
+<tr><td><b>4. Testar a câmera no computador</b></td><td>Câmera + cabo USB → conector branco.</td><td>Fácil</td></tr>
+<tr><td><b>5. Ver a câmera pelo celular, pela placa</b></td><td>Câmera ligada na placa + um programa diferente (não é o Arduino comum).</td><td>Difícil</td></tr>
+<tr><td><b>6. "O que você está vendo?"</b> A placa tira uma foto, pergunta ao Claude pela API e mostra a resposta na telinha.</td><td>Montagens 3, 4 e 5 prontas + chave de API.</td><td>Difícil</td></tr>
+</table>
+<div class="box aviso"><b>Ainda faltam</b>O 2º motorzinho (para inclinar), o adaptador P4 fêmea com borne (para usar a fonte de tomada) e jumpers (macho-macho e fêmea-macho).</div>
+</section>
+
+<section class="card">
+<h2>Montagem 2: girar pelo celular</h2>
+<p>Com o motor ligado no borne 4 (passo 1), envie este código. Troque o nome e a senha do Wi-Fi. A placa só funciona com Wi-Fi de <b>2,4 GHz</b>.</p>
+<pre>#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+const char* REDE  = "nome-do-wifi";
+const char* SENHA = "senha-do-wifi";
+
+WebServer site(80);
+Servo gira;
+
+const char PAGINA[] = R"x(
+&lt;meta name=viewport content="width=device-width"&gt;
+&lt;h2&gt;Cabeça&lt;/h2&gt;
+&lt;input type=range min=45 max=135 value=90 style="width:90%"
+ oninput="fetch('/a?v='+this.value)"&gt;
+)x";
+
+void setup() {
+  Serial.begin(115200);
+  gira.attach(4, 500, 2400);
+  gira.write(90);
+  WiFi.begin(REDE, SENHA);
+  while (WiFi.status() != WL_CONNECTED) delay(300);
+  Serial.println(WiFi.localIP());   // endereço para abrir no celular
+  site.on("/", [] { site.send(200, "text/html", PAGINA); });
+  site.on("/a", [] {
+    int v = constrain(site.arg("v").toInt(), 45, 135);
+    gira.write(v);
+    site.send(200, "text/plain", "ok");
+  });
+  site.begin();
+}
+
+void loop() { site.handleClient(); }</pre>
+<ol><li>Abra o <b>Monitor Serial</b> do Arduino (115200). Vai aparecer um número tipo <b>192.168.0.57</b>.</li>
+<li>No celular, conectado no mesmo Wi-Fi, abra esse número no navegador.</li>
+<li>Arraste a barrinha: a cabeça gira junto.</li></ol>
+</section>
+
+<section class="card">
+<h2>Montagem 3: telinha OLED</h2>
+<table><tr><th>Pino da telinha</th><th>Borne da placa</th></tr>
+<tr><td>VDD</td><td>3V3</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>SDA</td><td>8</td></tr><tr><td>SCK</td><td>9</td></tr></table>
+<p>A telinha tem pininhos: use jumpers <b>fêmea-macho</b> (a ponta fêmea no pininho, a macho no borne). Instale a biblioteca <b>Adafruit SSD1306</b> e envie:</p>
+<pre>#include &lt;Wire.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+Adafruit_SSD1306 tela(128, 64, &amp;Wire);
+
+void setup() {
+  Wire.begin(8, 9);
+  tela.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  tela.clearDisplay();
+  tela.setTextSize(2);
+  tela.setTextColor(SSD1306_WHITE);
+  tela.setCursor(0, 0);
+  tela.println("Ola!");
+  tela.display();
+}
+void loop() {}</pre>
+<div class="box nao"><b>Não faça</b>Não ligue o VCC da telinha no 5V. Use o 3V3.</div>
+</section>
+
+<section class="card">
+<h2>Montagem 4: ligar a câmera</h2>
+<p><b>Primeiro teste no computador.</b> Assim você confirma que a câmera funciona antes de mexer na placa.</p>
+<ol><li>Encaixe o conector branco do cabo USB na câmera. Ele só entra de um jeito: não force.</li>
+<li>Ligue a ponta USB no computador.</li>
+<li>No Windows, abra o aplicativo <b>Câmera</b>. Se aparecer a imagem, a câmera é do tipo comum (webcam USB) e serve para a placa.</li></ol>
+<div class="box aviso"><b>Antes de ligar a câmera na placa</b>A câmera não tem os nomes dos pinos escritos. Use o cabo USB dela como guia (vermelho = 5V, branco = D−, verde = D+, preto = GND), como mostra a Parte 2, passo 6. Uma ligação trocada pode queimar a câmera.</div>
+<p><b>Depois, na placa (sem solda).</b> Pelo lugar de cada fio do cabo USB:</p>
+<table><tr><th>Pino da câmera</th><th>Borne da placa</th></tr>
+<tr><td>V ou 5V</td><td>5V</td></tr><tr><td>D− (fio branco)</td><td>19</td></tr><tr><td>D+ (fio verde)</td><td>20</td></tr><tr><td>G ou GND</td><td>GND</td></tr></table>
+<ul><li>Os bornes 19 e 20 são os mesmos da entrada USB-C marcada <b>USB</b>. Com a câmera nos bornes, deixe essa entrada vazia e grave pela entrada <b>COM</b>.</li>
+<li>O outro caminho é usar o cabo USB da câmera + o adaptador na entrada <b>USB</b> da placa. Mas, nesta placa, essa entrada só manda energia para a câmera se um ponto de solda (marcado <b>USB-OTG</b>) estiver fechado. Se a câmera não acender por ali, use os bornes.</li>
+<li>A câmera na placa precisa de memória extra. <b>A sua tem:</b> o módulo prateado diz <b>N16R8</b> (16 MB de espaço e 8 MB de memória extra).</li></ul>
+<div class="box aviso"><b>Energia</b>Câmera, motor e placa juntos passam do que o USB do computador aguenta. Para usar tudo junto, use a fonte de 5V (2A ou mais).</div>
+<p style="margin-bottom:0"><b>Onde a câmera fica:</b> em pé na plataforma A, com a lente para a frente (veja o último passo do desenho 3D). Para prender, use fita dupla-face grossa ou 2 parafusinhos, deixando o conector branco livre para o cabo.</p>
+</section>
+
+
+<section class="card">
+<h2>As suas peças, com os nomes usados aqui</h2>
+<div class="grid">
+<div class="peca"><img src="img/base_cima.jpg" alt=""><p><b>Base com copo</b>Quadrada, com um copo redondo. No fundo do copo tem um desenho de cruz.</p></div>
+<div class="peca"><img src="img/base_baixo.jpg" alt=""><p><b>Base, lado de baixo</b>Furo grande no meio e 4 furinhos em volta.</p></div>
+<div class="peca"><img src="img/metade_D.jpg" alt=""><p><b>Metade D (com anel)</b>Tem um anel no alto com o formato de uma haste branca e 2 furinhos.</p></div>
+<div class="peca"><img src="img/metade_C.jpg" alt=""><p><b>Metade C (com pino)</b>Igual à D, mas no alto tem um pino em vez do anel.</p></div>
+<div class="peca"><img src="img/peca_B.jpg" alt=""><p><b>Peça B (caixinha com orelhas)</b>Vai segurar o 2º motor. Para depois.</p></div>
+<div class="peca"><img src="img/peca_A.jpg" alt=""><p><b>Peça A (plataforma)</b>Onde vai a câmera ou o sensor. Para depois.</p></div>
+<div class="peca"><img src="img/hastes.jpg" alt=""><p><b>Cruz branca e haste branca</b>A cruz vai na base. A haste vai no anel da metade D.</p></div>
+<div class="peca"><img src="img/motor.jpg" alt=""><p><b>Motorzinho azul (SG90)</b>Tem um pino dentado branco que gira.</p></div>
+<div class="peca"><img src="img/cabo.jpg" alt=""><p><b>Cabo de extensão</b>Preto, vermelho e branco. Liga o motor até a placa.</p></div>
+<div class="peca nao"><img src="img/acrilico.jpg" alt=""><p><b>Peça transparente: não entra aqui</b>Parece ser a caixinha da telinha OLED.</p></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Sobre as medidas</h2>
+<p style="margin:0">O motorzinho está desenhado nas medidas reais do SG90 (corpo de 22,5 × 12 × 22,7 mm). As peças pretas seguem o formato das suas fotos, em proporção aproximada: não dá para medir em milímetros por foto. A peça B e a peça A estão simplificadas, porque só vão ser usadas com o segundo motor.</p>
+</section>
+</main>
+
+<script>
+{
+const BLUE='#3b6fd6',BLUE2='#2a54ad',BLK='#2e2e31',BLK2='#3a3a3e',WHT='#f2f2ee',GRY='#a9a9a9',RED='#e04a3a',DARK='#151515',SH='#e9e9e9';
+const P=[];
+function rgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function map(axis,u,v,w){return axis==='z'?[u,v,w]:axis==='y'?[u,w,v]:[w,u,v]}
+function prism(poly,axis,c,w0,w1,col,soft){
+  let a=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];a+=p[0]*q[1]-q[0]*p[1]}
+  if(a<0)poly=poly.slice().reverse();
+  const f=[],pt=(p,w)=>map(axis,p[0]+c[0],p[1]+c[1],w);
+  f.push({p:poly.map(p=>pt(p,w1)),n:map(axis,0,0,1),col});
+  f.push({p:poly.slice().reverse().map(p=>pt(p,w0)),n:map(axis,0,0,-1),col});
+  for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);
+    f.push({p:[pt(p,w0),pt(q,w0),pt(q,w1),pt(p,w1)],n:map(axis,dy/L,-dx/L,0),col,soft})}
+  return f}
+function box(x,y,z,sx,sy,sz,col){return prism([[-sx/2,-sy/2],[sx/2,-sy/2],[sx/2,sy/2],[-sx/2,sy/2]],'z',[x,y],z-sz/2,z+sz/2,col)}
+function cyl(x,y,z,r,h,axis,col,n=22){const poly=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;poly.push([Math.cos(t)*r,Math.sin(t)*r])}
+  const c=axis==='y'?[x,z]:axis==='z'?[x,y]:[y,z];const w=axis==='y'?y:axis==='z'?z:x;return prism(poly,axis,c,w-h/2,w+h/2,col,true)}
+function ring(x,z,r0,r1,y0,y1,col,n=28){const f=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;
+  f.push(...prism([[Math.cos(a)*r1,Math.sin(a)*r1],[Math.cos(b)*r1,Math.sin(b)*r1],[Math.cos(b)*r0,Math.sin(b)*r0],[Math.cos(a)*r0,Math.sin(a)*r0]],'y',[x,z],y0,y1,col,true))}return f}
+function part(id,faces){P.push({id,faces})}
+
+// base com copo
+part('base',[...box(0,1.5,0,40,3,40,BLK),...ring(0,0,12.5,14.2,3,13,BLK2),...box(0,3.03,0,24,.06,6,DARK),...box(0,3.03,0,6,.06,24,DARK),...cyl(0,3.06,0,2.4,.05,'y','#000000'),
+  ...[[8,0],[-8,0],[0,8],[0,-8]].flatMap(([a,b])=>cyl(a,3.06,b,.8,.04,'y','#000000',8)),
+  ...[[-16,-16],[16,-16],[-16,16],[16,16]].flatMap(([a,b])=>cyl(a,3.03,b,1.3,.05,'y','#000000',10)),
+  ...cyl(0,-.03,0,2.4,.05,'y','#000000'),...[[8,0],[-8,0],[0,8],[0,-8]].flatMap(([a,b])=>cyl(a,-.03,b,.8,.04,'y','#000000',8))]);
+// cruz branca aparada + pontas que sobram
+part('cruz',[...box(0,3.9,0,24,1.6,6,WHT),...box(0,3.9,0,6,1.6,18,WHT),...cyl(0,6.45,0,3.5,3.5,'y',WHT)]);
+part('pontas',[...box(-15,3.9,0,6,1.6,6,RED),...box(15,3.9,0,6,1.6,6,RED)]);
+part('parafC',[...cyl(0,2.6,0,2,.8,'y',GRY,12),...cyl(0,5,0,.9,4.5,'y',GRY,8)]);
+part('paraf4',[[8,0],[-8,0],[0,7],[0,-7]].flatMap(([a,b])=>[...cyl(a,-.4,b,1.4,.8,'y',GRY,10),...cyl(a,2.2,b,.6,4.4,'y',GRY,8)]));
+// motor 1, de cabeça para baixo
+part('m1',[...cyl(0,7,0,2.4,4,'y',SH,12),...cyl(0,11,0,5.5,4,'y',BLUE2),...box(5.4,24.35,0,22.5,22.7,12,BLUE),...box(5.4,19.8,0,32.5,2.5,12,BLUE2),
+  ...cyl(-9.4,19.8,0,1.1,2.6,'y','#fbfaf6',8),...cyl(20.2,19.8,0,1.1,2.6,'y','#fbfaf6',8),
+  ...box(22,33,-2,10,1.2,1.2,'#7a4a1e'),...box(22,33,0,10,1.2,1.2,'#d63b2f'),...box(22,33,2,10,1.2,1.2,'#f08a24')]);
+// metades C e D
+const PL=[[-12,33],[22.4,33],[22.4,37],[6,61],[-6,61],[-12,52]];
+function metade(sg){const z=k=>sg*k;return [...box(5.4,24,z(7.5),34,22,3,BLK),...box(5.4,34.5,z(13.5),34,2,12,BLK),...prism(PL,'z',[0,0],sg>0?19:-21,sg>0?21:-19,BLK),...cyl(0,58,z(20),6.5,2,'z',BLK2)]}
+part('D',metade(1));
+part('C',[...metade(-1),...cyl(0,58,-16,2.6,6,'z',BLK2,14)]);
+part('parafCD',[...cyl(-10,16,9.4,1.6,.8,'z',GRY,10),...cyl(21,16,9.4,1.6,.8,'z',GRY,10)]);
+part('hasteD',[...cyl(0,58,18,3.4,2,'z',WHT),...box(0,51,18.3,5,13,1.4,WHT)]);
+// 2º motor + peça B + peça A (simplificadas)
+part('m2',[...cyl(0,58,15.75,2.4,3.5,'z',SH,12),...cyl(0,58,12.5,5.5,3,'z',BLUE2),...box(5.4,58,-0.35,22.5,12,22.7,BLUE),...box(5.4,58,4.2,32.5,12,2.5,BLUE2)]);
+part('B',[...box(5.4,51,-2,30,2,26,BLK),...prism([[-10,50],[20,50],[4,62]],'z',[0,0],-15,-13,BLK),...cyl(0,58,-14,5,2,'z',BLK2),...box(-10.6,58,2.5,2,14,3,BLK),...box(21.4,58,2.5,2,14,3,BLK)]);
+part('A',box(5.4,66,-2,34,2,28,BLK));
+part('cam',[...box(9,74,-2,1.6,14,10,'#1b1b1b'),...cyl(11.5,77,-2,3.2,3.4,'x','#111111'),...cyl(13.3,77,-2,1.3,.3,'x','#8a2b4a'),...box(9,68.6,-2,3,3,7,'#eeeae0')]);
+
+const ALL=P.map(p=>p.id).filter(i=>i!=='pontas');
+const UP=['m1','D','C','parafCD','hasteD','m2','B','A','cam'],TG=['m2','B','A','cam'],PAN=['base','cruz','parafC','paraf4','m1','D','C','parafCD','hasteD'];
+
+// ===== PARTE 2: placa, fios, telinha, câmera =====
+const BX=110,GRN='#2f9a5a',PCB='#1d1f24',WR='#d63b2f',WB='#222222',WW='#f2f2ee';
+const tx=i=>BX-40+i*3.81;
+function W3(pts,col,r=.7){const f=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];
+  f.push(...box((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.abs(b[0]-a[0])+2*r,Math.abs(b[1]-a[1])+2*r,Math.abs(b[2]-a[2])+2*r,col))}return f}
+const Wr=(pts,y,col)=>W3(pts.map(p=>[p[0],y,p[1]]),col);
+{const f=[...box(BX,.8,0,94,1.6,76,PCB)];
+ for(const s of [1,-1]){f.push(...box(BX,5.8,s*12.7,57,8.4,2.6,'#141414'),...box(BX,6.6,s*31,86,10,8,GRN));
+  for(let i=0;i<22;i++){f.push(...cyl(tx(i),11.65,s*31,1.3,.2,'y','#c8c8c8',8),...box(tx(i),5,s*35.06,1.8,1.8,.12,'#0a0a0a'))}}
+ for(const [a,b] of [[-43,-34],[43,-34],[-43,34],[43,34]])f.push(...cyl(BX+a,1.65,b,1.6,.1,'y','#000000',10));
+ part('adapt',f)}
+part('esp',[...box(BX,10.4,0,63,1.6,28,'#111111'),...box(BX-19.5,11.6,0,25.5,.8,18,'#262626'),...box(BX-16.5,12.9,0,18,1.8,16,'#cfcfcf'),
+  ...box(BX+29.5,12.6,6.5,7.5,3.2,9,'#9b9b9b'),...box(BX+29.5,12.6,-6.5,7.5,3.2,9,'#9b9b9b'),
+  ...box(BX+17,11.8,7,4,1.2,4,'#e8e8e8'),...box(BX+17,11.8,-1,4,1.2,4,'#e8e8e8'),...box(BX+6,11.6,-6,3,.8,3,'#f4f4f4')]);
+// motor 1: jumpers até o plugue do cabo
+part('s1sig',Wr([[tx(3),35],[tx(3),42],[57,42],[57,49.5],[49,49.5]],3,WW));
+part('s1pwr',[...Wr([[tx(20),35],[tx(20),46],[55,46],[55,52],[49,52]],4.2,WR),...Wr([[tx(21),35],[tx(21),48],[53,48],[53,54.5],[49,54.5]],5.4,WB)]);
+part('s1plug',box(44,3,52,10,3.5,8.5,'#1a1a1a'));
+part('s1stub',[...Wr([[39,49.5],[22,49.5]],3,WW),...Wr([[39,52],[22,52]],3,WR),...Wr([[39,54.5],[22,54.5]],3,WB)]);
+part('s1cabo',[[49.5,2,WW,3],[52,0,WR,1.5],[54.5,-2,WB,0]].flatMap(([zk,dk,c,o])=>W3([[39,3,zk],[28+o,3,zk],[28+o,3,dk],[28+o,33,dk],[27,33,dk]],c)));
+// telinha OLED
+part('oled',[...box(40,1,-10,27,1.6,27,'#1f4fa8'),...box(38,1.95,-10,19,.3,25,'#0b0b0b'),...[0,1,2,3].flatMap(j=>box(54.5,2.2,-13.81+2.54*j,4,.64,.64,'#d9b44a'))]);
+part('oledw',[...Wr([[56.5,-13.81],[59,-13.81],[59,-40],[tx(0),-40],[tx(0),-35]],6,WB),
+  ...Wr([[56.5,-11.27],[60.5,-11.27],[60.5,37],[tx(0),37],[tx(0),35]],6.6,'#f08a24'),
+  ...Wr([[56.5,-8.73],[62,-8.73],[62,38.5],[tx(14),38.5],[tx(14),35]],7.2,'#e8c020'),
+  ...Wr([[56.5,-6.19],[63.5,-6.19],[63.5,40],[tx(11),40],[tx(11),35]],7.8,'#2f6fd6')]);
+// câmera deitada ao lado da placa
+part('camL',[...box(190,1,-50,30,1.6,12,'#151515'),...cyl(198,4,-50,4,5,'y','#0e0e0e'),...cyl(198,6.6,-50,1.6,.2,'y','#8a2b4a'),...box(174.5,3.2,-50,5,4.5,10,'#eeeae0')]);
+part('camdata',[...Wr([[tx(19),-35],[tx(19),-44],[167,-44],[167,-51.3],[172,-51.3]],4,WW),...Wr([[tx(18),-35],[tx(18),-42],[168.5,-42],[168.5,-48.7],[172,-48.7]],4.6,'#2fa36b')]);
+part('campwr',[...Wr([[tx(20),-35],[tx(20),-40],[170,-40],[170,-46.2],[172,-46.2]],5.2,WB),...Wr([[tx(20)+.9,35],[tx(20)+.9,50],[165.5,50],[165.5,-53.8],[172,-53.8]],5.8,WR)]);
+// depois: fonte P4, emendas e 2º motor
+part('p4',[...box(214,4,30,16,8,8,'#1b1b1b'),...cyl(222.1,4,30,2.8,.3,'x','#050505',14),...box(203,4.5,30,6,9,10,GRN),...cyl(203,9.1,27.5,1.3,.2,'y','#c8c8c8',8),...cyl(203,9.1,32.5,1.3,.2,'y','#c8c8c8',8)]);
+part('wago',[[176,WR],[200,WB]].flatMap(([cx,c])=>[...box(cx,4,64,19,8,7,'#d9d9d4'),...box(cx,8.2,61.4,19,.3,1.6,c),
+  ...[0,1,2,3,4].flatMap(i=>[...box(cx-7.2+3.6*i,8.6,65.5,2.6,1.2,4,'#f08a24'),...box(cx-7.2+3.6*i,3,60.44,1.6,1.6,.12,'#333333')])]));
+part('wpwr',[...Wr([[tx(20),35],[tx(20),52],[168.8,52],[168.8,60.5]],4.2,WR),...Wr([[tx(21),35],[tx(21),50],[192.8,50],[192.8,60.5]],5.4,WB),
+  ...Wr([[200,27.5],[190,27.5],[190,56],[183.2,56],[183.2,60.5]],4,WR),...Wr([[200,32.5],[197,32.5],[197,57],[207.2,57],[207.2,60.5]],4,WB)]);
+part('s1pwrW',[...Wr([[49,52],[55,52],[55,56.5],[172.4,56.5],[172.4,60.5]],4.2,WR),...Wr([[49,54.5],[53,54.5],[53,57.5],[196.4,57.5],[196.4,60.5]],5.4,WB)]);
+part('s2plug',[...box(44,3,64,10,3.5,8.5,'#1a1a1a'),...Wr([[39,61.5],[22,61.5]],3,WW),...Wr([[39,64],[22,64]],3,WR),...Wr([[39,66.5],[22,66.5]],3,WB)]);
+part('s2sig',Wr([[49,61.5],[59,61.5],[59,40.5],[tx(4),40.5],[tx(4),35]],3.6,WW));
+part('s2pwrW',[...Wr([[49,64],[61,64],[61,58.5],[176,58.5],[176,60.5]],4.8,WR),...Wr([[49,66.5],[62.5,66.5],[62.5,59.5],[200,59.5],[200,60.5]],6,WB)]);
+part('campwrW',[...Wr([[172,-53.8],[165.5,-53.8],[165.5,55],[179.6,55],[179.6,60.5]],5.8,WR),...Wr([[172,-46.2],[163.5,-46.2],[163.5,54],[203.6,54],[203.6,60.5]],5.2,WB)]);
+
+const ease=t=>t<0?0:t>1?1:t<.5?2*t*t:1-2*(1-t)*(1-t);const seg=(t,a,b)=>ease((t-a)/(b-a));
+const F=(n,cap)=>`<figure><img src="img/${n}.jpg" alt=""><figcaption>${cap}</figcaption></figure>`;
+
+const S=[
+{t:'Visão geral',cam:[35,20,42,172],show:ALL,
+ mv:{cruz:[0,10,0],parafC:[0,10,0],paraf4:[0,-10,0],m1:[0,22,0],D:[0,22,26],hasteD:[0,22,36],C:[0,22,-26],parafCD:[0,22,32],m2:[0,40,0],B:[0,40,0],A:[0,52,0],cam:[0,52,0]},
+ lab:[['base',[20,2,20],'base com copo',26,14],['cruz',[12,4,0],'cruz branca',40,-4],['m1',[16,30,6],'motor azul',44,-6],['A',[20,67,10],'B, A e câmera: depois',22,-16]],
+ h:`<p>De baixo para cima: <b>base com copo</b>, <b>cruz branca</b>, <b>motor</b> (de cabeça para baixo), preso entre as <b>metades C e D</b>. Em cima ficam a peça B com o 2º motor e a plataforma A, que você monta depois.</p><div class="box aviso"><b>Com um motor só</b>Monte os passos 1 a 7. A cabeça já vai girar para os lados. Os passos 8 e 9 são para quando o 2º motor chegar.</div>`},
+{t:'Deixar o motor no meio',cam:[30,18,24,62],show:['m1'],rot:{m1:[180,[5.4,22,0]]},
+ lab:[['m1',[0,7,0],'pino dentado',-50,-50],['m1',[-9.4,21,6],'orelhinhas',24,28],['m1',[22,33,0],'fio do motor',-110,50]],
+ h:`<div class="fotos">${F('esp32s3','placa ESP32-S3')}${F('motor','motor')}${F('cabo','cabo de extensão')}</div>
+<ol><li>Encaixe a <b>placa ESP32-S3</b> na placa dos bornes verdes (veja "Chegou", mais abaixo) e ligue o cabo USB-C na entrada <b>COM</b>.</li><li>Encaixe o plugue do motor no plugue do cabo de extensão, com o fio <b>marrom</b> do motor do lado do fio <b>preto</b> do cabo.</li>
+<li>A outra ponta do cabo é um plugue com 3 buraquinhos. Enfie 3 <b>jumpers macho-macho</b> nesses buraquinhos (custam poucos reais) e prenda a outra ponta deles nos bornes verdes da placa.</li></ol>
+<table><tr><th>Fio do cabo</th><th>Fio do motor</th><th>Borne da placa</th></tr><tr><td>preto</td><td>marrom</td><td>GND</td></tr><tr><td>vermelho</td><td>vermelho</td><td>5V</td></tr><tr><td>branco</td><td>laranja</td><td>4</td></tr></table>
+<ol start="4"><li>No Arduino, escolha a placa <b>ESP32S3 Dev Module</b> e envie este código (biblioteca ESP32Servo). Se a gravação travar, segure <b>BOOT</b>, aperte <b>RST</b> e solte o BOOT.</li></ol>
+<pre>#include &lt;ESP32Servo.h&gt;
+Servo motor;
+void setup() {
+  motor.attach(4, 500, 2400);
+  motor.write(90);   // 90 = meio
+}
+void loop() {}</pre>
+<p>O pino dá um pequeno giro e para. Desligue. A partir daqui, <b>não gire o pino com a mão</b>.</p><div class="box nao"><b>Não faça</b>Não ligue o fio vermelho no 3V3.</div>`},
+{t:'Aparar a cruz para caber no copo',cam:[30,42,6,56],show:['base','cruz','pontas'],
+ mv:()=>({cruz:[0,14,0],pontas:[0,14,0]}),alpha:t=>({pontas:t<.55?(Math.sin(t*30)>0?1:.35):Math.max(0,1-(t-.55)*4)}),
+ lab:[['pontas',[16,19,0],'pontas compridas: cortar',14,-34],['base',[12,13,0],'copo da base',30,24]],
+ h:`<div class="fotos">${F('hastes','use a cruz (4 pontas)')}${F('base_cima','desenho de cruz no fundo do copo')}</div>
+<p>A cruz branca não cabe porque os <b>dois braços compridos</b> são maiores que o copo. É normal: neste kit eles precisam ser cortados. Os braços curtos já cabem.</p>
+<ol><li>Meça por dentro o copo, de parede a parede (A). Meça a cruz de ponta a ponta no braço comprido (B).</li>
+<li>Corte de cada ponta comprida a medida abaixo, com alicate de corte ou estilete, um pouco de cada vez.</li></ol>
+<div class="calc"><div><label for="ma">Copo por dentro (A), mm</label><input id="ma" type="number" inputmode="decimal" placeholder="ex.: 25"></div><div><label for="mb">Cruz, braço comprido (B), mm</label><input id="mb" type="number" inputmode="decimal" placeholder="ex.: 34"></div></div>
+<p class="res" id="mr">Digite as duas medidas.</p>
+<div class="box ok"><b>Certo</b>A cruz deita no fundo do copo, encaixada no desenho de cruz, sem levantar.</div>`},
+{t:'Motor entre as metades C e D',cam:[40,16,28,82],show:['m1','C','D','parafCD'],
+ rot:t=>({m1:[180*(1-seg(t,0,.35)),[5.4,22,0]]}),mv:t=>{const a=1-seg(t,.35,.8),b=1-seg(t,.8,1);return{D:[0,0,22*a],C:[0,0,-22*a],parafCD:[0,0,22*a+8*b]}},
+ lab:[['m1',[0,6,0],'pino para BAIXO',-150,10],['D',[16,50,21],'metade D (anel)',20,-34],['C',[-6,58,-20],'metade C (pino)',-150,-30],['parafCD',[21,16,10],'2 parafusos',24,20]],
+ h:`<div class="fotos">${F('metade_D','metade D')}${F('metade_C','metade C')}</div>
+<ol><li>Vire o motor <b>de cabeça para baixo</b>: o pino dentado aponta para o chão.</li>
+<li>Deite o motor numa das metades, com as orelhinhas nos encaixes da parte reta. O fio sai pela lateral.</li>
+<li>Feche com a outra metade, como um sanduíche. Os dois triângulos ficam para cima, um de cada lado.</li>
+<li>Una as duas metades com 2 parafusos pequenos nos furos das pontas (um deles tem um encaixe para porca).</li></ol>
+<div class="box ok"><b>Certo</b>O motor fica preso sem folga, e o pino aparece por baixo.</div>`},
+{t:'Cruz no pino do motor',cam:[35,-36,18,96],show:['m1','C','D','parafCD','cruz','parafC'],
+ mv:t=>({cruz:[0,-14*(1-seg(t,0,.55)),0],parafC:[0,-22*(1-seg(t,.55,1)),0]}),
+ lab:[['cruz',[12,3.1,0],'cruz aparada',30,20],['parafC',[0,2.2,0],'parafusinho do centro',-180,30]],
+ h:`<p>O desenho está visto de baixo.</p><ol><li>Com o motor ainda no meio (passo 1), encaixe a bolinha da cruz no pino dentado, com os <b>braços compridos alinhados</b> com a parte reta das metades.</li><li>Aperte o <b>parafusinho do centro</b> (o mais curto do saquinho do motor) pela cruz até o pino.</li></ol><div class="box nao"><b>Não faça</b>Não use parafuso comprido aqui: ele entra demais e estraga o motor.</div>`},
+{t:'Base na cruz, parafusos por baixo',cam:[35,-30,18,104],show:PAN,
+ mv:t=>({base:[0,-20*(1-seg(t,0,.55)),0],paraf4:[0,-30*(1-seg(t,.55,1)),0]}),
+ lab:[['base',[20,0,20],'base com copo',20,24],['paraf4',[8,-.4,0],'4 parafusinhos por baixo',30,40]],
+ h:`<div class="fotos">${F('base_lado','copo')}${F('base_baixo','lado de baixo: 4 furinhos')}</div>
+<ol><li>Encaixe a base por baixo: a cruz entra no desenho de cruz no fundo do copo.</li><li>Gire a base até os 4 furinhos dela ficarem embaixo dos furinhos da cruz.</li><li>Pelo lado de baixo da base, aparafuse os <b>4 parafusinhos menores</b> até prenderem na cruz.</li></ol><div class="box ok"><b>Certo</b>A base fica firme na cruz. O furo grande do meio deixa ver o parafusinho do centro.</div>`},
+{t:'Haste branca no anel da metade D',cam:[215,12,46,82],show:['D','hasteD'],
+ mv:t=>({hasteD:[0,0,-14*(1-seg(t,0,.8))]}),
+ lab:[['hasteD',[0,46,18],'haste com um braço só',-40,40],['D',[0,62,20],'anel da metade D',30,-30]],
+ h:`<div class="fotos">${F('metade_D','anel com 2 furinhos')}${F('hastes','haste de 2 braços')}</div>
+<p>O anel tem o formato de uma haste com <b>um braço só</b>. Você tem a haste de 2 braços, então:</p><ol><li>Corte um dos braços da haste rente à bolinha do meio.</li><li>Deite a haste no anel, pelo lado de dentro, com a bolinha virada para dentro (para onde o 2º motor vai ficar).</li><li>Prenda com 2 parafusinhos nos 2 furinhos. Se o braço ficar comprido, apare a ponta aos poucos.</li></ol><p>Dá para fazer agora, mesmo sem o 2º motor.</p>`},
+{t:'Testar o giro',cam:[35,18,30,92],show:PAN,demo:'pan',
+ lab:[['m1',[16,30,6],'gira para os lados',30,0]],
+ h:`<pre>#include &lt;ESP32Servo.h&gt;
+Servo gira;
+void setup() { gira.attach(4, 500, 2400); gira.write(90); delay(1000); }
+void loop() {
+  for (int a = 90; a &gt;= 45; a--)  { gira.write(a); delay(20); }
+  for (int a = 45; a &lt;= 135; a++) { gira.write(a); delay(20); }
+  for (int a = 135; a &gt;= 90; a--) { gira.write(a); delay(20); }
+  delay(1000);
+}</pre><div class="box ok"><b>Certo</b>As metades com o motor giram para um lado e para o outro sobre a base parada.</div><div class="box aviso"><b>Se zumbir ou bater</b>Desligue e use 60 e 120 no lugar de 45 e 135.</div>`},
+{t:'Depois: 2º motor na peça B',later:true,cam:[45,18,50,118],show:[...PAN,'m2','B','A'],
+ mv:t=>{const a=30*(1-seg(t,0,.7)),c=16*(1-seg(t,.7,1));return{m2:[0,a,0],B:[0,a,0],A:[0,a+c,0]}},
+ lab:[['m2',[0,58,15],'pino entra na haste branca',36,40],['B',[0,58,-14],'furo da B no pino da C',-170,40],['A',[20,67,10],'plataforma A',24,-44]],
+ h:`<div class="fotos">${F('peca_B','peça B')}${F('peca_B2','peça B, outro lado')}${F('peca_A','peça A')}</div>
+<p>Desenho simplificado da parte de cima. Quando o 2º motor chegar, me mande uma foto dele encaixado na peça B que eu detalho este passo.</p>
+<ol><li>Centralize o 2º motor (passo 1, com o laranja no borne <b>5</b>).</li><li>Prenda o motor deitado na peça B, com o pino alinhado com o furo grande da orelha triangular, e aparafuse pelas orelhinhas.</li><li>Encaixe o pino do motor na haste branca da metade D e, do outro lado, o furo grande da peça B por cima do pino da metade C. Se precisar, use uma chave de fenda pequena como alavanca.</li><li>Coloque a plataforma A por cima da peça B.</li></ol>`},
+{t:'Depois: desenho final',later:true,cam:[35,20,40,128],show:ALL,demo:'both',
+ lab:[['cam',[13,79,-2],'câmera',24,-30],['m1',[16,30,6],'motor 1: gira',30,0],['m2',[16,58,6],'motor 2: inclina',30,-10]],
+ h:`<p>Assim fica completo: o motor 1 gira tudo de cima para os lados, o motor 2 inclina a plataforma para cima e para baixo, e a <b>câmera</b> fica em pé na plataforma A, olhando para a frente.</p><p>A ligação da câmera está na seção <b>Montagem 4</b>, mais abaixo.</p>`}
+];
+
+
+part('camU',[...box(205,1,-25,30,1.6,12,'#151515'),...cyl(213,4,-25,4,5,'y','#0e0e0e'),...cyl(213,6.6,-25,1.6,.2,'y','#8a2b4a'),...box(189.5,3.2,-25,5,4.5,10,'#eeeae0')]);
+part('adaptU',[...box(BX+35,12.6,-6.5,6,2.4,8,'#bdbdbd'),...box(BX+46,12.6,-6.5,16,8,13,'#151515'),...box(BX+57,12.6,-6.5,8,4.5,12,'#bdbdbd'),...box(BX+63,12.6,-6.5,5,6,9,'#222222')]);
+part('caboU',[...W3([[BX+65.5,12.6,-6.5],[180,12.6,-6.5],[180,3.2,-6.5],[180,3.2,-25],[187,3.2,-25]],'#202020',1.3)]);
+
+// computador (passos finais da parte 2)
+const LX=305;
+part('pc',[...box(LX,2,40,76,4,52,'#a3a8ae'),...box(LX,30,12,76,50,3,'#2b2f36'),...box(LX,31,13.6,70,44,.3,'#3d6fb6'),...box(LX,4.1,46,60,.2,24,'#8d9298'),
+  ...box(LX-38.1,2.4,34,.4,2,6,'#222222'),...box(LX-38.1,2.4,46,.4,2,6,'#222222')]);
+part('usbPC',W3([[BX+33.2,12.6,6.5],[160,12.6,6.5],[160,3,6.5],[160,3,46],[LX-38.5,3,46]],'#202020',1.3));
+part('camPC',W3([[187,3.2,-25],[180,3.2,-25],[180,3.2,-40],[225,3.2,-40],[225,3.2,34],[LX-38.5,3.2,34]],'#3a3a3a',1.3));
+const AGORA=['adapt','esp','s1sig','s1pwr','s1plug','s1stub','oled','oledw','camU','adaptU','caboU'];
+const fio=(c,txt,b)=>`<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};border:1px solid #888;vertical-align:-1px"></span> ${txt}</td><td><b>${b}</b></td></tr>`;
+const S2=[
+{t:'Visão geral da parte 2',cam:[15,42,5,210,118,5],show:AGORA,mv:{esp:[0,22,0]},
+ lab:[['adapt',[BX-40,2,36],'placa dos bornes',40,60],['esp',[BX,14,0],'ESP32-S3',10,-60],['oled',[38,2.2,-10],'telinha',-40,-50],['camU',[213,6,-25],'câmera',10,-40],['s1plug',[44,5,52],'motor 1',-40,-50]],
+ h:`<p>A <b>placa dos bornes</b> fica deitada na mesa e a <b>ESP32-S3</b> encaixa no meio dela. Os fios do motor, da telinha e da câmera saem dos <b>bornes verdes</b>.</p>
+<p>Em todos os passos desta parte, a <b>frente</b> é a fileira de bornes com <b>3V3, RST, 4, 5…</b> (virada para você), e as entradas USB-C ficam à <b>direita</b>.</p>
+<div class="box nao"><b>Regra de ouro</b>Mexa nos fios sempre com tudo desligado: sem cabo USB e sem fonte.</div>`},
+{t:'Conhecer a placa dos bornes',cam:[8,50,5,135,110,0],show:['adapt'],
+ lab:[['adapt',[tx(0),11,35],'3V3',-40,40],['adapt',[tx(3.5),11,35],'4 e 5: motores',-30,60],['adapt',[tx(12.5),11,35],'8 e 9: telinha',0,40],['adapt',[tx(20.5),11,35],'5V e GND',10,60],['adapt',[tx(18.5),11,-35],'20 e 19: câmera',0,-50]],
+ h:`<div class="fotos">${F('esp32s3','placa ESP32-S3')}</div>
+<ol><li>Deite a placa dos bornes com as letrinhas para cima.</li>
+<li>Gire até a fileira que começa com <b>3V3, 3V3, RST</b> ficar perto de você, com o 3V3 na <b>esquerda</b>.</li></ol>
+<p><b>Frente</b>, da esquerda para a direita:<br>3V3 · 3V3 · RST · <b>4 · 5</b> · 6 · 7 · 15 · 16 · 17 · 18 · <b>8</b> · 3 · 46 · <b>9</b> · 10 · 11 · 12 · 13 · 14 · <b>5V · GND</b></p>
+<p><b>Fundo</b>, da esquerda para a direita:<br>GND · TX · RX · 1 · 2 · 42 · 41 · 40 · 39 · 38 · 37 · 36 · 35 · 0 · 45 · 48 · 47 · 21 · <b>20 · 19</b> · GND · GND</p>
+<div class="box ok"><b>Como prender um fio no borne</b>Gire o parafusinho de cima 2 ou 3 voltas para a esquerda. Enfie a pontinha metálica do jumper no buraco da lateral. Aperte o parafuso para a direita até firmar e puxe o fio de leve para conferir.</div>`},
+{t:'Encaixar a ESP32-S3',cam:[28,34,8,120,110,0],show:['adapt','esp'],mv:t=>({esp:[0,30*(1-seg(t,0,.8)),0]}),
+ lab:[['esp',[BX+33,13,0],'entradas USB-C à direita',10,-50],['esp',[BX-16,14,0],'módulo prateado à esquerda',-90,-60],['adapt',[tx(0),11,35],'3V3 e RST na frente',-40,40]],
+ h:`<div class="fotos">${F('esp32s3','placa ESP32-S3')}</div>
+<ol><li>Segure a ESP32-S3 com o <b>módulo prateado</b> (escrito ESPRESSIF) para a esquerda e as <b>duas entradas USB-C</b> para a direita.</li>
+<li>Confira as letrinhas: o <b>3V3</b> e o <b>RST</b> da ESP32 ficam do mesmo lado do 3V3 e do RST da placa dos bornes, na frente.</li>
+<li>Apoie a placa por cima das duas fileiras pretas e alinhe todos os pininhos com os furos.</li>
+<li>Empurre com os dois polegares, um em cada ponta, até a placa descer toda.</li></ol>
+<div class="box ok"><b>Certo</b>Não sobra nenhum pininho para fora em nenhuma ponta, e a placa fica reta.</div>
+<div class="box nao"><b>Não faça</b>Não encaixe com a placa deslocada um furo. O primeiro pino (3V3) tem que entrar no primeiro furo da fileira.</div>
+<div class="box nao"><b>Erro comum: placa girada ao contrário</b>Se o <b>3V3</b> da ESP32 ficar perto do <b>GND/5V</b> da placa dos bornes (e as entradas USB-C perto do 3V3 dela), a placa está girada. Ela encaixa igual, mas os nomes dos bornes ficam todos errados. Tire a placa, gire meia-volta e encaixe de novo. Nunca ligue o USB com a placa girada.</div>
+<div class="box ok"><b>Até o fim</b>Empurre até o plástico preto dos pininhos da ESP32 encostar nas fileiras pretas, sem aparecer metal entre elas.</div>`},
+{t:'Ligar o motor 1',cam:[8,50,5,175,98,22],show:['adapt','esp','s1sig','s1pwr','s1plug','s1stub'],alpha:t=>({s1sig:seg(t,0,.5),s1pwr:seg(t,.3,.8)}),
+ lab:[['s1sig',[tx(3),3,40],'branco → 4',-150,85],['s1pwr',[tx(20),4.2,44],'vermelho → 5V',-150,40],['s1pwr',[tx(21),5.4,48],'preto → GND',-40,75],['s1plug',[44,5,52],'plugue do cabo do motor',-60,-50]],
+ h:`<div class="fotos">${F('cabo','cabo de extensão')}${F('motor','motor')}</div>
+<ol><li>Encaixe o motor no cabo de extensão (fio <b>marrom</b> do motor do lado do fio <b>preto</b> do cabo).</li>
+<li>Enfie 3 jumpers <b>macho-macho</b> no plugue da outra ponta do cabo.</li>
+<li>Prenda a outra ponta de cada jumper no borne certo:</li></ol>
+<table><tr><th>Fio do cabo</th><th>Borne</th></tr>${fio(WW,'branco (sinal)','4')}${fio(WR,'vermelho','5V')}${fio(WB,'preto','GND (o da frente, ao lado do 5V)')}</table>
+<p>É a mesma ligação do passo 1 da Parte 1. Para testar, use o código de lá.</p>`},
+{t:'Ligar a telinha',cam:[-12,50,5,150,82,8],show:['adapt','esp','oled','oledw','s1sig','s1pwr','s1plug','s1stub'],alpha:t=>({oledw:seg(t,0,.7),s1sig:.25,s1pwr:.25,s1plug:.25,s1stub:.25}),
+ lab:[['oled',[38,2.2,-10],'tela para cima',-50,-50],['oledw',[tx(0),6.6,37],'VDD → 3V3',-60,40],['oledw',[tx(11),7.8,40],'SDA → 8',0,40],['oledw',[tx(14),7.2,38.5],'SCK → 9',30,10],['oledw',[tx(0),6,-40],'GND → GND (fundo)',-20,-40]],
+ h:`<div class="fotos">${F('oled','telinha')}</div>
+<ol><li>Deixe a telinha deitada à <b>esquerda</b> da placa, com a tela para cima e os 4 pininhos virados para a placa.</li>
+<li>Na sua telinha, a ordem dos furinhos (confirmada pela foto) é <b>GND · VDD · SCK · SDA</b>, do 1 ao 4.</li>
+<li>Use 4 jumpers <b>fêmea-macho</b>: a ponta fêmea no pininho da telinha, a macho no borne.</li></ol>
+<div class="box aviso"><b>Antes: soldar os pininhos</b>A fileira de 4 pininhos da sua telinha veio <b>solta</b>. Ela precisa ser soldada nos 4 furinhos. Encaixe a parte curta dos pininhos nos furos, com o plástico preto do lado de trás (embaixo), e solde do lado da tela, onde estão as letrinhas. Sem solda, a telinha pisca, apaga sozinha ou nem acende. Se não tiver ferro de solda, uma loja de eletrônica faz isso em poucos minutos.</div>
+<table><tr><th>Pino da telinha</th><th>Borne</th></tr>${fio('#f08a24','VDD','3V3 (frente, ponta esquerda)')}${fio(WB,'GND','GND (fundo, ponta esquerda)')}${fio('#2f6fd6','SDA','8')}${fio('#e8c020','SCK','9')}</table>
+<p>O código de teste está mais abaixo, em <b>Montagem 3</b>.</p>
+<div class="box nao"><b>Não faça</b>Não ligue o VCC da telinha no 5V.</div>`},
+{t:'Câmera, jeito 1: pelo adaptador',tagt:'precisa de 1 ponto de solda',cam:[25,40,8,170,165,-10],show:['adapt','esp','camU','adaptU','caboU'],
+ mv:t=>({adaptU:[14*(1-seg(t,0,.5)),0,0],caboU:[14*(1-seg(t,0,.5)),0,0]}),
+ lab:[['adaptU',[BX+46,17,-6.5],'adaptador na entrada USB',-60,-60],['caboU',[180,8,-6.5],'cabo USB da câmera',20,-40],['camU',[213,6,-25],'câmera',10,30]],
+ h:`<div class="fotos">${F('adaptador','adaptador USB-C')}${F('cabo_usb_jst','cabo USB da câmera')}${F('camera_pinos','câmera')}</div>
+<p>Este é o jeito mais simples: a câmera usa o <b>próprio cabo USB</b> dela e não precisa de nenhum fio nos bornes.</p>
+<ol><li>Encaixe o cabo USB na câmera (você já fez isso).</li>
+<li>Encaixe a ponta USB grande do cabo no <b>adaptador</b>.</li>
+<li>Encaixe o adaptador na entrada USB-C da placa marcada <b>USB</b> (não na COM).</li>
+<li>Grave os códigos pela entrada <b>COM</b>, como sempre.</li></ol>
+<div class="box aviso"><b>Falta um ponto de solda</b>Nesta placa, a entrada USB só manda energia para a câmera se um pontinho de solda, marcado <b>USB-OTG</b> perto das entradas USB-C, estiver fechado. Sem ele, a câmera fica apagada. Mande uma foto de perto da placa, na região das entradas USB-C, que eu mostro onde é. Dá para pedir junto na loja que vai soldar a telinha.</div>`},
+{t:'Câmera, jeito 2: pelos bornes',tagt:'testar no computador antes',cam:[28,50,5,175,150,-12],show:['adapt','esp','camL','camdata','campwr','s1sig','s1pwr','s1plug','oled','oledw'],
+ alpha:t=>({camdata:seg(t,0,.5),campwr:seg(t,.3,.8),s1sig:.2,s1pwr:.2,s1plug:.2,oled:.2,oledw:.2}),
+ lab:[['camL',[198,6,-50],'câmera (lente para cima)',-20,-80],['camdata',[tx(19),4,-44],'D− → 19',-110,-70],['camdata',[tx(18),4.6,-42],'D+ → 20',-140,-20],['campwr',[170,5.2,-40],'G → GND',30,30],['campwr',[165.5,5.8,20],'V → 5V (junto com o motor)',10,0]],
+ h:`<div class="fotos">${F('camera','câmera')}${F('cabo_jumpers','cabo de 4 fios')}</div>
+<div class="box ok"><b>Ordem dos pinos confirmada pela sua foto</b>Com a lente para cima e o conector branco embaixo, da esquerda para a direita: <b>pino 1</b> (marcado com "1" na placa) = <b>vermelho, 5V</b> · pino 2 = <b>branco, D−</b> · pino 3 = <b>verde, D+</b> · pino 4 = <b>preto, GND</b>. É a ordem padrão do USB.</div>
+<div class="fotos">${F('camera_pinos','pino 1 à esquerda, marcado "1"')}</div>
+<div class="box aviso"><b>Antes de ligar</b>Teste a câmera no computador pelo cabo USB (Montagem 4, mais abaixo).</div>
+<div class="box ok"><b>Por que jumpers macho-macho</b>As pontinhas pretas do cabo de 4 fios são <b>fêmeas</b> (têm um buraquinho), e o borne precisa de uma <b>ponta de metal</b>. O jumper macho-macho faz a ponte: uma ponta entra na pontinha preta, a outra vai no borne. Vale o mesmo para o cabo do motor.</div>
+<div class="box nao"><b>Antes, confira o encaixe</b>O conector branco do cabo de 4 fios parece menor que o da câmera. Se ele não entrar fácil na câmera, este jeito não serve: use o jeito 1.</div>
+<ol><li>Deixe a câmera à <b>direita</b> da placa, atrás das entradas USB-C, com o conector branco virado para a placa.</li>
+<li>Encaixe o cabo de 4 fios no conector branco da câmera.</li>
+<li>Primeiro, encaixe na câmera o <b>cabo USB</b> (o da ponta USB grande) e anote a ordem das cores no conector branco, da esquerda para a direita. Esse cabo segue o padrão do USB: <b>vermelho = 5V, branco = D−, verde = D+, preto = GND</b>.</li>
+<li>Tire o cabo USB e encaixe o <b>cabo de 4 fios</b> (o das pontinhas pretas) do mesmo jeito. Cada fio dele ocupa o lugar de um fio do cabo USB.</li>
+<li>Ligue cada fio pelo <b>lugar que ele ocupa</b>, não pela cor dele. Exemplo: o fio do cabo de 4 fios que fica no <b>pino 1</b> (esquerda) vai no borne 5V, mesmo que ele seja amarelo ou verde.</li></ol>
+<table><tr><th>Pino da câmera</th><th>Borne</th></tr>${fio(WR,'pino 1 (lugar do vermelho, 5V)','5V (o mesmo do motor)')}${fio(WW,'pino 2 (lugar do branco, D−)','19')}${fio('#2fa36b','pino 3 (lugar do verde, D+)','20')}${fio(WB,'pino 4 (lugar do preto, GND)','GND (fundo, 3º da direita)')}</table>
+<div class="box nao"><b>Não faça</b>Não force o cabo de 4 fios na câmera. Se ele não encaixar fácil, não é da câmera: me avise.</div>
+<ul><li><b>Dois fios no mesmo borne:</b> coloque as duas pontinhas juntas no buraco do 5V, aperte e puxe cada uma de leve para conferir.</li>
+<li>Com a câmera nos bornes 19 e 20, deixe vazia a entrada USB-C marcada <b>USB</b> e grave pela <b>COM</b>.</li>
+<li>Para ver a imagem pela placa é preciso outro tipo de programa. Eu preparo quando a ligação estiver confirmada.</li></ul>`},
+{t:'Depois: fonte, emendas e 2º motor',later:true,tagt:'para depois (peças faltando)',cam:[10,55,5,250,125,18],
+ show:['adapt','esp','s1sig','s1plug','s1stub','oled','oledw','camL','camdata','p4','wago','wpwr','s1pwrW','s2plug','s2sig','s2pwrW','campwrW'],
+ alpha:t=>({wpwr:seg(t,0,.4),s1pwrW:seg(t,.2,.6),s2sig:seg(t,.3,.7),s2pwrW:seg(t,.3,.7),campwrW:seg(t,.4,.8),oled:.3,oledw:.3,camdata:.5,s1sig:.5}),
+ lab:[['p4',[214,8,30],'adaptador P4 (fonte)',10,-50],['wago',[176,9,64],'emenda dos + (vermelhos)',-190,40],['wago',[200,9,64],'emenda dos − (pretos)',-10,70],['s2plug',[44,5,64],'2º motor',-50,40],['s2sig',[tx(4),3.6,40.5],'branco do 2º → 5',-10,-50]],
+ h:`<p>Quando chegarem o <b>2º motor</b>, o <b>adaptador P4</b> e <b>2 emendas de alavanca de 5 vias</b> (tipo "Wago 221-415"), a energia passa a vir da fonte de tomada, e não mais do computador.</p>
+<ol><li>Na emenda <b>vermelha</b> (todos os +): o + do adaptador P4, o borne <b>5V</b>, o vermelho do motor 1, o vermelho do motor 2 e o V da câmera.</li>
+<li>Na emenda <b>preta</b> (todos os −): o − do adaptador P4, o borne <b>GND</b>, o preto do motor 1, o preto do motor 2 e o G da câmera.</li>
+<li>O branco do 2º motor vai no borne <b>5</b>. Os outros fios (4, 8, 9, 19, 20, 3V3) continuam iguais.</li>
+<li>Para prender na emenda: levante a alavanca laranja, enfie a ponta até o fundo e abaixe a alavanca.</li></ol>
+<div class="box aviso"><b>USB e fonte</b>Grave o código com a fonte desligada. Depois tire o cabo USB e ligue a fonte. Não deixe os dois ligados ao mesmo tempo.</div>`},
+{t:'Tudo junto, como está hoje',cam:[22,32,22,250,95,12],show:[...PAN,'adapt','esp','s1sig','s1pwr','s1plug','s1cabo','oled','oledw','camU','adaptU','caboU'],demo:'pan',
+ lab:[['m1',[16,30,6],'cabeça (motor 1)',-60,-70],['esp',[BX,14,0],'placa',10,-60],['oled',[38,2.2,-10],'telinha',-40,40],['camU',[213,6,-25],'câmera',10,-30]],
+ h:`<ul><li>Deixe a placa a uns <b>10 cm</b> da cabeça, com folga no cabo do motor para a cabeça girar sem puxar o fio.</li>
+<li>A câmera fica deitada na mesa por enquanto. Quando o 2º motor chegar, ela sobe para a plataforma A (Parte 1, passo 9).</li>
+<li>Para testar tudo: grave pela entrada <b>COM</b> o código da Montagem 2 (girar pelo celular) ou o da Montagem 3 (telinha).</li></ul>`},
+{t:'Placa no computador',cam:[18,42,5,260,205,20],show:['adapt','esp','oled','oledw','s1sig','s1pwr','s1plug','pc','usbPC'],alpha:t=>({usbPC:seg(t,0,.8),oled:.35,oledw:.35,s1sig:.35,s1pwr:.35,s1plug:.35}),
+ lab:[['esp',[BX+29.5,14,6.5],'entrada COM',-40,-70],['pc',[LX-38.1,2.4,46],'USB do computador',-60,40]],
+ h:`<div class="fotos">${F('cabo_usbc','cabo USB-C')}${F('esp32s3','entrada COM')}</div>
+<ol><li>Ligue o cabo USB-C na entrada marcada <b>COM</b> da placa (a outra, marcada USB, fica para a câmera no jeito 1).</li>
+<li>A outra ponta vai no computador. Esse cabo alimenta a placa, a telinha e um motor, e é por ele que você grava os códigos.</li></ol>
+<div class="box ok"><b>Certo</b>Acende um LED na placa e aparece uma porta COM no programa Arduino.</div>
+<div class="box aviso"><b>Cabo</b>Precisa ser um cabo de dados. Cabo só de carregar não funciona.</div>`},
+{t:'Câmera no computador (para os testes de agora)',cam:[20,48,5,270,215,0],show:['adapt','esp','pc','usbPC','camU','camPC'],alpha:t=>({camPC:seg(t,0,.8)}),
+ lab:[['camU',[213,6,-25],'câmera',-20,-60],['pc',[LX-38.1,2.4,34],'outra entrada USB',-170,-40]],
+ h:`<div class="fotos">${F('camera','câmera')}${F('cabo_usb_jst','cabo USB → conector branco')}</div>
+<p><b>Destino final:</b> a câmera vai na <b>placa</b>, pela entrada marcada <b>USB</b> com o adaptador (jeito 1), e o computador fica só na entrada <b>COM</b>, para gravar os códigos.</p>
+<p><b>Enquanto o jeito 1 não está liberado</b> (ele precisa de um ponto de solda fechado na placa, o <b>USB-OTG</b>), deixe a câmera <b>direto no computador</b>, com o cabo USB dela, do mesmo jeito que você já testou. Assim dá para testar o motor e a parte de IA desde já.</p>
+<ul><li>É o jeito mais fácil: não precisa de solda nem de fios nos bornes.</li>
+<li>O computador vê a imagem e roda a parte de inteligência artificial. A placa só recebe ordens para mexer os motores e escrever na telinha.</li>
+<li>A câmera continua presa na plataforma A. Deixe folga no cabo dela para a cabeça girar e inclinar sem puxar.</li></ul>
+<div class="box aviso"><b>Como saber se o jeito 1 já funciona</b>Procure, perto das entradas USB-C da placa, dois pontinhos de metal marcados <b>USB-OTG</b>. Se estiverem unidos por uma bolinha de solda, a entrada USB já alimenta a câmera: passe a câmera para lá (adaptador na entrada <b>USB</b>, computador na <b>COM</b>). Se estiverem separados, alguém com ferro de solda une os dois em segundos.</div>`},
+{t:'Como as partes conversam',cam:[20,48,5,300,210,5],show:['adapt','esp','oled','oledw','pc','usbPC','camU','camPC'],
+ lab:[['camU',[213,6,-25],'1. câmera manda a imagem',-150,-110],['pc',[LX,55,12],'2. computador decide (IA)',-120,-95],['esp',[BX+29.5,14,6.5],'3. comando pelo USB',10,70],['oled',[38,2.2,-10],'4. placa: tela e motores',30,170]],
+ h:`<ol><li><b>Câmera → computador:</b> imagem ao vivo pelo cabo USB da câmera.</li><li><b>Computador:</b> um programa em Python vê a imagem e decide para onde olhar.</li><li><b>Computador → placa:</b> manda um comando curto, por exemplo "gira 100", pelo cabo USB ligado na entrada COM.</li><li><b>Placa:</b> move os motores e escreve na telinha o que está fazendo.</li></ol>
+<p>Esse é o esquema dos <b>testes</b>. No projeto final, a câmera passa para a entrada USB da placa (jeito 1) e a placa tira a foto e pergunta à IA sozinha (Montagem 6).</p>
+<p>Ordem dos testes, sem a telinha por enquanto: primeiro a placa no computador, depois o motor, depois a câmera.</p>`}
+
+];
+const PARTS=[S,S2];let pi=0;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),fig=document.getElementById('fig');
+let W=0,H=0,DPR=1,step=0,t0=performance.now(),uYaw=0,uPitch=0;
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=fig.clientWidth;H=fig.clientHeight;cv.width=W*DPR;cv.height=H*DPR}
+const ro=new ResizeObserver(size);ro.observe(fig);size();
+function rotA(p,ax,ang,pv){const c=Math.cos(ang),s=Math.sin(ang);let x=p[0]-pv[0],y=p[1]-pv[1],z=p[2]-pv[2];
+  if(ax==='z')return[x*c-y*s+pv[0],x*s+y*c+pv[1],z+pv[2]];if(ax==='y')return[x*c+z*s+pv[0],y+pv[1],-x*s+z*c+pv[2]];return[x+pv[0],y*c-z*s+pv[1],y*s+z*c+pv[2]]}
+function draw(now){
+  const st=PARTS[pi][step];const el=(now-t0)/1000;const T=st.demo?1:Math.min(1,(el%4.2)/2.6);
+  const mv=typeof st.mv==='function'?st.mv(T):(st.mv||{});const al=st.alpha?st.alpha(T):{};const rt=typeof st.rot==='function'?st.rot(T):(st.rot||{});
+  const [yawD,pitD,cy,span]=st.cam;const yaw=(yawD+uYaw)*Math.PI/180,pit=Math.max(-85,Math.min(85,pitD+uPitch))*Math.PI/180;
+  const ctr=[st.cam[4]??3,cy,st.cam[5]??0],sc=Math.min(W,H)/span,cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+  const view=p=>{const x=p[0]-ctr[0],y=p[1]-ctr[1],z=p[2]-ctr[2];const x1=cyw*x-syw*z,z1=syw*x+cyw*z;return[x1,y*cp-z1*sp,y*sp+z1*cp]};
+  const vn=n=>{const x1=cyw*n[0]-syw*n[2],z1=syw*n[0]+cyw*n[2];return[x1,n[1]*cp-z1*sp,n[1]*sp+z1*cp]};
+  const scr=v=>[W/2+v[0]*sc,H*0.55-v[1]*sc];
+  let pan=0,tilt=0;if(st.demo){pan=Math.sin(el*0.9)*0.55;if(st.demo==='both')tilt=Math.sin(el*1.3)*0.3}
+  const tf=(id,q,isN)=>{const o=[0,0,0];if(rt[id])q=rotA(q,'z',rt[id][0]*Math.PI/180,isN?o:rt[id][1]);
+    if(TG.includes(id)&&tilt)q=rotA(q,'z',tilt,isN?o:[0,58,0]);if(UP.includes(id)&&pan)q=rotA(q,'y',pan,o);
+    if(!isN){const m=mv[id];if(m)q=[q[0]+m[0],q[1]+m[1],q[2]+m[2]]}return q};
+  const L=[-.35,.75,.55],ln=Math.hypot(...L),FS=[];
+  for(const pt of P){if(!st.show.includes(pt.id)&&!(pt.id==='pontas'&&st.show.includes('pontas')))continue;const a=al[pt.id]??1;if(a<=.01)continue;
+    for(const f of pt.faces){const N=vn(tf(pt.id,f.n,true));if(N[2]<=.001)continue;
+      const vs=f.p.map(p=>view(tf(pt.id,p,false)));let d=0;for(const v of vs)d+=v[2];d/=vs.length;
+      FS.push({vs,d,b:.5+.5*Math.max(0,(N[0]*L[0]+N[1]*L[1]+N[2]*L[2])/ln),col:f.col,soft:f.soft,a})}}
+  FS.sort((p,q)=>p.d-q.d);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  for(const f of FS){const c=rgb(f.col),k=f.b,fill=`rgba(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0},${f.a})`;
+    ctx.beginPath();f.vs.forEach((v,i)=>{const s=scr(v);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=f.soft?1:.8;ctx.strokeStyle=f.soft?fill:`rgba(0,0,0,${.45*f.a})`;ctx.stroke()}
+  ctx.font='600 13px system-ui,sans-serif';
+  for(const [id,p,txt,dx,dy] of st.lab||[]){if((al[id]??1)<.05)continue;const s=scr(view(tf(id,p,false)));
+    const w=ctx.measureText(txt).width+12;let tx=Math.max(4,Math.min(W-w-4,s[0]+dx)),ty=Math.max(14,Math.min(H-30,s[1]+dy));
+    ctx.strokeStyle='#0f6e56';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(tx+(tx+w/2<s[0]?w:0),ty+11);ctx.stroke();
+    ctx.fillStyle='#0f6e56';ctx.beginPath();ctx.arc(s[0],s[1],3,0,7);ctx.fill();
+    ctx.fillStyle='#ffffffee';ctx.beginPath();ctx.roundRect?ctx.roundRect(tx,ty,w,22,6):ctx.rect(tx,ty,w,22);ctx.fill();ctx.strokeStyle='#0f6e56';ctx.stroke();
+    ctx.fillStyle='#0c3d31';ctx.fillText(txt,tx+6,ty+15)}
+  requestAnimationFrame(draw)}
+
+const pills=document.getElementById('pills'),txt=document.getElementById('txt');
+function renderPills(){pills.innerHTML=PARTS[pi].map((s,i)=>`<button class="${s.later?'later':''}" aria-label="Passo ${i}">${i}</button>`).join('');
+  document.querySelectorAll('#parts button').forEach((b,j)=>b.classList.toggle('on',j===pi))}
+function go(i){const SS=PARTS[pi];step=Math.max(0,Math.min(SS.length-1,i));t0=performance.now();uYaw=0;uPitch=0;
+  [...pills.children].forEach((b,j)=>b.classList.toggle('on',j===step));pills.children[step].scrollIntoView({block:'nearest',inline:'center'});
+  const tg=document.getElementById('tag');tg.style.display=(SS[step].later||SS[step].tagt)?'block':'none';tg.textContent=SS[step].tagt||'para depois (2º motor)';
+  txt.innerHTML=`<h2>${step===0?'':'Passo '+step+': '}${SS[step].t}</h2>`+SS[step].h;
+  document.getElementById('prev').disabled=step===0;document.getElementById('next').disabled=step===SS.length-1;
+  try{localStorage.setItem('pt3d-pos',JSON.stringify([pi,step]))}catch(e){}
+  const a=document.getElementById('ma'),b=document.getElementById('mb'),r=document.getElementById('mr');
+  if(a){const upd=()=>{const A=parseFloat(a.value),B=parseFloat(b.value);if(!(A>0&&B>0)){r.textContent='Digite as duas medidas.';return}
+    if(B<=A-1){r.textContent='Esse braço já cabe: não corte.';return}
+    const c=(B-A)/2+0.5;r.textContent='Corte cerca de '+c.toFixed(1).replace('.',',')+' mm de cada ponta comprida (aos poucos).'};a.oninput=upd;b.oninput=upd}}
+function setPart(p){pi=p;renderPills();go(0)}
+document.getElementById('parts').onclick=e=>{const b=e.target.closest('button');if(b)setPart(+b.dataset.p)};
+pills.onclick=e=>{const b=e.target.closest('button');if(b)go([...pills.children].indexOf(b))};
+document.getElementById('prev').onclick=()=>go(step-1);document.getElementById('next').onclick=()=>go(step+1);
+document.getElementById('again').onclick=()=>{t0=performance.now()};
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,uYaw,uPitch];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;uYaw=drag[2]-(e.clientX-drag[0])*.5;uPitch=drag[3]+(e.clientY-drag[1])*.4});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
+let s0=[0,0];try{const v=JSON.parse(localStorage.getItem('pt3d-pos')||'[0,0]');if(Array.isArray(v))s0=v}catch(e){}
+pi=s0[0]===1?1:0;renderPills();go(parseInt(s0[1])||0);requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

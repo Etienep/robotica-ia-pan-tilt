@@ -1,0 +1,16 @@
+DIARIO DE TESTES - Robotica com IA (ESP32-S3 + pan-tilt)
+
+Configuracao do Arduino IDE (2.3.4, pacote esp32 by Espressif 3.3.12):
+  Board: ESP32S3 Dev Module | Port: COM7 | Flash Size: 16MB | PSRAM: OPI PSRAM
+  Serial Monitor: 115200 baud
+
+Entradas USB-C da placa (sem letras impressas):
+  COM = ao lado dos pinos 19 e 20 e do chip quadradinho -> COM7 (CH343). Use para gravar.
+  USB = ao lado dos pinos 14 e 5Vin -> COM6 (VID_303A). Fica para a camera.
+
+Testes:
+  01 teste_01_placa          11/12/2026  OK  ESP32-S3, 8 MB PSRAM, LED verde pisca
+  02 teste_02_wifi_redes     11/12/2026  OK  11 redes; Etienestarlink2g sinal -73
+  03 teste_03_wifi_conectar  11/12/2026  OK  conectou, IP 192.168.1.118
+
+Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
