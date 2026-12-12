@@ -38,3 +38,4 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 - ✅ Cabeça girando para os lados montada (1 servo).
 - ✅ Placa ESP32-S3 testada, com Wi-Fi funcionando e controle pelo celular (LED).
 - ⏳ Faltam: 2º servo SG90, jumpers macho-macho e fêmea-macho, solda dos pinos da telinha, cabo OTG curto (USB-C macho → USB-A fêmea) para a câmera, adaptador P4 para a fonte.
+- 🔋 Bateria (opcional): power bank 2 A + cabo USB→P4 + adaptador P4 com borne, **ou** shield 18650 com saída 5V; regulador Mini560 5V fixo só se a bateria passar de 5 V; multímetro para medir antes de ligar.
