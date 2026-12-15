@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <body>
 <main>
 <h1>Montagem com as suas peças, em 3D</h1>
-<p class="sub">Feito a partir das suas fotos. Agora com <b>um motor só</b>: a cabeça gira para os lados. Os passos com borda tracejada são para quando o segundo motor chegar. <b>Novidade:</b> a placa ESP32-S3 e a câmera chegaram; a ligação delas está na <b>Parte 2</b> do desenho.</p>
+<p class="sub">Feito a partir das suas fotos. O <b>2º motor chegou</b>: agora dá para montar todos os passos da Parte 1, inclusive o 8 e o 9 (inclinar). <b>Novidade:</b> a placa ESP32-S3 e a câmera chegaram; a ligação delas está na <b>Parte 2</b> do desenho.</p>
 
 <div class="parts" id="parts"><button data-p="0" class="on">Parte 1 · Cabeça</button><button data-p="1">Parte 2 · Placa e fios</button></div>
 <div class="fig" id="fig"><canvas id="cv" aria-label="Desenho 3D da montagem"></canvas><span class="hint">arraste para girar</span><span class="tag" id="tag">para depois (2º motor)</span></div>
@@ -68,14 +68,14 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <section class="card">
 <h2>Peças que ainda faltam</h2>
 <table><tr><th>Peça</th><th>Para quê</th><th>Situação</th></tr>
-<tr><td>2º motorzinho SG90</td><td>Inclinar a cabeça (Parte 1, passos 8 e 9)</td><td>Falta</td></tr>
+<tr><td>2º motorzinho SG90</td><td>Inclinar a cabeça (Parte 1, passos 8 e 9)</td><td><b>Chegou</b></td></tr>
+<tr><td>Ponto de solda USB-OTG na ESP32</td><td>Energia para a câmera na entrada USB da placa (Parte 2, passo 5)</td><td>Falta soldar</td></tr>
 <tr><td>Fonte de tomada 5V 3A</td><td>Energia para placa, motores e câmera</td><td><b>Já tem</b> (FNT-0503, 5V 3A, centro positivo)</td></tr>
-<tr><td>Adaptador P4 fêmea com borne</td><td>Ligar a fonte (Parte 2, passo 7)</td><td>Escolhido (kit de 10). Quando chegar, teste o encaixe do plugue da fonte</td></tr>
+<tr><td>Adaptador P4 fêmea com borne</td><td>Ligar a fonte (Parte 2, passo 7)</td><td><b>Chegou</b>: o plugue da fonte encaixou firme</td></tr>
 <tr><td>Solda dos pininhos da telinha</td><td>Ligar a telinha (Parte 2, passo 4)</td><td>Falta soldar</td></tr>
 <tr><td>2 emendas de alavanca, 5 vias (tipo Wago 221-415)</td><td>Juntar todos os + e todos os − (Parte 2, passo 7)</td><td>Falta</td></tr>
-<tr><td>Jumpers macho-macho (uns 10)</td><td>Motores e câmera até os bornes</td><td>Falta</td></tr>
-<tr><td>Jumpers fêmea-macho (uns 10)</td><td>Telinha até os bornes</td><td>Falta</td></tr>
-<tr><td>Cabo OTG curto: USB-C macho → USB-A fêmea, com fio (uns 15 cm)</td><td>Ligar a câmera na entrada USB da placa. O adaptador pequeno é largo demais e bate no cabo da entrada COM, que fica colada ao lado</td><td>Falta</td></tr><tr><td>Bateria, opção A: power bank (2 A ou mais) + cabo USB → P4 + adaptador P4 fêmea com borne</td><td>Robô sem fio. O power bank já tem proteção e carregador. Liga nos bornes 5V e GND</td><td>Opcional</td></tr>
+<tr><td>Kit de jumpers 120 peças, 20 cm (macho-macho, macho-fêmea, fêmea-fêmea)</td><td>Motores e telinha até os bornes</td><td>Escolhido</td></tr>
+<tr><td>Cabo OTG curto: USB-C macho → USB-A fêmea, com fio (uns 15 cm)</td><td>Ligar a câmera na entrada USB da placa. O adaptador pequeno é largo demais e bate no cabo da entrada COM, que fica colada ao lado</td><td><b>Chegou</b></td></tr><tr><td>Bateria, opção A: power bank (2 A ou mais) + cabo USB → P4 + adaptador P4 fêmea com borne</td><td>Robô sem fio. O power bank já tem proteção e carregador. Liga nos bornes 5V e GND</td><td>Opcional</td></tr>
 <tr><td>Bateria, opção B: shield 18650 (V3 = 1 bateria, V8 = 2 baterias) + baterias 18650 de marca</td><td>Alternativa compacta. Use a saída 5V do módulo (até 2,2 A) nos bornes 5V e GND. Atenção à polaridade da bateria</td><td>Opcional</td></tr>
 <tr><td>Regulador step down <b>Mini560 de saída fixa 5V</b></td><td>Só se a bateria tiver mais de 5 V (por ex. 2 baterias de lítio em série, 7,4 V). Entrada 7–20 V, saída 5 V</td><td>Opcional</td></tr>
 <tr><td>Multímetro simples</td><td>Medir se chegam 5 V nos fios <b>antes</b> de ligar na placa</td><td>Recomendado</td></tr>
@@ -109,7 +109,7 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <tr><td>04</td><td>LED pelo navegador (celular e computador)</td><td>11/12</td><td>✅ A página em <b>http://192.168.1.118</b> liga e desliga o LED da placa pelo Wi-Fi, no computador e no celular.</td></tr>
 <tr><td>05</td><td>Girar a cabeça pelo celular</td><td>11/12</td><td>⏳ Programa pronto. Falta ligar o motor (precisa dos jumpers macho-macho).</td></tr>
 <tr><td>06</td><td>Placa conversa com a IA</td><td>11/12</td><td>⏳ Programa pronto. Falta a chave de API da Anthropic.</td></tr>
-<tr><td>07</td><td>A placa enxerga a câmera (entrada USB)</td><td>14/12</td><td>⏳ Programa pronto. Só detecta a câmera e mostra o nome dela; ainda não mostra imagem. A câmera precisa receber energia pela entrada USB (luz acesa).</td></tr>
+<tr><td>07</td><td>A placa enxerga a câmera (entrada USB)</td><td>14/12</td><td>⏳ Programa pronto. Só detecta a câmera e mostra o nome dela; ainda não mostra imagem. A câmera precisa receber energia pela entrada USB: sem o ponto de solda USB-OTG, a luz dela não acende e ela não aparece.</td></tr>
 </table>
 <details style="margin:8px 0"><summary><b>Código do teste 01</b> (teste_01_placa)</summary><pre>// Teste 01 - A placa conversa com o computador
 // Placa: ESP32S3 Dev Module | Porta: COM7 | Flash 16MB | PSRAM OPI | 115200 baud
@@ -607,8 +607,9 @@ void loop() {
 <tr><td><b>4. Testar a câmera no computador</b></td><td>Câmera + cabo USB → conector branco.</td><td>Fácil</td></tr>
 <tr><td><b>5. Ver a câmera pelo celular, pela placa</b></td><td>Câmera ligada na placa + um programa diferente (não é o Arduino comum).</td><td>Difícil</td></tr>
 <tr><td><b>6. "O que você está vendo?"</b> A placa tira uma foto, pergunta ao Claude pela API e mostra a resposta na telinha.</td><td>Montagens 3, 4 e 5 prontas + chave de API.</td><td>Difícil</td></tr>
+<tr><td><b>7. A cabeça te segue</b> A câmera ligada direto na placa acha o seu rosto e os dois motores viram para manter você no centro.</td><td>Câmera na placa (jeito 1, com ponto USB-OTG e cabo OTG curto) + os 2 motores + programa ESP-IDF.</td><td>Difícil</td></tr>
 </table>
-<div class="box aviso"><b>Ainda faltam</b>O 2º motorzinho (para inclinar), o adaptador P4 fêmea com borne (para usar a fonte de tomada) e jumpers (macho-macho e fêmea-macho).</div>
+<div class="box aviso"><b>Ainda faltam</b>As 2 emendas de alavanca, o kit de jumpers e as soldas (pininhos da telinha e ponto USB-OTG).</div>
 </section>
 
 <section class="card">
@@ -701,9 +702,9 @@ void loop() {}</pre>
 <div class="peca"><img src="img/base_baixo.jpg" alt=""><p><b>Base, lado de baixo</b>Furo grande no meio e 4 furinhos em volta.</p></div>
 <div class="peca"><img src="img/metade_D.jpg" alt=""><p><b>Metade D (com anel)</b>Tem um anel no alto com o formato de uma haste branca e 2 furinhos.</p></div>
 <div class="peca"><img src="img/metade_C.jpg" alt=""><p><b>Metade C (com pino)</b>Igual à D, mas no alto tem um pino em vez do anel.</p></div>
-<div class="peca"><img src="img/peca_B.jpg" alt=""><p><b>Peça B (caixinha com orelhas)</b>Vai segurar o 2º motor. Para depois.</p></div>
-<div class="peca"><img src="img/peca_A.jpg" alt=""><p><b>Peça A (plataforma)</b>Onde vai a câmera ou o sensor. Para depois.</p></div>
-<div class="peca"><img src="img/hastes.jpg" alt=""><p><b>Cruz branca e haste branca</b>A cruz vai na base. A haste vai no anel da metade D.</p></div>
+<div class="peca"><img src="img/peca_inclina.jpg" alt=""><p><b>Plataforma que inclina</b>Uma peça só: chapinha em pé na frente (para a câmera), 2 presilhas atrás, o 2º motor embaixo e uma orelha triangular com furo.</p></div>
+<div class="peca"><img src="img/braco_preto.jpg" alt=""><p><b>Braço preto de uma ponta</b>Vai no anel da metade D e recebe o pino do 2º motor.</p></div>
+<div class="peca"><img src="img/hastes.jpg" alt=""><p><b>Cruz branca e haste branca</b>A cruz vai na base. A haste branca não é mais usada: no anel vai o braço preto.</p></div>
 <div class="peca"><img src="img/motor.jpg" alt=""><p><b>Motorzinho azul (SG90)</b>Tem um pino dentado branco que gira.</p></div>
 <div class="peca"><img src="img/cabo.jpg" alt=""><p><b>Cabo de extensão</b>Preto, vermelho e branco. Liga o motor até a placa.</p></div>
 <div class="peca nao"><img src="img/acrilico.jpg" alt=""><p><b>Peça transparente: não entra aqui</b>Parece ser a caixinha da telinha OLED.</p></div>
@@ -758,12 +759,13 @@ function metade(sg){const z=k=>sg*k;return [...box(5.4,24,z(7.5),34,22,3,BLK),..
 part('D',metade(1));
 part('C',[...metade(-1),...cyl(0,58,-16,2.6,6,'z',BLK2,14)]);
 part('parafCD',[...cyl(-10,16,9.4,1.6,.8,'z',GRY,10),...cyl(21,16,9.4,1.6,.8,'z',GRY,10)]);
-part('hasteD',[...cyl(0,58,18,3.4,2,'z',WHT),...box(0,51,18.3,5,13,1.4,WHT)]);
+part('hasteD',[...cyl(0,58,22.3,3.6,1.8,'z','#202020'),...box(0,51,22.2,5,13,1.4,'#202020')]);
 // 2º motor + peça B + peça A (simplificadas)
-part('m2',[...cyl(0,58,15.75,2.4,3.5,'z',SH,12),...cyl(0,58,12.5,5.5,3,'z',BLUE2),...box(5.4,58,-0.35,22.5,12,22.7,BLUE),...box(5.4,58,4.2,32.5,12,2.5,BLUE2)]);
-part('B',[...box(5.4,51,-2,30,2,26,BLK),...prism([[-10,50],[20,50],[4,62]],'z',[0,0],-15,-13,BLK),...cyl(0,58,-14,5,2,'z',BLK2),...box(-10.6,58,2.5,2,14,3,BLK),...box(21.4,58,2.5,2,14,3,BLK)]);
-part('A',box(5.4,66,-2,34,2,28,BLK));
-part('cam',[...box(9,74,-2,1.6,14,10,'#1b1b1b'),...cyl(11.5,77,-2,3.2,3.4,'x','#111111'),...cyl(13.3,77,-2,1.3,.3,'x','#8a2b4a'),...box(9,68.6,-2,3,3,7,'#eeeae0')]);
+part('m2',[...cyl(0,58,17.75,2.4,7.5,'z',SH,12),...cyl(0,58,12.5,5.5,3,'z',BLUE2),...box(5.4,58,-0.35,22.5,12,22.7,BLUE),...box(5.4,58,4.2,32.5,12,2.5,BLUE2)]);
+part('B',[...box(5.4,65,-2,36,2,30,BLK),...box(-12.6,60.5,-2,2,7,22,BLK),...box(23.4,60.5,-2,2,7,22,BLK),...prism([[-8,64],[20,64],[0,53]],'z',[0,0],-18,-16,BLK),...cyl(0,58,-17,5,2,'z',BLK2),
+  ...box(13,77,-2,2,22,22,BLK),...box(-11,70,-12,2,8,3,BLK),...box(-11,70,8,2,8,3,BLK)]);
+part('A',[]);
+part('cam',[...box(14.8,78,-2,1.6,16,12,'#1b1b1b'),...cyl(17,80,-2,3.2,3,'x','#111111'),...cyl(18.6,80,-2,1.3,.3,'x','#8a2b4a'),...box(14.8,71.5,-2,3,3,7,'#eeeae0')]);
 
 const ALL=P.map(p=>p.id).filter(i=>i!=='pontas');
 const UP=['m1','D','C','parafCD','hasteD','m2','B','A','cam'],TG=['m2','B','A','cam'],PAN=['base','cruz','parafC','paraf4','m1','D','C','parafCD','hasteD'];
@@ -816,8 +818,8 @@ const F=(n,cap)=>`<figure><img src="img/${n}.jpg" alt=""><figcaption>${cap}</fig
 const S=[
 {t:'Visão geral',cam:[35,20,42,172],show:ALL,
  mv:{cruz:[0,10,0],parafC:[0,10,0],paraf4:[0,-10,0],m1:[0,22,0],D:[0,22,26],hasteD:[0,22,36],C:[0,22,-26],parafCD:[0,22,32],m2:[0,40,0],B:[0,40,0],A:[0,52,0],cam:[0,52,0]},
- lab:[['base',[20,2,20],'base com copo',26,14],['cruz',[12,4,0],'cruz branca',40,-4],['m1',[16,30,6],'motor azul',44,-6],['A',[20,67,10],'B, A e câmera: depois',22,-16]],
- h:`<p>De baixo para cima: <b>base com copo</b>, <b>cruz branca</b>, <b>motor</b> (de cabeça para baixo), preso entre as <b>metades C e D</b>. Em cima ficam a peça B com o 2º motor e a plataforma A, que você monta depois.</p><div class="box aviso"><b>Com um motor só</b>Monte os passos 1 a 7. A cabeça já vai girar para os lados. Os passos 8 e 9 são para quando o 2º motor chegar.</div>`},
+ lab:[['base',[20,2,20],'base com copo',26,14],['cruz',[12,4,0],'cruz branca',40,-4],['m1',[16,30,6],'motor azul',44,-6],['A',[20,67,10],'plataforma e câmera',22,-16]],
+ h:`<p>De baixo para cima: <b>base com copo</b>, <b>cruz branca</b>, <b>motor</b> (de cabeça para baixo), preso entre as <b>metades C e D</b>. Em cima ficam a peça B com o 2º motor e a plataforma A, que você monta depois.</p><div class="box ok"><b>Os dois motores chegaram</b>Monte os passos 1 a 9 em ordem. Não esqueça de deixar o 2º motor no meio (passo 1) antes de encaixá-lo.</div>`},
 {t:'Deixar o motor no meio',cam:[30,18,24,62],show:['m1'],rot:{m1:[180,[5.4,22,0]]},
  lab:[['m1',[0,7,0],'pino dentado',-50,-50],['m1',[-9.4,21,6],'orelhinhas',24,28],['m1',[22,33,0],'fio do motor',-110,50]],
  h:`<div class="fotos">${F('esp32s3','placa ESP32-S3')}${F('motor','motor')}${F('cabo','cabo de extensão')}</div>
@@ -861,11 +863,11 @@ void loop() {}</pre>
  lab:[['base',[20,0,20],'base com copo',20,24],['paraf4',[8,-.4,0],'4 parafusinhos por baixo',30,40]],
  h:`<div class="fotos">${F('base_lado','copo')}${F('base_baixo','lado de baixo: 4 furinhos')}</div>
 <ol><li>Encaixe a base por baixo: a cruz entra no desenho de cruz no fundo do copo.</li><li>Gire a base até os 4 furinhos dela ficarem embaixo dos furinhos da cruz.</li><li>Pelo lado de baixo da base, aparafuse os <b>4 parafusinhos menores</b> até prenderem na cruz.</li></ol><div class="box ok"><b>Certo</b>A base fica firme na cruz. O furo grande do meio deixa ver o parafusinho do centro.</div>`},
-{t:'Haste branca no anel da metade D',cam:[215,12,46,82],show:['D','hasteD'],
- mv:t=>({hasteD:[0,0,-14*(1-seg(t,0,.8))]}),
- lab:[['hasteD',[0,46,18],'haste com um braço só',-40,40],['D',[0,62,20],'anel da metade D',30,-30]],
- h:`<div class="fotos">${F('metade_D','anel com 2 furinhos')}${F('hastes','haste de 2 braços')}</div>
-<p>O anel tem o formato de uma haste com <b>um braço só</b>. Você tem a haste de 2 braços, então:</p><ol><li>Corte um dos braços da haste rente à bolinha do meio.</li><li>Deite a haste no anel, pelo lado de dentro, com a bolinha virada para dentro (para onde o 2º motor vai ficar).</li><li>Prenda com 2 parafusinhos nos 2 furinhos. Se o braço ficar comprido, apare a ponta aos poucos.</li></ol><p>Dá para fazer agora, mesmo sem o 2º motor.</p>`},
+{t:'Braço preto no anel da metade D',cam:[35,12,46,82],show:['D','hasteD'],
+ mv:t=>({hasteD:[0,0,14*(1-seg(t,0,.8))]}),
+ lab:[['hasteD',[0,46,22],'braço preto, por fora',-40,40],['D',[0,62,20],'anel da metade D',30,-30]],
+ h:`<div class="fotos">${F('metade_D','anel com 2 furinhos')}${F('braco_preto','braço preto de uma ponta')}</div>
+<p>O anel da metade D tem um rebaixo com o formato do <b>braço preto de uma ponta</b> que veio no kit. Ele vai <b>por fora</b> da metade D (como na sua foto).</p><ol><li>Deite o braço preto no rebaixo, pelo lado de <b>fora</b>, com o furo dentado no centro do anel.</li><li>Se sobraram parafusinhos bem pequenos, prenda o braço pelos 2 furinhos. Na sua foto eles estão vazios: funciona, mas com os parafusos fica mais firme.</li><li>No próximo passo, o pino do 2º motor entra por dentro do anel e encaixa no furo dentado.</li></ol>`},
 {t:'Testar o giro',cam:[35,18,30,92],show:PAN,demo:'pan',
  lab:[['m1',[16,30,6],'gira para os lados',30,0]],
  h:`<pre>#include &lt;ESP32Servo.h&gt;
@@ -877,15 +879,22 @@ void loop() {
   for (int a = 135; a &gt;= 90; a--) { gira.write(a); delay(20); }
   delay(1000);
 }</pre><div class="box ok"><b>Certo</b>As metades com o motor giram para um lado e para o outro sobre a base parada.</div><div class="box aviso"><b>Se zumbir ou bater</b>Desligue e use 60 e 120 no lugar de 45 e 135.</div>`},
-{t:'Depois: 2º motor na peça B',later:true,cam:[45,18,50,118],show:[...PAN,'m2','B','A'],
- mv:t=>{const a=30*(1-seg(t,0,.7)),c=16*(1-seg(t,.7,1));return{m2:[0,a,0],B:[0,a,0],A:[0,a+c,0]}},
- lab:[['m2',[0,58,15],'pino entra na haste branca',36,40],['B',[0,58,-14],'furo da B no pino da C',-170,40],['A',[20,67,10],'plataforma A',24,-44]],
- h:`<div class="fotos">${F('peca_B','peça B')}${F('peca_B2','peça B, outro lado')}${F('peca_A','peça A')}</div>
-<p>Desenho simplificado da parte de cima. Quando o 2º motor chegar, me mande uma foto dele encaixado na peça B que eu detalho este passo.</p>
-<ol><li>Centralize o 2º motor (passo 1, com o laranja no borne <b>5</b>).</li><li>Prenda o motor deitado na peça B, com o pino alinhado com o furo grande da orelha triangular, e aparafuse pelas orelhinhas.</li><li>Encaixe o pino do motor na haste branca da metade D e, do outro lado, o furo grande da peça B por cima do pino da metade C. Se precisar, use uma chave de fenda pequena como alavanca.</li><li>Coloque a plataforma A por cima da peça B.</li></ol>`},
-{t:'Depois: desenho final',later:true,cam:[35,20,40,128],show:ALL,demo:'both',
- lab:[['cam',[13,79,-2],'câmera',24,-30],['m1',[16,30,6],'motor 1: gira',30,0],['m2',[16,58,6],'motor 2: inclina',30,-10]],
- h:`<p>Assim fica completo: o motor 1 gira tudo de cima para os lados, o motor 2 inclina a plataforma para cima e para baixo, e a <b>câmera</b> fica em pé na plataforma A, olhando para a frente.</p><p>A ligação da câmera está na seção <b>Montagem 4</b>, mais abaixo.</p>`}
+{t:'2º motor na plataforma que inclina',cam:[45,18,50,118],show:[...PAN,'m2','B'],
+ mv:t=>{const a=30*(1-seg(t,0,.6)),b=30*(1-seg(t,.6,1));return{m2:[0,a+b,0],B:[0,a,0]}},
+ lab:[['m2',[0,58,20],'pino entra no braço preto (D)',36,40],['B',[0,58,-17],'orelha triangular no pino da C',-170,40],['B',[13,86,-2],'chapinha em pé',24,-30],['B',[-11,74,8],'2 presilhas atrás',-150,-20]],
+ h:`<div class="fotos">${F('cabeca_montada','até o passo 7: como está a sua')}${F('peca_inclina','plataforma que inclina')}${F('braco_preto','braço preto')}</div>
+<p>No seu kit, a plataforma e a caixinha do 2º motor são <b>uma peça só</b>: em cima tem uma <b>chapinha em pé</b> na frente e <b>2 presilhas</b> atrás; embaixo, o 2º motor fica deitado entre as paredinhas; num dos lados desce a <b>orelha triangular</b> com furo.</p>
+<ol><li>Centralize o 2º motor (passo 1, com o laranja no borne <b>5</b>).</li>
+<li>Encaixe o motor <b>deitado</b> embaixo da plataforma, com o <b>pino dentado virado para a metade D</b> (lado do braço preto) e a orelha triangular do lado da metade C.</li>
+<li>Coloque a orelha triangular no <b>pino da metade C</b>.</li>
+<li>Abra de leve a metade D e passe o pino do motor por dentro do anel até encaixar no <b>braço preto</b>.</li>
+<li>Se tiver o parafusinho do centro do braço, aperte por fora até o pino do motor. Ele impede o motor de escapar.</li></ol>
+<p>A <b>chapinha em pé</b> fica para a frente, para o lado oposto às presilhas: é ali que a câmera vai.</p>
+<div class="box ok"><b>Certo</b>Movendo bem devagar com a mão, a plataforma inclina para cima e para baixo sem raspar, girando entre o pino da C e o braço da D.</div>
+<div class="box ok"><b>Conferido nas suas fotos</b>Sua montagem está certa: motor deitado, braço preto por fora da D e orelha triangular no pino da C.</div>`},
+{t:'Desenho final',cam:[35,20,40,128],show:ALL,demo:'both',
+ lab:[['cam',[18,80,-2],'câmera na chapinha',24,-30],['m1',[16,30,6],'motor 1: gira',30,0],['m2',[16,58,6],'motor 2: inclina',30,-10]],
+ h:`<p>Assim fica completo: o motor 1 gira tudo de cima para os lados, o motor 2 inclina a plataforma para cima e para baixo, e a <b>câmera</b> fica presa na frente da chapinha em pé, olhando para a frente.</p><p><b>Como prender a câmera:</b> ela não passa por nenhum buraco. Cole a placinha da câmera na <b>face da frente da chapinha em pé</b> com <b>fita dupla-face grossa</b>, com a lente para a frente e o conector branco para baixo. O cabo desce por trás, com folga para a cabeça girar e inclinar. Se quiser mais firme, passe também 1 abraçadeira fina em volta da chapinha.</p><p>A ligação da câmera está na seção <b>Montagem 4</b>, mais abaixo.</p>`}
 ];
 
 
@@ -986,7 +995,7 @@ const S2=[
 {t:'Tudo junto, como está hoje',cam:[22,32,22,250,95,12],show:[...PAN,'adapt','esp','s1sig','s1pwr','s1plug','s1cabo','oled','oledw','camU','adaptU','caboU'],demo:'pan',
  lab:[['m1',[16,30,6],'cabeça (motor 1)',-60,-70],['esp',[BX,14,0],'placa',10,-60],['oled',[38,2.2,-10],'telinha',-40,40],['camU',[213,6,-25],'câmera',10,-30]],
  h:`<ul><li>Deixe a placa a uns <b>10 cm</b> da cabeça, com folga no cabo do motor para a cabeça girar sem puxar o fio.</li>
-<li>A câmera fica deitada na mesa por enquanto. Quando o 2º motor chegar, ela sobe para a plataforma A (Parte 1, passo 9).</li>
+<li>Com o 2º motor montado (Parte 1, passos 8 e 9), a câmera sobe para a plataforma A. Deixe folga no cabo dela para a cabeça girar e inclinar.</li>
 <li>Para testar tudo: grave pela entrada <b>COM</b> o código da Montagem 2 (girar pelo celular) ou o da Montagem 3 (telinha).</li></ul>`},
 {t:'Placa no computador',cam:[18,42,5,260,205,20],show:['adapt','esp','oled','oledw','s1sig','s1pwr','s1plug','pc','usbPC'],alpha:t=>({usbPC:seg(t,0,.8),oled:.35,oledw:.35,s1sig:.35,s1pwr:.35,s1plug:.35}),
  lab:[['esp',[BX+29.5,14,6.5],'entrada COM',-40,-70],['pc',[LX-38.1,2.4,46],'USB do computador',-60,40]],
@@ -1075,5 +1084,3 @@ let s0=[0,0];try{const v=JSON.parse(localStorage.getItem('pt3d-pos')||'[0,0]');i
 pi=s0[0]===1?1:0;renderPills();go(parseInt(s0[1])||0);requestAnimationFrame(draw);
 }
 </script>
-</body>
-</html>
