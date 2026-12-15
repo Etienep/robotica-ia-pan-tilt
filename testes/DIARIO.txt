@@ -15,7 +15,7 @@ Testes:
   04 teste_04_wifi_led_celular 11/12/2026 OK  pagina no navegador liga/desliga o LED (computador e celular)
   05 teste_05_motor_celular   11/12/2026 PREPARADO  girar a cabeca pelo celular (aguardando jumpers macho-macho)
   06 teste_06_conversar_com_ia 11/12/2026 PREPARADO  placa pergunta ao Claude pela internet (aguardando chave de API)
-  07 teste_07_camera_detectar 14/12/2026 PREPARADO  placa detecta a camera na entrada USB (so o nome, sem imagem)
+  07 teste_07_camera_detectar 14/12/2026 NAO DETECTOU  programa roda, mas a camera nao aparece: falta energia na entrada USB (soldar ponto USB-OTG ou usar jeito 2 pelos bornes)
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 
