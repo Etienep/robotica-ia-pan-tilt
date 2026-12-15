@@ -30,6 +30,7 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 04 | [LED pelo navegador (celular e computador)](testes/teste_04_wifi_led_celular/teste_04_wifi_led_celular.ino) | 11/12/2026 | ✅ Página com botões liga e desliga o LED da placa pelo Wi-Fi |
 | 05 | [Girar a cabeça pelo celular](testes/teste_05_motor_celular/teste_05_motor_celular.ino) | 11/12/2026 | ⏳ Programa pronto; aguardando os jumpers para ligar o motor |
 | 06 | [Placa conversa com a IA (Claude)](testes/teste_06_conversar_com_ia/teste_06_conversar_com_ia.ino) | 11/12/2026 | ⏳ Programa pronto; aguardando a chave de API |
+| 07 | [A placa enxerga a câmera na entrada USB](testes/teste_07_camera_detectar/teste_07_camera_detectar.ino) | 14/12/2026 | ⏳ Programa pronto; só detecta a câmera (ainda sem imagem) |
 
 > A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.
 

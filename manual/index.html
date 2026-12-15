@@ -109,6 +109,7 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <tr><td>04</td><td>LED pelo navegador (celular e computador)</td><td>11/12</td><td>✅ A página em <b>http://192.168.1.118</b> liga e desliga o LED da placa pelo Wi-Fi, no computador e no celular.</td></tr>
 <tr><td>05</td><td>Girar a cabeça pelo celular</td><td>11/12</td><td>⏳ Programa pronto. Falta ligar o motor (precisa dos jumpers macho-macho).</td></tr>
 <tr><td>06</td><td>Placa conversa com a IA</td><td>11/12</td><td>⏳ Programa pronto. Falta a chave de API da Anthropic.</td></tr>
+<tr><td>07</td><td>A placa enxerga a câmera (entrada USB)</td><td>14/12</td><td>⏳ Programa pronto. Só detecta a câmera e mostra o nome dela; ainda não mostra imagem. A câmera precisa receber energia pela entrada USB (luz acesa).</td></tr>
 </table>
 <details style="margin:8px 0"><summary><b>Código do teste 01</b> (teste_01_placa)</summary><pre>// Teste 01 - A placa conversa com o computador
 // Placa: ESP32S3 Dev Module | Porta: COM7 | Flash 16MB | PSRAM OPI | 115200 baud
@@ -462,6 +463,133 @@ void loop() {
     Serial.print(&quot;Robo: &quot;);
     Serial.println(resposta);
     Serial.println(&quot;----&quot;);
+  }
+}
+</pre></details>
+<details style="margin:8px 0"><summary><b>Código do teste 07</b> (teste_07_camera_detectar)</summary><pre>// Teste 07 - A placa enxerga a camera ligada na entrada USB?
+// So DETECTA a camera e mostra o nome dela. Ainda nao mostra imagem.
+//
+// Ligacao: camera na entrada USB-C &quot;USB&quot; (a do lado dos pinos 14 / 5Vin).
+//          Cabo do computador na entrada &quot;COM&quot; (COM7), como sempre.
+// Ferramentas: placa ESP32S3 Dev Module, porta COM7, USB Mode = Hardware CDC and JTAG.
+// Monitor Serial: 115200.
+
+#include &quot;usb/usb_host.h&quot;
+
+static usb_host_client_handle_t cliente;
+static volatile uint8_t novoEndereco = 0;
+static volatile bool cameraSaiu = false;
+
+// Chamado quando algo e ligado ou desligado na entrada USB
+static void eventoUSB(const usb_host_client_event_msg_t *msg, void *arg) {
+  if (msg-&gt;event == USB_HOST_CLIENT_EVENT_NEW_DEV) {
+    novoEndereco = msg-&gt;new_dev.address;
+  } else if (msg-&gt;event == USB_HOST_CLIENT_EVENT_DEV_GONE) {
+    cameraSaiu = true;
+  }
+}
+
+// Converte o nome que vem do aparelho (UTF-16) para texto simples
+static void imprimirNome(const char *rotulo, const usb_str_desc_t *s) {
+  Serial.print(rotulo);
+  if (s == NULL) { Serial.println(&quot;(sem nome)&quot;); return; }
+  int n = (s-&gt;bLength - 2) / 2;
+  for (int i = 0; i &lt; n; i++) {
+    uint16_t c = s-&gt;wData[i];
+    Serial.print(c &lt; 128 ? (char)c : &#x27;?&#x27;);
+  }
+  Serial.println();
+}
+
+static void mostrarAparelho(uint8_t endereco) {
+  usb_device_handle_t aparelho;
+  if (usb_host_device_open(cliente, endereco, &amp;aparelho) != ESP_OK) {
+    Serial.println(&quot;Achei um aparelho, mas nao consegui abrir.&quot;);
+    return;
+  }
+
+  const usb_device_desc_t *d;
+  usb_host_get_device_descriptor(aparelho, &amp;d);
+  usb_device_info_t info;
+  usb_host_device_info(aparelho, &amp;info);
+
+  Serial.println();
+  Serial.println(&quot;=== APARELHO USB ENCONTRADO ===&quot;);
+  imprimirNome(&quot;Fabricante: &quot;, info.str_desc_manufacturer);
+  imprimirNome(&quot;Produto:    &quot;, info.str_desc_product);
+  Serial.printf(&quot;Codigo (VID:PID): %04X:%04X\n&quot;, d-&gt;idVendor, d-&gt;idProduct);
+  Serial.printf(&quot;Velocidade: %s\n&quot;, info.speed == USB_SPEED_FULL ? &quot;Full speed (12 Mbit/s)&quot; : &quot;Low speed&quot;);
+
+  // Procura dentro da configuracao as partes de VIDEO (classe 0x0E) e AUDIO (0x01)
+  const usb_config_desc_t *cfg;
+  int video = 0, audio = 0;
+  if (usb_host_get_active_config_descriptor(aparelho, &amp;cfg) == ESP_OK) {
+    const uint8_t *p = (const uint8_t *)cfg;
+    int total = cfg-&gt;wTotalLength;
+    int pos = 0;
+    while (pos + 1 &lt; total &amp;&amp; p[pos] &gt; 0) {
+      if (p[pos + 1] == 0x04 &amp;&amp; p[pos + 3] == 0) {   // interface (sem alternativas)
+        if (p[pos + 5] == 0x0E) video++;
+        if (p[pos + 5] == 0x01) audio++;
+      }
+      pos += p[pos];
+    }
+  }
+  Serial.printf(&quot;Partes de video: %d   Partes de audio (microfone): %d\n&quot;, video, audio);
+  if (video &gt; 0) Serial.println(&quot;&gt;&gt;&gt; E UMA CAMERA (UVC). A placa enxerga a camera! &lt;&lt;&lt;&quot;);
+  else           Serial.println(&quot;Nao parece ser uma camera.&quot;);
+  Serial.println(&quot;===============================&quot;);
+
+  usb_host_device_close(cliente, aparelho);
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  Serial.println();
+  Serial.println(&quot;Teste 07 - procurando camera na entrada USB...&quot;);
+
+  usb_host_config_t config = {};
+  config.skip_phy_setup = false;
+  config.intr_flags = ESP_INTR_FLAG_LEVEL1;
+  esp_err_t e = usb_host_install(&amp;config);
+  if (e != ESP_OK) {
+    Serial.printf(&quot;Erro ao ligar o modo USB host: %s\n&quot;, esp_err_to_name(e));
+    return;
+  }
+
+  usb_host_client_config_t cc = {};
+  cc.is_synchronous = false;
+  cc.max_num_event_msg = 5;
+  cc.async.client_event_callback = eventoUSB;
+  cc.async.callback_arg = NULL;
+  e = usb_host_client_register(&amp;cc, &amp;cliente);
+  if (e != ESP_OK) {
+    Serial.printf(&quot;Erro ao registrar: %s\n&quot;, esp_err_to_name(e));
+    return;
+  }
+  Serial.println(&quot;Pronto. Se nada aparecer em 10 segundos, tire e recoloque a camera.&quot;);
+}
+
+void loop() {
+  uint32_t avisos;
+  usb_host_lib_handle_events(1, &amp;avisos);
+  usb_host_client_handle_events(cliente, 1);
+
+  if (novoEndereco != 0) {
+    uint8_t end = novoEndereco;
+    novoEndereco = 0;
+    mostrarAparelho(end);
+  }
+  if (cameraSaiu) {
+    cameraSaiu = false;
+    Serial.println(&quot;A camera foi desligada da entrada USB.&quot;);
+  }
+
+  static unsigned long ultimo = 0;
+  if (millis() - ultimo &gt; 10000) {
+    ultimo = millis();
+    Serial.println(&quot;... esperando (camera ligada na entrada USB? luz da camera acesa?)&quot;);
   }
 }
 </pre></details>
