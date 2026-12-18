@@ -9,6 +9,8 @@ O guia completo, com as fotos numeradas, está no manual: `manual/index.html`, s
 
 **Segurança:** a ponta chega a 340 °C. O ferro fica sempre no suporte. Nada de papel perto, janela aberta, lavar as mãos depois.
 
+![Ligar e ajustar](img/solda_ligar.jpg)
+
 1. Esponja úmida (não encharcada) na bandeja.
 2. Chave geral atrás → segure o botão de ligar do **ferro** (D, à direita) por 3 s.
 3. Ajuste o ferro para **340 °C** com o + e − da direita (E).
