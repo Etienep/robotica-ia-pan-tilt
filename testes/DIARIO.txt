@@ -20,6 +20,9 @@ Testes:
   05b teste_05b_motor_diagnostico 17/12/2026 RODOU  2o motor so zumbe; aguardando motores novos
   08 teste_08_telinha_procurar 18/12/2026 OK  telinha OLED soldada; placa encontrou no endereco 0x3C
   09 teste_09_telinha_olhos   18/12/2026 PREPARADO  mensagem e olhos piscando (precisa da biblioteca Adafruit SSD1306)
+  09b teste_09b_telinha_diagnostico 18/12/2026 RODOU  tela acendeu 1 vez com linhas e depois nao acendeu mais (soldas refeitas); suspeita de defeito na telinha
+  07  (de novo, cabo cortado nos bornes 5Vin/GND/19/20) 18/12/2026 NAO DETECTOU
+  07b teste_07b_camera_fios 18/12/2026 RODOU  19 e 20 sempre baixo: camera sem energia ou D+ sem contato (fios do cabo sao esmaltados; falta multimetro para medir)
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 

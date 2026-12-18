@@ -35,6 +35,8 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 05b | [Diagnóstico do motor](testes/teste_05b_motor_diagnostico/teste_05b_motor_diagnostico.ino) | 17/12/2026 | ⚠️ 2º motor só zumbe; aguardando motores novos |
 | 08 | [Placa encontra a telinha OLED](testes/teste_08_telinha_procurar/teste_08_telinha_procurar.ino) | 18/12/2026 | ✅ Solda OK; telinha no endereço 0x3C |
 | 09 | [Telinha: mensagem e olhos piscando](testes/teste_09_telinha_olhos/teste_09_telinha_olhos.ino) | 18/12/2026 | ⏳ Programa pronto (biblioteca Adafruit SSD1306) |
+| 09b | [Diagnóstico da telinha](testes/teste_09b_telinha_diagnostico/teste_09b_telinha_diagnostico.ino) | 18/12/2026 | ⚠️ Acendeu uma vez e parou; suspeita de defeito na telinha |
+| 07b | [Conferir fios da câmera sem multímetro](testes/teste_07b_camera_fios/teste_07b_camera_fios.ino) | 18/12/2026 | ⚠️ Câmera não "aparece" nos bornes 19/20: sem energia ou emenda sem contato (fio esmaltado) |
 
 > A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.
 

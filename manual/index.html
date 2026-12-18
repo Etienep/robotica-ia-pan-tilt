@@ -117,6 +117,8 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <tr><td>05b</td><td>Diagnóstico do motor</td><td>17/12</td><td>⚠️ O 2º motor só zumbe, sem se mexer. Aguardando os motores novos.</td></tr>
 <tr><td>08</td><td>A placa encontra a telinha OLED</td><td>18/12</td><td>✅ Primeira solda feita! A placa achou a telinha no endereço <b>0x3C</b>. Fios: preto GND→GND, laranja VDD→3V3, amarelo SCK→9, azul SDA→8.</td></tr>
 <tr><td>09</td><td>Telinha: mensagem e olhos piscando</td><td>18/12</td><td>⏳ Programa pronto. Precisa instalar a biblioteca <b>Adafruit SSD1306</b>.</td></tr>
+<tr><td>09b</td><td>Diagnóstico da telinha (2 tipos)</td><td>18/12</td><td>⚠️ A tela acendeu uma vez com linhas brancas e depois não acendeu mais, mesmo com as soldas refeitas. Suspeita de defeito na telinha.</td></tr>
+<tr><td>07b</td><td>Conferir os fios da câmera sem multímetro</td><td>18/12</td><td>⚠️ Cabo da câmera cortado e ligado nos bornes 5Vin, GND, 19 e 20. Os bornes 19 e 20 ficam sempre "baixo": a câmera não recebe energia ou uma emenda não faz contato. Os fiozinhos do cabo são esmaltados (a solda não gruda no verniz). Próximo: medir com multímetro.</td></tr>
 </table>
 <details style="margin:8px 0"><summary><b>Código do teste 01</b> (teste_01_placa)</summary><pre>// Teste 01 - A placa conversa com o computador
 // Placa: ESP32S3 Dev Module | Porta: COM7 | Flash 16MB | PSRAM OPI | 115200 baud
