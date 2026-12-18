@@ -113,6 +113,10 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}td,th{bord
 <tr><td>05</td><td>Girar a cabeça pelo celular</td><td>11/12</td><td>⏳ Programa pronto. Falta ligar o motor (precisa dos jumpers macho-macho).</td></tr>
 <tr><td>06</td><td>Placa conversa com a IA</td><td>11/12</td><td>⏳ Programa pronto. Falta a chave de API da Anthropic.</td></tr>
 <tr><td>07</td><td>A placa enxerga a câmera (entrada USB)</td><td>14/12</td><td>⚠️ Programa gravado e rodando, mas a câmera <b>não foi detectada</b> (só "esperando..."). Causa provável: a entrada USB não manda energia para a câmera sem o ponto de solda USB-OTG. A câmera não tem luz. Câmera + cabo OTG testados no computador (entrada USB-C): funcionam. Próximo: soldar o ponto USB-OTG ou ligar pelos bornes (jeito 2).</td></tr>
+<tr><td>05a</td><td>Motor sem Wi-Fi (vai e volta sozinho)</td><td>17/12</td><td>⚠️ O motor antigo gira sem parar (é de 360° ou está com defeito). Comprado kit com 4 SG90 de 180°.</td></tr>
+<tr><td>05b</td><td>Diagnóstico do motor</td><td>17/12</td><td>⚠️ O 2º motor só zumbe, sem se mexer. Aguardando os motores novos.</td></tr>
+<tr><td>08</td><td>A placa encontra a telinha OLED</td><td>18/12</td><td>✅ Primeira solda feita! A placa achou a telinha no endereço <b>0x3C</b>. Fios: preto GND→GND, laranja VDD→3V3, amarelo SCK→9, azul SDA→8.</td></tr>
+<tr><td>09</td><td>Telinha: mensagem e olhos piscando</td><td>18/12</td><td>⏳ Programa pronto. Precisa instalar a biblioteca <b>Adafruit SSD1306</b>.</td></tr>
 </table>
 <details style="margin:8px 0"><summary><b>Código do teste 01</b> (teste_01_placa)</summary><pre>// Teste 01 - A placa conversa com o computador
 // Placa: ESP32S3 Dev Module | Porta: COM7 | Flash 16MB | PSRAM OPI | 115200 baud
@@ -648,6 +652,7 @@ void loop() {
 <li>Com o <b>E</b>, ajuste para <b>340 °C</b>. Espere a tela parar de subir. Se a solda demorar a derreter, suba para 360 °C.</li>
 <li><b>Estanhar a ponta:</b> encoste o fio de estanho na ponta quente, deixe derreter um pouquinho e passe a ponta na esponja. Ela deve ficar <b>prateada e brilhante</b>. Faça isso sempre que ficar escura.</li>
 </ol>
+<img src="img/solda_estanhar.png" alt="Estanhar a ponta: estanho na ponta, passar na esponja, ponta prateada" style="width:100%;border-radius:10px;border:1px solid var(--line)">
 <p><b>Treinar (5 minutos)</b></p>
 <ol start="6">
 <li>Treine nos pininhos de sobra ou num pedaço de fio, antes da peça de verdade.</li>
@@ -675,7 +680,8 @@ void loop() {
 <li>Segure <b>D</b> por 3 s e desligue a <b>chave geral</b>. Ferro no suporte por 10 min antes de guardar.</li>
 <li>Lave as mãos. Mande uma foto das soldas para conferirmos.</li>
 </ol>
-<div class="box aviso"><b>Próximas soldas do projeto</b>1. Pininhos da telinha OLED (4 pinos). 2. Ponto USB-OTG da placa (câmera). 3. Sensor MPU-6050 (8 pinos). 4. Telas TFT dos olhos e da boca (8 pinos cada).</div>
+<div class="box ok"><b>Feito em 18/12: telinha OLED</b>4 pinos soldados, sem pontes. O teste 08 confirmou: a placa encontra a telinha.</div>
+<div class="box aviso"><b>Próximas soldas do projeto</b>1. ✅ Pininhos da telinha OLED (4 pinos). 2. Ponto USB-OTG da placa (câmera). 3. Sensor MPU-6050 (8 pinos). 4. Telas TFT dos olhos e da boca (8 pinos cada).</div>
 </section>
 
 

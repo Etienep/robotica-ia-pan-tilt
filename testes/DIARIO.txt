@@ -16,6 +16,10 @@ Testes:
   05 teste_05_motor_celular   11/12/2026 PREPARADO  girar a cabeca pelo celular (aguardando jumpers macho-macho)
   06 teste_06_conversar_com_ia 11/12/2026 PREPARADO  placa pergunta ao Claude pela internet (aguardando chave de API)
   07 teste_07_camera_detectar 14/12/2026 NAO DETECTOU  programa roda, mas a camera nao aparece: falta energia na entrada USB (soldar ponto USB-OTG ou usar jeito 2 pelos bornes). Camera + cabo OTG funcionam no computador.
+  05a teste_05a_motor_sem_wifi 17/12/2026 RODOU  motor antigo gira sem parar (360 ou defeito); comprado kit 4x SG90 180 graus
+  05b teste_05b_motor_diagnostico 17/12/2026 RODOU  2o motor so zumbe; aguardando motores novos
+  08 teste_08_telinha_procurar 18/12/2026 OK  telinha OLED soldada; placa encontrou no endereco 0x3C
+  09 teste_09_telinha_olhos   18/12/2026 PREPARADO  mensagem e olhos piscando (precisa da biblioteca Adafruit SSD1306)
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 

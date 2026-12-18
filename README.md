@@ -31,6 +31,10 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 05 | [Girar a cabeça pelo celular](testes/teste_05_motor_celular/teste_05_motor_celular.ino) | 11/12/2026 | ⏳ Programa pronto; aguardando os jumpers para ligar o motor |
 | 06 | [Placa conversa com a IA (Claude)](testes/teste_06_conversar_com_ia/teste_06_conversar_com_ia.ino) | 11/12/2026 | ⏳ Programa pronto; aguardando a chave de API |
 | 07 | [A placa enxerga a câmera na entrada USB](testes/teste_07_camera_detectar/teste_07_camera_detectar.ino) | 14/12/2026 | ⚠️ Rodou, mas não detectou a câmera: falta energia na entrada USB (ponto de solda USB-OTG) |
+| 05a | [Motor sem Wi-Fi](testes/teste_05a_motor_sem_wifi/teste_05a_motor_sem_wifi.ino) | 17/12/2026 | ⚠️ Motor antigo gira sem parar; comprados 4 SG90 de 180° |
+| 05b | [Diagnóstico do motor](testes/teste_05b_motor_diagnostico/teste_05b_motor_diagnostico.ino) | 17/12/2026 | ⚠️ 2º motor só zumbe; aguardando motores novos |
+| 08 | [Placa encontra a telinha OLED](testes/teste_08_telinha_procurar/teste_08_telinha_procurar.ino) | 18/12/2026 | ✅ Solda OK; telinha no endereço 0x3C |
+| 09 | [Telinha: mensagem e olhos piscando](testes/teste_09_telinha_olhos/teste_09_telinha_olhos.ino) | 18/12/2026 | ⏳ Programa pronto (biblioteca Adafruit SSD1306) |
 
 > A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.
 
