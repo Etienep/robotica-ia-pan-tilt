@@ -600,6 +600,84 @@ void loop() {
 <div class="box nao"><b>Senha do Wi-Fi</b>Nos arquivos salvos a senha fica como COLOQUE_SUA_SENHA_AQUI. Troque só na hora de gravar e não envie a senha para o GitHub. Atenção: o Arduino IDE salva sozinho, então a senha digitada fica gravada no arquivo do seu computador.</div>
 </section>
 
+<section class="card" id="solda">
+<h2>Guia de solda (estação 978D)</h2>
+<p>Para consultar sempre que for soldar. Fotos do seu kit, com números.</p>
+<div class="box nao"><b>Segurança primeiro</b>A ponta do ferro chega a <b>340 °C</b>: nunca toque no metal, nem depois de desligar (leva uns 10 min para esfriar). O ferro fica <b>sempre no suporte</b> quando não está na sua mão. Nada de papel ou plástico perto. Janela aberta e rosto fora da fumacinha. Lave as mãos depois de soldar.</div>
+
+<h3>Os itens do kit</h3>
+<img src="img/solda_itens.jpg" alt="Itens do kit de solda numerados de 1 a 10" style="width:100%;border-radius:10px;border:1px solid var(--line)">
+<table>
+<tr><th>Nº</th><th>O que é</th><th>Para que serve</th></tr>
+<tr><td>1</td><td>Parafusos e buchas</td><td>Prender suportes da estação na bancada ou na parede. Opcional: pode guardar.</td></tr>
+<tr><td>2</td><td>Bicos da pistola de ar</td><td>Mudam a largura do jato de ar quente. <b>Não usamos agora.</b></td></tr>
+<tr><td>3</td><td>Tubo transparente</td><td>Estojo para guardar. Bom para as pontas de reserva.</td></tr>
+<tr><td>4</td><td>Sugador de solda</td><td><b>Tira solda errada.</b> Empurre o êmbolo até travar, derreta a solda com o ferro, encoste o bico branco e aperte o botão: ele chupa a solda.</td></tr>
+<tr><td>5</td><td>Pontas do ferro (5 formatos)</td><td>Cônica fina, chata, bisel (corte inclinado) e faca. Para pininhos, a <b>bisel</b> ou a <b>chata fina</b> esquentam melhor. Troque só com a estação <b>desligada e fria</b>.</td></tr>
+<tr><td>6</td><td>Estanho (fio de solda)</td><td>É o metal que derrete e "cola" o pino na placa.</td></tr>
+<tr><td>7</td><td>Pasta / breu (fluxo)</td><td>Ajuda a solda a escorrer e brilhar. Um tiquinho no pino antes de soldar, quando a solda não "pega".</td></tr>
+<tr><td>8 e 9</td><td>Mola e haste preta</td><td>Peças de suporte que vieram na caixa. <b>Não são necessárias para soldar.</b></td></tr>
+<tr><td>10</td><td>Arame dobrado</td><td>Provavelmente para desentupir o bico do sugador. Guarde junto com ele.</td></tr>
+</table>
+<div class="box aviso"><b>Falta um item importante: a esponja</b>A bandeja do suporte (B) tem o lugar dela. Se não veio, compre uma <b>esponja vegetal para ferro de solda</b> (a amarela, que se usa úmida) ou uma <b>palha de latão</b>. Esponja de cozinha de plástico derrete: não use.</div>
+
+<h3>A estação</h3>
+<img src="img/solda_estacao.jpg" alt="Estação 978D com letras A a S" style="width:100%;border-radius:10px;border:1px solid var(--line)">
+<table>
+<tr><th>Letra</th><th>O que é</th><th>Para que serve</th></tr>
+<tr><td>A</td><td>Ferro de solda</td><td>O que você segura, como uma caneta. É o que vamos usar.</td></tr>
+<tr><td>B</td><td>Suporte e bandeja</td><td>Lugar seguro do ferro quente. Na bandeja fica a esponja úmida.</td></tr>
+<tr><td>C</td><td>Tela</td><td>Lado <b>direito</b>: temperatura do ferro. Lado esquerdo: a da pistola de ar.</td></tr>
+<tr><td>D</td><td>Liga/desliga do <b>ferro</b></td><td>Segure <b>3 segundos</b> para ligar ou desligar.</td></tr>
+<tr><td>E</td><td>+ e − do <b>ferro</b></td><td>Sobe e desce a temperatura do ferro.</td></tr>
+<tr><td>F</td><td>Pistola de ar quente</td><td>Para peças minúsculas e tubinho termorretrátil. <b>Não usamos agora.</b></td></tr>
+<tr><td>G</td><td>Botões da pistola</td><td>Liga, temperatura e força do ar (AIR) da pistola. Deixe desligada.</td></tr>
+<tr><td>R</td><td>Tomada da pistola (REWORK)</td><td>Onde o cabo da pistola encaixa.</td></tr>
+<tr><td>S</td><td>Tomada do ferro (SOLDER)</td><td>Onde o cabo do <b>ferro</b> encaixa. Confira a palavrinha embaixo da tomada.</td></tr>
+<tr><td>H</td><td>USB 5V 1A</td><td>Carregar celular, por exemplo. Não precisamos.</td></tr>
+</table>
+<p>Atrás da estação ficam a <b>chave geral</b> (liga/desliga tudo), o fusível e o cabo de força.</p>
+
+<h3>Passo a passo: soldar a fileira de pininhos</h3>
+<p><b>Preparar</b></p>
+<ol>
+<li>Bancada livre, sem papel. Janela aberta. Óculos.</li>
+<li>Molhe a esponja e esprema: <b>úmida, não encharcada</b>. Coloque na bandeja (B).</li>
+<li>Ferro no suporte. Ligue a <b>chave geral</b> atrás e segure o botão <b>D</b> por 3 s.</li>
+<li>Com o <b>E</b>, ajuste para <b>340 °C</b>. Espere a tela parar de subir. Se a solda demorar a derreter, suba para 360 °C.</li>
+<li><b>Estanhar a ponta:</b> encoste o fio de estanho na ponta quente, deixe derreter um pouquinho e passe a ponta na esponja. Ela deve ficar <b>prateada e brilhante</b>. Faça isso sempre que ficar escura.</li>
+</ol>
+<p><b>Treinar (5 minutos)</b></p>
+<ol start="6">
+<li>Treine nos pininhos de sobra ou num pedaço de fio, antes da peça de verdade.</li>
+</ol>
+<p><b>Soldar</b></p>
+<ol start="7">
+<li>Encaixe a fileira de pininhos: a <b>parte curta</b> entra nos furos, o plástico preto fica do lado de trás. A solda é feita do lado das letrinhas.</li>
+<li><b>Truque para segurar:</b> espete as pontas compridas dos pininhos numa borracha ou num isopor, com a placa por cima, bem reta. Ou prenda com fita crepe.</li>
+<li><b>Solde só UM pino da ponta:</b> encoste o ferro no <b>pino e no anel dourado ao mesmo tempo</b> e conte 1, 2. Encoste o estanho no outro lado do pino (não na ponta do ferro). Deixe escorrer 1 segundo, tire o estanho, depois tire o ferro. Ao todo, 3 a 4 segundos.</li>
+<li>Confira se a fileira ficou reta. Se ficou torta, reaqueça esse ponto e endireite (cuidado: o pino esquenta).</li>
+<li>Solde os outros pinos, um de cada vez, do mesmo jeito.</li>
+</ol>
+<p><b>Conferir</b></p>
+<div class="box ok"><b>Solda boa</b>Parece um <b>vulcãozinho</b> brilhante em volta do pino, cobrindo todo o anel dourado, sem encostar no vizinho.</div>
+<table>
+<tr><th>Problema</th><th>Como resolver</th></tr>
+<tr><td>Bolinha que não gruda no anel</td><td>O anel não esquentou. Encoste o ferro no pino <b>e</b> no anel por mais 1 segundo e ponha um tiquinho de pasta (7).</td></tr>
+<tr><td>Dois pinos unidos (ponte)</td><td>Use o sugador (4), ou passe o ferro limpo entre os pinos puxando para fora.</td></tr>
+<tr><td>Solda opaca, "granulada"</td><td>Mexeu antes de esfriar. Reaqueça e espere 2 s sem mexer.</td></tr>
+<tr><td>Ponta preta, a solda não pega</td><td>Limpe na esponja e estanhe de novo.</td></tr>
+</table>
+<p><b>Terminar</b></p>
+<ol start="12">
+<li>Estanhe a ponta antes de desligar (protege a ponta).</li>
+<li>Segure <b>D</b> por 3 s e desligue a <b>chave geral</b>. Ferro no suporte por 10 min antes de guardar.</li>
+<li>Lave as mãos. Mande uma foto das soldas para conferirmos.</li>
+</ol>
+<div class="box aviso"><b>Próximas soldas do projeto</b>1. Pininhos da telinha OLED (4 pinos). 2. Ponto USB-OTG da placa (câmera). 3. Sensor MPU-6050 (8 pinos). 4. Telas TFT dos olhos e da boca (8 pinos cada).</div>
+</section>
+
+
 <section class="card">
 <h2>O que dá para montar agora</h2>
 <table>
