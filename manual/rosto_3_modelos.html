@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rosto do robô: 3 jeitos de prender a máscara</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a2a;--mut:#5d6b6b;--line:#e2ded4;--acc:#0f6e56;--warn:#a85d00}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;font-weight:600;margin:4px 0 4px}p.sub{margin:0 0 12px;color:var(--mut)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#vista{position:relative;width:100%;height:440px;background:#eef0ec;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+#vista canvas{display:block}
+.dica{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mut);background:rgba(255,255,255,.8);padding:2px 8px;border-radius:8px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:12px 0}
+.ctrl label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.ctrl input[type=range]{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h2{font-size:18px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0 0 18px;padding:0}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#e1f5ee;color:#085041;margin-right:6px}
+.tag.w{background:#faeeda;color:#633806}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<main>
+<h1>Rosto do robô: 3 jeitos de prender a máscara</h1>
+<p class="sub">Arraste para girar a vista, use dois dedos (ou a rodinha) para aproximar. Mexa nas barrinhas para ver a cabeça girar e inclinar.</p>
+<div class="tabs" id="tabs">
+<button data-m="A" class="on">A · Cruz de arame</button>
+<button data-m="B">B · Plaquinha colada</button>
+<button data-m="C">C · Arco de alumínio</button>
+</div>
+<div id="vista"><span class="dica">arraste para girar · pinça para aproximar</span></div>
+<div class="ctrl">
+<label>Girar para os lados: <b id="vg">0°</b><input id="g" type="range" min="-60" max="60" value="0"></label>
+<label>Inclinar para cima e baixo: <b id="vi">0°</b><input id="i" type="range" min="-30" max="30" value="0"></label>
+<label>Máscara: <b id="vt">transparente</b><input id="t" type="range" min="0" max="100" value="35"></label>
+</div>
+<div class="leg"><span><i style="background:#f2f2f0;border:1px solid #bbb"></i>máscara</span><span><i style="background:#2f6fd6"></i>motores SG90</span><span><i style="background:#222"></i>pan-tilt</span><span><i style="background:#c98a3a"></i>madeira / base</span><span><i style="background:#9aa3a8"></i>arame / alumínio</span><span><i style="background:#e24b4a"></i>eixo que inclina</span><span><i style="background:#7f77dd"></i>telas dos olhos</span></div>
+
+<div class="card" id="info"></div>
+
+<div class="card">
+<h2>Comparando os 3</h2>
+<table>
+<tr><th></th><th>A · Cruz de arame</th><th>B · Plaquinha</th><th>C · Arco de alumínio</th></tr>
+<tr><td>Dificuldade</td><td>Fácil</td><td>A mais fácil</td><td>Média</td></tr>
+<tr><td>Firmeza</td><td>Média (arame pode entortar)</td><td>Boa</td><td>A melhor</td></tr>
+<tr><td>Espaço livre por dentro</td><td>Bom (só 2 arames)</td><td>A placa ocupa a testa</td><td>O melhor (só uma fita no meio)</td></tr>
+<tr><td>Dá para ajustar depois</td><td>Sim, é só dobrar</td><td>Difícil (colado)</td><td>Sim, é só dobrar</td></tr>
+<tr><td>Material</td><td>Arame de 1,5 a 2 mm, abraçadeiras</td><td>MDF ou acrílico, cola quente/epóxi</td><td>Fita de alumínio 1,5 cm, parafusos M2</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>Vale para os 3</h2>
+<ul>
+<li><b>Equilíbrio:</b> o eixo vermelho (o que inclina) deve ficar na <b>altura dos olhos</b> e <b>dentro</b> da máscara, o mais perto possível do rosto. Longe do eixo, a máscara vira uma alavanca e o motor pequeno não aguenta.</li>
+<li><b>Teste antes de colar:</b> prenda com fita crepe, rode o teste 05c e veja se o motor sobe e desce sem zumbir forte ou tremer.</li>
+<li><b>Peso:</b> máscara + telas + câmera devem ficar abaixo de uns <b>60 g</b> para o SG90. Se passar, troque o motor de cima por um MG90S (mesmo tamanho).</li>
+<li><b>Fios:</b> descem pela haste com uma <b>volta folgada</b> atrás da cabeça, para girar sem puxar.</li>
+<li><b>Base:</b> bloco de madeira de uns 15 × 15 cm e haste de 15 a 20 cm (cabo de vassoura, cano PVC 20 mm ou sarrafo).</li>
+</ul>
+</div>
+<p class="sub">Medidas aproximadas: máscara 22 × 15 cm, com uns 8 cm de fundo. Desenho fora de escala nos detalhes pequenos.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const INFO={
+A:`<h2>A · Cruz de arame <span class="tag">sua ideia</span></h2>
+<p>Dois arames formam uma cruz por dentro da máscara: um <b>atravessado na linha dos olhos</b> (presos nos furinhos do elástico, nas laterais) e um <b>em pé</b>, da testa ao queixo. O meio da cruz é amarrado na plataforma que inclina.</p>
+<ol><li>Tire o elástico. Passe o <b>arame horizontal</b> pelos dois furinhos das laterais e dobre as pontas por fora, como ganchinho.</li>
+<li>O <b>arame em pé</b> vai da borda de cima (testa) até a borda de baixo (queixo). Prenda as pontas com cola quente ou com um furinho e uma dobra.</li>
+<li>Onde os dois se cruzam, enrole um arame fino ou use uma <b>abraçadeira</b> para virar um "nó" firme.</li>
+<li>Prenda o centro da cruz na <b>plataforma que inclina</b> com 2 abraçadeiras, passando pelos furinhos dela.</li></ol>
+<p><span class="tag w">cuidado</span>arame fino entorta e a máscara balança. Use arame de 1,5 a 2 mm (tipo cabide) ou dobre o arame em dois.</p>`,
+B:`<h2>B · Plaquinha colada</h2>
+<p>Uma plaquinha de MDF ou acrílico (uns 5 × 6 cm) é parafusada em cima da plataforma que inclina e colada por dentro da máscara, <b>logo acima dos olhos</b>.</p>
+<ol><li>Recorte a plaquinha e faça 2 furinhos que batam com os furos da plataforma.</li>
+<li>Parafuse a plaquinha na plataforma (parafusos M2 ou os que sobraram do kit).</li>
+<li>Encaixe a máscara até a borda da frente da plaquinha encostar por dentro da testa.</li>
+<li>Cole com <b>cola quente</b> para testar; depois reforce com <b>epóxi</b> (Durepoxi).</li></ol>
+<p><span class="tag w">cuidado</span>depois de colado, não dá mais para ajustar a altura. Teste bem com fita crepe antes.</p>`,
+C:`<h2>C · Arco de alumínio</h2>
+<p>Uma fita de alumínio (ou cantoneira fina) dobrada em arco, por dentro da máscara: encosta na <b>testa</b> e no <b>queixo</b> e passa pelo meio da plataforma que inclina, onde é parafusada.</p>
+<ol><li>Corte uns 25 cm de fita de alumínio de 1,5 cm de largura (vende em loja de material de construção).</li>
+<li>Dobre com a mão, copiando a curva da máscara por dentro, de cima a baixo.</li>
+<li>Faça 2 furos no meio e parafuse na plataforma que inclina.</li>
+<li>Cole as duas pontas (testa e queixo) por dentro da máscara com epóxi.</li></ol>
+<p><span class="tag">vantagem</span>é o mais firme e deixa os lados livres para as telas dos olhos, a câmera no nariz e o alto-falante na boca.</p>`};
+
+const vista=document.getElementById('vista');
+if(!window.THREE){vista.insertAdjacentHTML('beforeend','<p style="padding:20px">Não consegui carregar o desenho 3D (sem internet?). Os textos abaixo continuam valendo.</p>');}
+let modelo='A';
+const info=document.getElementById('info');info.innerHTML=INFO.A;
+if(!window.THREE)return;
+
+const W=()=>vista.clientWidth,H=()=>vista.clientHeight;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(W(),H());
+renderer.setClearColor(0xeef0ec);vista.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(38,W()/H(),0.1,500);cam.position.set(30,32,46);
+const ctr=new THREE.OrbitControls(cam,renderer.domElement);ctr.target.set(0,22,3);ctr.enableDamping=true;ctr.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.85));
+const sol=new THREE.DirectionalLight(0xffffff,0.6);sol.position.set(20,40,30);scene.add(sol);
+
+const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+const M={madeira:mat(0xc98a3a),preto:mat(0x222222),azul:mat(0x2f6fd6),metal:mat(0x9aa3a8),eixo:mat(0xe24b4a),tela:mat(0x7f77dd),cola:mat(0xf5e6a8),mesa:mat(0xd9d6cc)};
+const caixa=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o;};
+const cil=(r,h,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);o.position.set(x,y,z);return o;};
+const tubo=(pts,r,m)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),48,r,10,false),m);
+
+scene.add(caixa(40,0.6,30,M.mesa,0,-0.3,0));
+scene.add(caixa(15,2,15,M.madeira,0,1,0));
+scene.add(cil(1,17,M.madeira,0,10.5,0));
+scene.add(cil(2.4,2.2,M.preto,0,20.1,0));
+
+const pan=new THREE.Group();pan.position.set(0,21.2,0);scene.add(pan);
+pan.add(caixa(3.4,3.2,3,M.preto,0,1.6,0));
+pan.add(caixa(1.3,2.3,2.4,M.azul,1.9,3.8,0));
+const AX=3.8;
+const eixo=cil(0.35,6,M.eixo,0,AX,0);eixo.rotation.z=Math.PI/2;pan.add(eixo);
+
+const tilt=new THREE.Group();tilt.position.set(0,AX,0);pan.add(tilt);
+tilt.add(caixa(0.3,3.2,3.2,M.preto,-1.9,0,0.4));
+tilt.add(caixa(0.3,3.2,3.2,M.preto,2.4,0,0.4));
+tilt.add(caixa(4.6,0.3,3.6,M.preto,0.25,1.7,0.6));
+
+const MZ=0.6, RX=7.5, RY=11, RZ=7.2, EY=0;
+const zS=(x,y)=>MZ+RZ*Math.sqrt(Math.max(0,1-(x/RX)**2-((y-EY)/RY)**2));
+const mascaraMat=new THREE.MeshLambertMaterial({color:0xf2f2f0,side:THREE.DoubleSide,transparent:true,opacity:0.65,depthWrite:false});
+const casca=new THREE.Mesh(new THREE.SphereGeometry(1,56,40,0,Math.PI,0,Math.PI),mascaraMat);
+casca.scale.set(RX,RY,RZ);casca.position.set(0,EY,MZ);tilt.add(casca);
+const olho=x=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),mat(0x1f1f1f));o.scale.set(1.6,0.8,0.25);o.position.set(x,EY+1.2,zS(x,EY+1.2)+0.05);return o;};
+tilt.add(olho(-3.1));tilt.add(olho(3.1));
+const nariz=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0xe8e8e4));nariz.scale.set(0.9,1.8,0.9);nariz.position.set(0,EY-1.8,zS(0,EY-1.8)+0.3);tilt.add(nariz);
+const boca=caixa(3.4,0.35,0.2,mat(0x5a5a5a),0,EY-5.6,zS(0,EY-5.6)+0.05);tilt.add(boca);
+const telaOlho=x=>caixa(2.9,1.7,0.4,M.tela,x,EY+1.2,zS(x,EY+1.2)-1.1);
+tilt.add(telaOlho(-3.1));tilt.add(telaOlho(3.1));
+
+const grupos={A:new THREE.Group(),B:new THREE.Group(),C:new THREE.Group()};
+Object.values(grupos).forEach(g=>tilt.add(g));
+const cy=EY+1.9;
+grupos.A.add(tubo([[-RX+0.1,cy,MZ+0.2],[-4,cy,MZ+1.2],[0,cy,MZ+1.3],[4,cy,MZ+1.2],[RX-0.1,cy,MZ+0.2]],0.12,M.metal));
+grupos.A.add(tubo([[0,RY-0.3,MZ+0.3],[0,6,MZ+1.6],[0,cy,MZ+1.3],[0,-5,MZ+1.6],[0,-RY+0.3,MZ+0.3]],0.12,M.metal));
+const no=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.15,8,20),mat(0xffffff));no.position.set(0,cy,MZ+1.3);grupos.A.add(no);
+grupos.A.add(caixa(0.25,0.35,1.2,mat(0xffffff),-1.2,1.85,0.9));grupos.A.add(caixa(0.25,0.35,1.2,mat(0xffffff),1.6,1.85,0.9));
+
+const py=2.05;
+grupos.B.add(caixa(5,0.4,5.6,M.madeira,0.25,py,0.6+2.6));
+grupos.B.add(caixa(3.2,0.6,0.6,M.cola,0.25,py,zS(0.25,py)-0.25));
+
+grupos.C.add(tubo([[0,RY-1.2,zS(0,RY-1.2)-0.45],[0,6.5,zS(0,6.5)-1.2],[0,3,2.8],[0,2.05,1.2],[0,0.5,2.4],[0,-5,zS(0,-5)-1.6],[0,-RY+1.6,zS(0,-RY+1.6)-0.45]],0.35,M.metal));
+grupos.C.add(caixa(1.4,0.6,0.6,M.cola,0,RY-1.2,zS(0,RY-1.2)-0.3));
+grupos.C.add(caixa(1.4,0.6,0.6,M.cola,0,-RY+1.6,zS(0,-RY+1.6)-0.3));
+
+function mostrar(m){modelo=m;Object.keys(grupos).forEach(k=>grupos[k].visible=(k===m));info.innerHTML=INFO[m];
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mostrar(b.dataset.m);});
+mostrar('A');
+const g=document.getElementById('g'),i=document.getElementById('i'),t=document.getElementById('t');
+function upd(){pan.rotation.y=g.value*Math.PI/180;tilt.rotation.x=-i.value*Math.PI/180;
+document.getElementById('vg').textContent=g.value+'°';document.getElementById('vi').textContent=i.value+'°';
+const op=1-t.value/100;mascaraMat.opacity=Math.max(0.12,op);mascaraMat.depthWrite=op>0.95;
+document.getElementById('vt').textContent=t.value<10?'normal':(t.value>70?'quase invisível':'transparente');}
+[g,i,t].forEach(el=>el.addEventListener('input',upd));upd();
+window.addEventListener('resize',()=>{cam.aspect=W()/H();cam.updateProjectionMatrix();renderer.setSize(W(),H());});
+(function loop(){ctr.update();renderer.render(scene,cam);requestAnimationFrame(loop);})();
+})();
+</script>
+</body>
+</html>
