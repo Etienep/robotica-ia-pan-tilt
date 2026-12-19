@@ -41,6 +41,7 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 10 | [PCA9685 com os 2 motores (canais 15 e 14)](testes/teste_10_pca9685_dois_motores/teste_10_pca9685_dois_motores.ino) | 19/12/2026 | ✅ Funcionando com a fonte 5V 3A |
 | 10b | [PCA9685: todos os canais](testes/teste_10b_pca9685_todos_canais/teste_10b_pca9685_todos_canais.ino) | 19/12/2026 | ✅ Diagnóstico |
 | 10c | [PCA9685: achar o canal](testes/teste_10c_pca9685_achar_canal/teste_10c_pca9685_achar_canal.ino) | 19/12/2026 | ✅ Canal 0 fica do lado do capacitor |
+| 11 | [Som: bip e musiquinha (MAX98357A)](testes/teste_11_som_bip/teste_11_som_bip.ino) | 19/12/2026 | ✅ Funcionando |
 | 07b | [Conferir fios da câmera sem multímetro](testes/teste_07b_camera_fios/teste_07b_camera_fios.ino) | 18/12/2026 | ⚠️ Câmera não "aparece" nos bornes 19/20: sem energia ou emenda sem contato (fio esmaltado) |
 
 > A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.

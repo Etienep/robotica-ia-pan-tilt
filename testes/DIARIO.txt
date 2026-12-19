@@ -28,6 +28,7 @@ Testes:
   10  teste_10_pca9685_dois_motores 19/12/2026 OK  PCA9685 (0x40) com fonte 5V 3A: canal 15 = lados, canal 14 = cima/baixo. Fios: GND-GND, SCL-9, SDA-8, VCC-3V3; fonte no borne verde
   10b teste_10b_pca9685_todos_canais 19/12/2026 OK  todos os 16 canais juntos (diagnostico)
   10c teste_10c_pca9685_achar_canal 19/12/2026 OK  nesta placa o canal 0 fica do lado do capacitor; lado "I2C Address" = 15, 14...
+  11  teste_11_som_bip 19/12/2026 OK  amplificador MAX98357A + alto-falante 4 ohm: bip e do-re-mi-fa-sol. Fios: BCLK-5, LRC-6, DIN-7, Vin-5Vin, GND-GND (fileira de cima)
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 
