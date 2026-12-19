@@ -10,7 +10,7 @@
 // Bibliotecas: "Adafruit PWM Servo Driver" (ja instalada) e "ESP32-audioI2S" (schreibfaul1).
 // Ligacao: igual aos testes 10 (PCA9685: SCL 9, SDA 8; motores canais 15 e 14)
 //          e 11 (amplificador: BCLK 5, LRC 6, DIN 7).
-// Placa: Tools -> PSRAM: "OPI PSRAM" (obrigatorio para a voz). Monitor Serial: 115200
+// Placa: Tools -> PSRAM: "OPI PSRAM"; Flash Size 16MB; Partition Scheme "Huge APP (3MB No OTA/1MB SPIFFS)". Monitor Serial: 115200
 
 #include <WiFi.h>
 #include <Wire.h>
@@ -30,13 +30,33 @@ const char* FRASE_3 = "Etiene ama Danielle, a nutricionista do futuro!";
 // ---- Motores (PCA9685) ----
 const int CANAL_LADOS = 15;
 const int CANAL_CIMA  = 14;
-// Limites "total". Se o motor ficar zumbindo/forcando na ponta, diminua (ex.: 30 e 150).
-const int LADOS_ESQ = 10,  LADOS_DIR = 170;
-const int CIMA_MAX  = 20,  BAIXO_MAX = 160;
+// Limites iguais ao teste 10 (que funcionou bem). Pode aumentar aos poucos depois.
+const int LADOS_ESQ = 60,  LADOS_DIR = 120;
+const int CIMA_MAX  = 75,  BAIXO_MAX = 105;
 
 // ---- Som ----
 const int PINO_BCLK = 5, PINO_LRC = 6, PINO_DIN = 7;
-const int VOLUME = 14;   // 0 a 21
+const int VOLUME = 18;   // 0 a 21
+
+// ---- Voz de robo ----
+// true = voz robotica (efeito "modulacao em anel") | false = voz normal do Google
+const bool  VOZ_ROBO  = true;
+const float FREQ_ROBO = 50.0;   // 30 a 80: muda o "metalico" da voz
+
+// A biblioteca chama esta funcao com cada pedacinho de som antes de tocar.
+// Aqui multiplicamos o som por uma onda de 50 Hz: isso deixa a voz robotica.
+void audio_process_i2s(int32_t* buf, int16_t palavras, bool* continuar) {
+  *continuar = true;
+  if (!VOZ_ROBO) return;
+  static float fase = 0;
+  const float passo = 2.0f * PI * FREQ_ROBO / 48000.0f;
+  for (int i = 0; i + 1 < palavras; i += 2) {       // esquerda e direita juntas
+    float m = sinf(fase);
+    buf[i]     = (int32_t)(buf[i] * m);
+    buf[i + 1] = (int32_t)(buf[i + 1] * m);
+    fase += passo; if (fase > 2.0f * PI) fase -= 2.0f * PI;
+  }
+}
 
 Adafruit_PWMServoDriver pca(0x40);
 Audio audio;
