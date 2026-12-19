@@ -4,6 +4,7 @@
 //   2) cabeca: esquerda total -> direita total -> centro -> bip
 //   3) fala a frase 2
 //   4) cabeca: cima total -> baixo total -> centro -> bip
+//   5) fala a frase 3
 //
 // Precisa de Wi-Fi (a voz vem do Google, em portugues).
 // Bibliotecas: "Adafruit PWM Servo Driver" (ja instalada) e "ESP32-audioI2S" (schreibfaul1).
@@ -24,6 +25,7 @@ const char* WIFI_SENHA = "COLOQUE_SUA_SENHA_AQUI";
 // ---- Frases ----
 const char* FRASE_1 = "Ola! Eu sou o robo do Etiene. Agora vou olhar para os lados.";
 const char* FRASE_2 = "Agora vou olhar para cima e para baixo.";
+const char* FRASE_3 = "Etiene ama Danielle, a nutricionista do futuro!";
 
 // ---- Motores (PCA9685) ----
 const int CANAL_LADOS = 15;
@@ -125,6 +127,8 @@ void setup() {
   moverSuave(CANAL_CIMA, posCima, BAIXO_MAX);
   moverSuave(CANAL_CIMA, posCima, 90);
   bip();
+
+  falar(FRASE_3);
 
   Serial.println("Fim! Aperte RST para repetir.");
 }
