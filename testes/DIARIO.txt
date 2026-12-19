@@ -23,6 +23,8 @@ Testes:
   09b teste_09b_telinha_diagnostico 18/12/2026 RODOU  tela acendeu 1 vez com linhas e depois nao acendeu mais (soldas refeitas); suspeita de defeito na telinha
   07  (de novo, cabo cortado nos bornes 5Vin/GND/19/20) 18/12/2026 NAO DETECTOU
   07b teste_07b_camera_fios 18/12/2026 RODOU  19 e 20 sempre baixo: camera sem energia ou D+ sem contato (fios do cabo sao esmaltados; falta multimetro para medir)
+  05b (motor NOVO 1, lados) 19/12/2026 OK  vai ao meio, um lado, outro lado e para. Ligacao nova: marrom GND, vermelho 5Vin, laranja borne 14
+  05c teste_05c_motor2_cima_baixo 19/12/2026 PREPARADO  motor 2 (cima e baixo) no borne 13
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 
