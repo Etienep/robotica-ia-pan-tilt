@@ -1,13 +1,13 @@
 // Teste 05b - Descobrir se o motor e de 180 graus ou de 360 graus (giro continuo)
 // Faz 3 comandos UMA vez so e depois desliga o sinal do motor.
-// Ligacao: branco -> borne 4 | vermelho -> 5Vin | preto -> GND
+// Ligacao (3 bornes vizinhos): marrom -> GND | vermelho -> 5Vin | laranja -> borne 14
 // Monitor Serial: 115200
 //
 // Motor de 180 graus: vai para uma posicao e PARA em cada etapa.
 // Motor de 360 graus: na etapa 1 fica parado (ou quase), na 2 gira para um lado
 //                     e na 3 gira para o OUTRO lado.
 
-const int PINO_MOTOR = 4;
+const int PINO_MOTOR = 14;   // borne 14, ao lado do 5Vin e do GND (era 4)
 
 void enviarPulso(int microssegundos) {
   ledcWrite(PINO_MOTOR, (uint32_t)microssegundos * 16384 / 20000);
