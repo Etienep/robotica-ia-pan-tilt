@@ -25,6 +25,9 @@ Testes:
   07b teste_07b_camera_fios 18/12/2026 RODOU  19 e 20 sempre baixo: camera sem energia ou D+ sem contato (fios do cabo sao esmaltados; falta multimetro para medir)
   05b (motor NOVO 1, lados) 19/12/2026 OK  vai ao meio, um lado, outro lado e para. Ligacao nova: marrom GND, vermelho 5Vin, laranja borne 14
   05c teste_05c_motor2_cima_baixo 19/12/2026 OK  motor 2 (cima e baixo) no borne 13 funcionando
+  10  teste_10_pca9685_dois_motores 19/12/2026 OK  PCA9685 (0x40) com fonte 5V 3A: canal 15 = lados, canal 14 = cima/baixo. Fios: GND-GND, SCL-9, SDA-8, VCC-3V3; fonte no borne verde
+  10b teste_10b_pca9685_todos_canais 19/12/2026 OK  todos os 16 canais juntos (diagnostico)
+  10c teste_10c_pca9685_achar_canal 19/12/2026 OK  nesta placa o canal 0 fica do lado do capacitor; lado "I2C Address" = 15, 14...
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 
