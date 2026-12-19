@@ -34,7 +34,7 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 05a | [Motor sem Wi-Fi](testes/teste_05a_motor_sem_wifi/teste_05a_motor_sem_wifi.ino) | 17/12/2026 | ⚠️ Motor antigo gira sem parar; comprados 4 SG90 de 180° |
 | 05b | [Diagnóstico do motor](testes/teste_05b_motor_diagnostico/teste_05b_motor_diagnostico.ino) | 17/12/2026 | ⚠️ 2º motor só zumbe; aguardando motores novos |
 | 05b ✔ | Motor novo 1 (gira para os lados), borne 14 | 19/12/2026 | ✅ Vai ao meio, um lado, outro lado e para |
-| 05c | [Motor 2 (cima e baixo), borne 13](testes/teste_05c_motor2_cima_baixo/teste_05c_motor2_cima_baixo.ino) | 19/12/2026 | ⏳ Programa pronto |
+| 05c | [Motor 2 (cima e baixo), borne 13](testes/teste_05c_motor2_cima_baixo/teste_05c_motor2_cima_baixo.ino) | 19/12/2026 | ✅ Funcionando |
 | 08 | [Placa encontra a telinha OLED](testes/teste_08_telinha_procurar/teste_08_telinha_procurar.ino) | 18/12/2026 | ✅ Solda OK; telinha no endereço 0x3C |
 | 09 | [Telinha: mensagem e olhos piscando](testes/teste_09_telinha_olhos/teste_09_telinha_olhos.ino) | 18/12/2026 | ⏳ Programa pronto (biblioteca Adafruit SSD1306) |
 | 09b | [Diagnóstico da telinha](testes/teste_09b_telinha_diagnostico/teste_09b_telinha_diagnostico.ino) | 18/12/2026 | ⚠️ Acendeu uma vez e parou; suspeita de defeito na telinha |
