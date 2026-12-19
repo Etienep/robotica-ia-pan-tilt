@@ -4,7 +4,9 @@
 // Ligacao (fileira de 6 pinos da PCA9685 -> bornes da ESP32, jumpers femea-macho):
 //   GND -> GND | SCL -> borne 9 | SDA -> borne 8 | VCC -> 3V3   (OE e V+ ficam livres)
 // Borne verde da PCA9685: V+ e GND da fonte 5V 3A (pelo adaptador P4).
-// Motores: canal 0 = lados | canal 1 = cima e baixo
+// Motores (nesta placa HW-170 o canal 0 fica do lado do capacitor;
+//   o lado do "I2C Address" tem os canais 15, 14, 13...):
+//   canal 15 = lados (grupo da ponta, lado I2C Address) | canal 14 = cima e baixo (ao lado)
 //   marrom no pino preto (GND), vermelho no vermelho (V+), laranja no amarelo (sinal)
 // Monitor Serial: 115200
 
@@ -13,8 +15,8 @@
 
 Adafruit_PWMServoDriver pca = Adafruit_PWMServoDriver(0x40);
 
-const int CANAL_LADOS = 0;
-const int CANAL_CIMA  = 1;
+const int CANAL_LADOS = 15;
+const int CANAL_CIMA  = 14;
 
 void moverMotor(int canal, int graus) {
   graus = constrain(graus, 10, 170);
