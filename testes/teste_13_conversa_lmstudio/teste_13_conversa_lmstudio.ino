@@ -25,7 +25,7 @@
 // Endereco que aparece no LM Studio (aba Developer), terminando em /v1/chat/completions
 const char* LMSTUDIO_URL = "http://192.168.1.34:1234/v1/chat/completions";
 // Nome do modelo como aparece no LM Studio (API identifier)
-const char* MODELO = "qwen3.8-27b";   // ou "qwen3.6-35b"
+const char* MODELO = "qwen3.6-35b";   // mais rapido (MoE). Ou "qwen3.8-27b"
 
 // ---- Personalidade (vamos caprichar nela depois!) ----
 const char* PERSONALIDADE =
@@ -107,7 +107,7 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
 
   String corpo; serializeJson(req, corpo);
   HTTPClient http;
-  http.setTimeout(90000);                       // a IA pode demorar um pouco
+  http.setTimeout(65000);   // maximo da ESP32: 65 segundos (90000 "estourava" e virava 24 s)
   http.begin(LMSTUDIO_URL);
   http.addHeader("Content-Type", "application/json");
   Serial.println("(pensando...)");
