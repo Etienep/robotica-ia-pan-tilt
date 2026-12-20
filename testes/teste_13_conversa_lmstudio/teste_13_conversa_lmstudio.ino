@@ -2,22 +2,24 @@
 // Voce digita uma pergunta no Monitor Serial -> a ESP32 manda para o LM Studio pela Wi-Fi
 // -> a IA responde em JSON {"fala","lados","cima"} -> o robo fala (voz robotica) e mexe a cabeca.
 //
-// Bibliotecas: "Adafruit PWM Servo Driver", "ESP32-audioI2S" (ja instaladas)
-//              e "ArduinoJson" (Benoit Blanchon) -> instalar pelos livrinhos.
+// Bibliotecas: "Adafruit PWM Servo Driver", "ESP32-audioI2S", "ArduinoJson" (ja instaladas)
+//              e "WiFiManager" (tzapu) -> instalar pelos livrinhos.
 // Placa: PSRAM "OPI PSRAM"; Flash Size 16MB; Partition Scheme "Huge APP (3MB No OTA/1MB SPIFFS)".
 // Monitor Serial: 115200 e, no canto de baixo, escolha "New Line".
 // Ligacao: igual aos testes 10, 11 e 12.
 
 #include <WiFi.h>
+#include <WiFiManager.h>
 #include <Wire.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <Adafruit_PWMServoDriver.h>
 #include "Audio.h"
 
-// ---- Wi-Fi (NUNCA mande foto desta parte com a senha!) ----
-const char* WIFI_NOME  = "COLOQUE_O_NOME_DO_WIFI_AQUI";
-const char* WIFI_SENHA = "COLOQUE_SUA_SENHA_AQUI";
+// ---- Wi-Fi: SEM senha no codigo! ----
+// Na 1a vez, o robo cria a rede "Robo-Etiene". Conecte o celular nela,
+// escolha a sua Wi-Fi e digite a senha. A placa guarda e nao pergunta mais.
+// Para trocar de Wi-Fi: digite  wifi  no Monitor Serial e aperte Enter.
 
 // ---- LM Studio (no PC) ----
 // Endereco que aparece no LM Studio (aba Developer), terminando em /v1/chat/completions
@@ -145,10 +147,10 @@ void setup() {
   audio.setPinout(PINO_BCLK, PINO_LRC, PINO_DIN);
   audio.setVolume(VOLUME);
 
-  Serial.print("Conectando no Wi-Fi");
-  WiFi.begin(WIFI_NOME, WIFI_SENHA);
-  for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("."); }
-  if (WiFi.status() != WL_CONNECTED) { Serial.println(" NAO conectou (confira nome e senha)"); return; }
+  WiFiManager wm;
+  wm.setConfigPortalTimeout(300);   // espera ate 5 minutos voce configurar pelo celular
+  Serial.println("Conectando no Wi-Fi... (se for a 1a vez, conecte o celular na rede 'Robo-Etiene')");
+  if (!wm.autoConnect("Robo-Etiene")) { Serial.println("NAO conectou. Aperte RST e tente de novo."); return; }
   Serial.print(" conectado! IP do robo: "); Serial.println(WiFi.localIP());
 
   falar("Ola! Estou pronto para conversar.");
@@ -161,6 +163,11 @@ void loop() {
     String pergunta = Serial.readStringUntil('\n');
     pergunta.trim();
     if (pergunta.length() == 0) return;
+    if (pergunta == "wifi") {                     // apaga o Wi-Fi guardado e reinicia
+      Serial.println("Apagando o Wi-Fi guardado... o robo vai reiniciar e criar a rede 'Robo-Etiene'.");
+      WiFiManager wm; wm.resetSettings(); delay(500); ESP.restart();
+    }
+    if (WiFi.status() != WL_CONNECTED) { Serial.println("Sem Wi-Fi! Aperte RST."); return; }
     Serial.print("\nVoce: "); Serial.println(pergunta);
 
     String fala; int lados, cima;
