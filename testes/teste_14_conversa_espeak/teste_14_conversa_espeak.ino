@@ -6,9 +6,10 @@
 // No PC, antes de ligar o robo:
 //   1) LM Studio aberto, servidor "Running", modelo carregado
 //   2) Ponte de voz ligada: dois cliques em robotica_ia\pc\iniciar_voz.bat
+//      (ou, uma vez so, "ativar_inicio_automatico.bat" para ligar sozinha com o Windows)
 // Bibliotecas: as mesmas do teste 13. Placa: OPI PSRAM, 16MB, "Huge APP".
 // Monitor Serial: 115200 + "New Line".
-// Comandos no Monitor Serial:  novo  = esquece a conversa | wifi = trocar de Wi-Fi
+// Comandos no Monitor Serial:  novo = esquece a conversa | status = confere o PC | wifi = trocar de Wi-Fi
 
 #include <WiFi.h>
 #include <WiFiManager.h>
@@ -141,6 +142,22 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
   return fala.length() > 0;
 }
 
+// Confere se o cerebro (LM Studio) e a voz (ponte) estao ligados no PC
+bool servicoLigado(const String& url) {
+  HTTPClient http; http.setTimeout(3000);
+  http.begin(url); int c = http.GET(); http.end();
+  return c == 200;
+}
+
+void conferirPC() {
+  bool voz = servicoLigado(String("http://") + IP_DO_PC + ":5005/status");
+  bool ia  = servicoLigado(String("http://") + IP_DO_PC + ":1234/v1/models");
+  Serial.println("----- Conferindo o PC -----");
+  Serial.println(ia  ? "Cerebro (LM Studio): LIGADO" : "Cerebro (LM Studio): DESLIGADO -> abra o LM Studio e ligue o servidor");
+  Serial.println(voz ? "Voz (ponte eSpeak):  LIGADA" : "Voz (ponte eSpeak):  DESLIGADA -> de dois cliques em pc\\iniciar_voz.bat");
+  Serial.println("---------------------------");
+}
+
 void setup() {
   Serial.begin(115200);
   delay(1500);
@@ -159,8 +176,9 @@ void setup() {
   if (!wm.autoConnect("Robo-Etiene")) { Serial.println("NAO conectou. Aperte RST."); return; }
   Serial.print("Conectado! IP do robo: "); Serial.println(WiFi.localIP());
 
+  conferirPC();
   falar("Ola! Estou pronto para conversar.");
-  Serial.println("\nDigite sua pergunta e aperte Enter  (novo = esquecer conversa):");
+  Serial.println("\nDigite sua pergunta e aperte Enter  (novo = esquecer conversa | status = conferir o PC):");
 }
 
 void loop() {
@@ -170,6 +188,7 @@ void loop() {
     pergunta.trim();
     if (pergunta.length() == 0) return;
     if (pergunta == "wifi") { WiFiManager wm; wm.resetSettings(); delay(500); ESP.restart(); }
+    if (pergunta == "status") { conferirPC(); return; }
     if (pergunta == "novo") { ultimaResposta = ""; Serial.println("(conversa esquecida)"); falar("Pronto, comecando do zero."); return; }
     if (WiFi.status() != WL_CONNECTED) { Serial.println("Sem Wi-Fi! Aperte RST."); return; }
     Serial.print("\nVoce: "); Serial.println(pergunta);
