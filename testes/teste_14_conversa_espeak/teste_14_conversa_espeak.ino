@@ -21,7 +21,7 @@
 
 // ---- Endereco do PC ----
 const char* IP_DO_PC = "192.168.1.34";
-const char* MODELO   = "qwen3.6-35b";      // ou "qwen3.8-27b"
+const char* MODELO   = "qwen3.6-35b";      // so e usado se nenhum modelo estiver carregado
 
 // ---- Personalidade ----
 const char* PERSONALIDADE =
@@ -94,36 +94,84 @@ void falar(const String& frase) {
   esperarSomAcabar(120000);
 }
 
-bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
+// Pergunta ao LM Studio qual modelo esta CARREGADO agora (27B ou 35B, o que estiver ativo)
+String modeloAtivo() {
+  HTTPClient http; http.setTimeout(5000);
+  http.begin(String("http://") + IP_DO_PC + ":1234/api/v1/models");
+  int c = http.GET();
+  String resp = (c == 200) ? http.getString() : ""; http.end();
+  if (resp.length() == 0) return "";
+  JsonDocument filtro; filtro["models"][0]["type"] = true; filtro["models"][0]["key"] = true;
+  filtro["models"][0]["loaded_instances"][0]["id"] = true;
+  JsonDocument r;
+  if (deserializeJson(r, resp, DeserializationOption::Filter(filtro))) return "";
+  for (JsonObject m : r["models"].as<JsonArray>()) {
+    if (String((const char*)(m["type"] | "")) != "llm") continue;
+    JsonArray inst = m["loaded_instances"].as<JsonArray>();
+    if (inst.size() > 0) { const char* id = inst[0]["id"] | ""; return String(strlen(id) ? id : (const char*)(m["key"] | "")); }
+  }
+  return "";
+}
+
+String modeloEmUso = "";
+
+// Uma chamada ao LM Studio. Devolve o codigo HTTP e a resposta.
+int chamarIA(const String& pergunta, bool comMemoria, bool semThinking, String& resp) {
   JsonDocument req;
-  req["model"] = MODELO;
+  req["model"] = modeloEmUso;
   req["system_prompt"] = PERSONALIDADE;
   req["input"] = pergunta;
-  req["reasoning"] = "off";             // SEM thinking: resposta direta
+  if (semThinking) req["reasoning"] = "off";        // SEM thinking: resposta direta
   req["temperature"] = 0.7;
   req["max_output_tokens"] = 300;
   req["store"] = true;
-  if (ultimaResposta.length()) req["previous_response_id"] = ultimaResposta;   // memoria
-
+  if (comMemoria && ultimaResposta.length()) req["previous_response_id"] = ultimaResposta;
   String corpo; serializeJson(req, corpo);
   HTTPClient http;
   http.setTimeout(65000);
   http.begin(String("http://") + IP_DO_PC + ":1234/api/v1/chat");
   http.addHeader("Content-Type", "application/json");
-  Serial.println("(pensando...)");
-  unsigned long t0 = millis();
   int codigo = http.POST(corpo);
-  if (codigo != 200) {
-    Serial.printf("Erro ao falar com o LM Studio: %d %s\n", codigo, http.errorToString(codigo).c_str());
-    Serial.println(http.getString());
-    http.end(); return false;
+  resp = (codigo > 0) ? http.getString() : http.errorToString(codigo);
+  http.end();
+  return codigo;
+}
+
+void mostrarErro(int codigo, const String& resp) {
+  Serial.printf("Erro do LM Studio: %d\n", codigo);
+  for (unsigned int i = 0; i < resp.length() && i < 600; i += 100) Serial.println(resp.substring(i, i + 100));
+}
+
+bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
+  // 1) descobre o modelo carregado agora
+  String m = modeloAtivo();
+  if (m.length() == 0) { Serial.print("(nenhum modelo carregado no LM Studio: usando "); Serial.print(MODELO); Serial.println(")"); m = MODELO; }
+  if (m != modeloEmUso) { modeloEmUso = m; ultimaResposta = ""; Serial.print("Modelo ativo: "); Serial.println(modeloEmUso); }
+
+  Serial.println("(aguardando a IA...)");
+  unsigned long t0 = millis();
+  String resp;
+  int codigo = chamarIA(pergunta, true, true, resp);
+  // 2) se deu erro, tenta de novo sem a memoria (conversa longa demais ou memoria perdida)
+  if (codigo != 200 && ultimaResposta.length()) {
+    mostrarErro(codigo, resp);
+    Serial.println("(tentando de novo sem a memoria da conversa...)");
+    ultimaResposta = "";
+    codigo = chamarIA(pergunta, false, true, resp);
   }
-  String resp = http.getString(); http.end();
-  Serial.printf("(a IA respondeu em %.1f s)\n", (millis() - t0) / 1000.0);
+  // 3) se o modelo nao aceita desligar o thinking, tenta sem esse pedido
+  if (codigo != 200 && resp.indexOf("reasoning") >= 0) {
+    mostrarErro(codigo, resp);
+    Serial.println("(este modelo nao aceita desligar o thinking: tentando sem isso...)");
+    codigo = chamarIA(pergunta, false, false, resp);
+  }
+  if (codigo != 200) { mostrarErro(codigo, resp); return false; }
 
   JsonDocument r;
-  if (deserializeJson(r, resp)) { Serial.println("Resposta estranha:"); Serial.println(resp); return false; }
+  if (deserializeJson(r, resp)) { Serial.println("Resposta estranha:"); Serial.println(resp.substring(0, 300)); return false; }
   ultimaResposta = r["response_id"] | "";
+  Serial.printf("(a IA respondeu em %.1f s | tokens de thinking: %d)\n",
+                (millis() - t0) / 1000.0, (int)(r["stats"]["reasoning_output_tokens"] | 0));
   String conteudo = "";
   for (JsonObject item : r["output"].as<JsonArray>())
     if (String((const char*)(item["type"] | "")) == "message") conteudo += (const char*)(item["content"] | "");
@@ -150,10 +198,13 @@ bool servicoLigado(const String& url) {
 }
 
 void conferirPC() {
+  String m = modeloAtivo();
   bool voz = servicoLigado(String("http://") + IP_DO_PC + ":5005/status");
   bool ia  = servicoLigado(String("http://") + IP_DO_PC + ":1234/v1/models");
   Serial.println("----- Conferindo o PC -----");
   Serial.println(ia  ? "Cerebro (LM Studio): LIGADO" : "Cerebro (LM Studio): DESLIGADO -> abra o LM Studio e ligue o servidor");
+  if (m.length()) { Serial.print("Modelo carregado:    "); Serial.println(m); }
+  else Serial.println("Modelo carregado:    NENHUM (carregue um no LM Studio)");
   Serial.println(voz ? "Voz (ponte eSpeak):  LIGADA" : "Voz (ponte eSpeak):  DESLIGADA -> de dois cliques em pc\\iniciar_voz.bat");
   Serial.println("---------------------------");
 }
