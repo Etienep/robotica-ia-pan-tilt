@@ -1,0 +1,190 @@
+// Teste 14 - Conversa 100% local: Qwen (LM Studio) + voz eSpeak NG no PC
+// - IA sem "thinking" (reasoning: off) -> responde mais rapido
+// - Memoria da conversa (o robo lembra o que voces falaram)
+// - Voz eSpeak NG pela "ponte de voz" do PC (sem Google, sem internet)
+//
+// No PC, antes de ligar o robo:
+//   1) LM Studio aberto, servidor "Running", modelo carregado
+//   2) Ponte de voz ligada: dois cliques em robotica_ia\pc\iniciar_voz.bat
+// Bibliotecas: as mesmas do teste 13. Placa: OPI PSRAM, 16MB, "Huge APP".
+// Monitor Serial: 115200 + "New Line".
+// Comandos no Monitor Serial:  novo  = esquece a conversa | wifi = trocar de Wi-Fi
+
+#include <WiFi.h>
+#include <WiFiManager.h>
+#include <Wire.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+#include <Adafruit_PWMServoDriver.h>
+#include "Audio.h"
+
+// ---- Endereco do PC ----
+const char* IP_DO_PC = "192.168.1.34";
+const char* MODELO   = "qwen3.6-35b";      // ou "qwen3.8-27b"
+
+// ---- Personalidade ----
+const char* PERSONALIDADE =
+  "Voce e o robo do Etiene: uma cabeca robotica simpatica e curiosa, que fala portugues do Brasil. "
+  "Responda de forma curta e objetiva (1 a 3 frases), sem emojis e sem simbolos, "
+  "a nao ser que peçam para explicar ou contar uma historia. "
+  "Voce pode mexer a cabeca: 'lados' de 30 (esquerda) a 150 (direita), 90 e o centro; "
+  "'cima' de 70 (cima) a 110 (baixo), 90 e o centro. Escolha um movimento que combine com a fala. "
+  "Responda SOMENTE com um JSON neste formato, sem mais nada: "
+  "{\"fala\":\"texto\",\"lados\":90,\"cima\":90}";
+
+// ---- Motores ----
+const int CANAL_LADOS = 15, CANAL_CIMA = 14;
+
+// ---- Som ----
+const int PINO_BCLK = 5, PINO_LRC = 6, PINO_DIN = 7;
+const int VOLUME = 16;                  // 0 a 21
+const bool  VOZ_ROBO  = false;          // o eSpeak ja e robotico; true = efeito extra
+const float FREQ_ROBO = 30.0;
+
+void audio_process_i2s(int32_t* buf, int16_t palavras, bool* continuar) {
+  *continuar = true;
+  if (!VOZ_ROBO) return;
+  static float fase = 0;
+  const float passo = 2.0f * PI * FREQ_ROBO / 48000.0f;
+  for (int i = 0; i + 1 < palavras; i += 2) {
+    float m = sinf(fase);
+    buf[i] = (int32_t)(buf[i] * m);
+    buf[i + 1] = (int32_t)(buf[i + 1] * m);
+    fase += passo; if (fase > 2.0f * PI) fase -= 2.0f * PI;
+  }
+}
+
+Adafruit_PWMServoDriver pca(0x40);
+Audio audio;
+int posLados = 90, posCima = 90;
+String ultimaResposta = "";             // memoria da conversa (id do LM Studio)
+
+void escreverMotor(int canal, int graus) { pca.writeMicroseconds(canal, map(graus, 0, 180, 500, 2400)); }
+
+void moverSuave(int canal, int &atual, int destino) {
+  while (atual != destino) {
+    atual += (destino > atual) ? min(2, destino - atual) : -min(2, atual - destino);
+    escreverMotor(canal, atual);
+    delay(15);
+  }
+}
+
+void esperarSomAcabar(unsigned long limiteMs) {
+  unsigned long t0 = millis();
+  while (millis() - t0 < 300) { audio.loop(); delay(1); }
+  while (audio.isRunning() && millis() - t0 < limiteMs) { audio.loop(); delay(1); }
+}
+
+// Transforma o texto em formato de endereco (espaco -> %20, acentos -> %C3%A1 ...)
+String paraURL(const String& t) {
+  String r; char h[4];
+  for (unsigned int i = 0; i < t.length(); i++) {
+    uint8_t c = t[i];
+    if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') r += (char)c;
+    else { snprintf(h, sizeof(h), "%%%02X", c); r += h; }
+  }
+  return r;
+}
+
+void falar(const String& frase) {
+  Serial.print("Robo: "); Serial.println(frase);
+  String url = String("http://") + IP_DO_PC + ":5005/falar?texto=" + paraURL(frase);
+  if (!audio.connecttohost(url.c_str())) Serial.println("(nao consegui falar: a ponte de voz esta ligada no PC?)");
+  esperarSomAcabar(120000);
+}
+
+bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
+  JsonDocument req;
+  req["model"] = MODELO;
+  req["system_prompt"] = PERSONALIDADE;
+  req["input"] = pergunta;
+  req["reasoning"] = "off";             // SEM thinking: resposta direta
+  req["temperature"] = 0.7;
+  req["max_output_tokens"] = 300;
+  req["store"] = true;
+  if (ultimaResposta.length()) req["previous_response_id"] = ultimaResposta;   // memoria
+
+  String corpo; serializeJson(req, corpo);
+  HTTPClient http;
+  http.setTimeout(65000);
+  http.begin(String("http://") + IP_DO_PC + ":1234/api/v1/chat");
+  http.addHeader("Content-Type", "application/json");
+  Serial.println("(pensando...)");
+  unsigned long t0 = millis();
+  int codigo = http.POST(corpo);
+  if (codigo != 200) {
+    Serial.printf("Erro ao falar com o LM Studio: %d %s\n", codigo, http.errorToString(codigo).c_str());
+    Serial.println(http.getString());
+    http.end(); return false;
+  }
+  String resp = http.getString(); http.end();
+  Serial.printf("(a IA respondeu em %.1f s)\n", (millis() - t0) / 1000.0);
+
+  JsonDocument r;
+  if (deserializeJson(r, resp)) { Serial.println("Resposta estranha:"); Serial.println(resp); return false; }
+  ultimaResposta = r["response_id"] | "";
+  String conteudo = "";
+  for (JsonObject item : r["output"].as<JsonArray>())
+    if (String((const char*)(item["type"] | "")) == "message") conteudo += (const char*)(item["content"] | "");
+
+  fala = conteudo; lados = 90; cima = 90;   // se nao vier JSON, fala o texto todo
+  int a = conteudo.indexOf('{'), b = conteudo.lastIndexOf('}');
+  if (a >= 0 && b > a) {
+    JsonDocument j;
+    if (!deserializeJson(j, conteudo.substring(a, b + 1))) {
+      fala  = j["fala"] | conteudo.c_str();
+      lados = constrain((int)(j["lados"] | 90), 30, 150);
+      cima  = constrain((int)(j["cima"]  | 90), 70, 110);
+    }
+  }
+  fala.trim();
+  return fala.length() > 0;
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  Serial.println("Teste 14 - conversa 100% local (LM Studio + eSpeak)");
+
+  Wire.begin(8, 9);
+  pca.begin(); pca.setOscillatorFrequency(27000000); pca.setPWMFreq(50);
+  escreverMotor(CANAL_LADOS, 90); escreverMotor(CANAL_CIMA, 90);
+
+  audio.setPinout(PINO_BCLK, PINO_LRC, PINO_DIN);
+  audio.setVolume(VOLUME);
+
+  WiFiManager wm;
+  wm.setConfigPortalTimeout(300);
+  Serial.println("Conectando no Wi-Fi... (se for a 1a vez, conecte o celular na rede 'Robo-Etiene')");
+  if (!wm.autoConnect("Robo-Etiene")) { Serial.println("NAO conectou. Aperte RST."); return; }
+  Serial.print("Conectado! IP do robo: "); Serial.println(WiFi.localIP());
+
+  falar("Ola! Estou pronto para conversar.");
+  Serial.println("\nDigite sua pergunta e aperte Enter  (novo = esquecer conversa):");
+}
+
+void loop() {
+  audio.loop();
+  if (Serial.available()) {
+    String pergunta = Serial.readStringUntil('\n');
+    pergunta.trim();
+    if (pergunta.length() == 0) return;
+    if (pergunta == "wifi") { WiFiManager wm; wm.resetSettings(); delay(500); ESP.restart(); }
+    if (pergunta == "novo") { ultimaResposta = ""; Serial.println("(conversa esquecida)"); falar("Pronto, comecando do zero."); return; }
+    if (WiFi.status() != WL_CONNECTED) { Serial.println("Sem Wi-Fi! Aperte RST."); return; }
+    Serial.print("\nVoce: "); Serial.println(pergunta);
+
+    String fala; int lados, cima;
+    if (perguntarIA(pergunta, fala, lados, cima)) {
+      moverSuave(CANAL_LADOS, posLados, lados);
+      moverSuave(CANAL_CIMA, posCima, cima);
+      falar(fala);
+      moverSuave(CANAL_LADOS, posLados, 90);
+      moverSuave(CANAL_CIMA, posCima, 90);
+    } else {
+      falar("Ops, nao consegui falar com o meu cerebro.");
+    }
+    Serial.println("\nDigite outra pergunta:");
+  }
+  delay(1);
+}
