@@ -7,10 +7,22 @@ import os, sys, socket, subprocess, tempfile, datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
-# ---- Ajustes da voz (pode mudar e reiniciar) ----
-VOZ        = "pt-br+m3"   # pt-br + variante: m1..m7 (masculinas), f1..f5, croak, klatt
-VELOCIDADE = "150"        # palavras por minuto (80 a 300)
-TOM        = "35"         # 0 (grave) a 99 (agudo)
+# ---- Ajustes da voz: ficam no arquivo voz_config.txt (muda na hora, sem reiniciar) ----
+PADRAO = {"VOZ": "pt-br+m3", "VELOCIDADE": "140", "TOM": "15"}
+
+def ler_config():
+    cfg = dict(PADRAO)
+    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voz_config.txt")
+    try:
+        for linha in open(arq, encoding="utf-8"):
+            linha = linha.split("#")[0].strip()
+            if "=" in linha:
+                k, v = [x.strip() for x in linha.split("=", 1)]
+                if k.upper() in cfg and v: cfg[k.upper()] = v
+    except FileNotFoundError:
+        pass
+    return cfg
+
 PORTA      = 5005
 
 CAMINHOS = [r"C:\Program Files\eSpeak NG\espeak-ng.exe",
@@ -25,6 +37,9 @@ class Voz(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "text/plain")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return
+        if u.path == "/desligar" and self.client_address[0] == "127.0.0.1":
+            self.send_response(200); self.end_headers(); self.wfile.write(b"desligando")
+            registrar("Ponte desligada (reinicio)."); os._exit(0)
         if u.path != "/falar":
             self.send_response(404); self.end_headers(); return
         texto = parse_qs(u.query).get("texto", [""])[0].strip()[:3000] or "Ola"
@@ -33,7 +48,8 @@ class Voz(BaseHTTPRequestHandler):
         try:
             with open(arq_txt, "w", encoding="utf-8") as f:
                 f.write(texto)
-            subprocess.run([ESPEAK, "-v", VOZ, "-s", VELOCIDADE, "-p", TOM, "-b", "1",
+            c = ler_config()
+            subprocess.run([ESPEAK, "-v", c["VOZ"], "-s", c["VELOCIDADE"], "-p", c["TOM"], "-b", "1",
                             "-f", arq_txt, "-w", arq_wav], check=True, timeout=60)
             dados = open(arq_wav, "rb").read()
             self.send_response(200)

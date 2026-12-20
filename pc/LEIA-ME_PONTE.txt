@@ -8,3 +8,6 @@ ponte_voz.log                 -> historico do que o robo falou e erros
 
 Teste de voz no navegador: http://localhost:5005/falar?texto=Ola
 No robo (Monitor Serial), digite: status
+
+reiniciar_voz.bat            -> desliga e liga de novo a ponte escondida
+voz_config.txt               -> TOM, VELOCIDADE e VOZ (muda na hora, sem reiniciar)
