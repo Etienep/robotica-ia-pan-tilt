@@ -21,9 +21,9 @@ const char* WIFI_SENHA = "COLOQUE_SUA_SENHA_AQUI";
 
 // ---- LM Studio (no PC) ----
 // Endereco que aparece no LM Studio (aba Developer), terminando em /v1/chat/completions
-const char* LMSTUDIO_URL = "http://COLOQUE_O_IP_DO_PC_AQUI:1234/v1/chat/completions";
+const char* LMSTUDIO_URL = "http://192.168.1.34:1234/v1/chat/completions";
 // Nome do modelo como aparece no LM Studio (API identifier)
-const char* MODELO = "COLOQUE_O_NOME_DO_MODELO_AQUI";
+const char* MODELO = "qwen3.8-27b"   // ou "qwen3.6-35b";
 
 // ---- Personalidade (vamos caprichar nela depois!) ----
 const char* PERSONALIDADE =
