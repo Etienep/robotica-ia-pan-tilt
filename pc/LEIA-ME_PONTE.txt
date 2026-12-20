@@ -1,0 +1,10 @@
+PONTE DE VOZ DO ROBO (eSpeak NG no PC)
+
+iniciar_voz.bat               -> liga a ponte COM janela preta (bom para ver o que acontece)
+ativar_inicio_automatico.bat  -> 1 vez so: a ponte liga SOZINHA (escondida) sempre que o Windows iniciar
+desativar_inicio_automatico.bat -> desfaz o inicio automatico
+ver_se_esta_ligada.bat        -> abre o navegador: se aparecer "ok - ponte de voz ligada", esta funcionando
+ponte_voz.log                 -> historico do que o robo falou e erros
+
+Teste de voz no navegador: http://localhost:5005/falar?texto=Ola
+No robo (Monitor Serial), digite: status

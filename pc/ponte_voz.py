@@ -3,7 +3,7 @@
 # e recebe de volta um audio .wav para tocar no alto-falante.
 # Para ligar: de dois cliques em "iniciar_voz.bat" (deixe a janela aberta).
 
-import os, subprocess, tempfile
+import os, sys, socket, subprocess, tempfile, datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -20,6 +20,11 @@ ESPEAK = next((c for c in CAMINHOS if c == "espeak-ng" or os.path.exists(c)), "e
 class Voz(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path == "/status":                       # para saber se a ponte esta ligada
+            dados = b"ok - ponte de voz ligada"
+            self.send_response(200); self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
         if u.path != "/falar":
             self.send_response(404); self.end_headers(); return
         texto = parse_qs(u.query).get("texto", [""])[0].strip()[:3000] or "Ola"
@@ -36,9 +41,9 @@ class Voz(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(dados)))
             self.end_headers()
             self.wfile.write(dados)
-            print("Falou:", texto)
+            registrar("Falou: " + texto)
         except Exception as e:
-            print("ERRO:", e)
+            registrar("ERRO: %s" % e)
             self.send_response(500); self.end_headers()
         finally:
             for a in (arq_txt, arq_wav):
@@ -48,6 +53,21 @@ class Voz(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-print("Ponte de voz ligada na porta", PORTA, "| eSpeak:", ESPEAK)
+def registrar(msg):
+    linha = datetime.datetime.now().strftime("%d/%m %H:%M:%S ") + msg
+    print(linha)
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte_voz.log"), "a", encoding="utf-8") as f:
+            f.write(linha + "\n")
+    except Exception:
+        pass
+
+# Se ja tem uma ponte ligada, nao abre outra
+with socket.socket() as s:
+    if s.connect_ex(("127.0.0.1", PORTA)) == 0:
+        registrar("A ponte de voz JA ESTAVA ligada. Nada a fazer.")
+        sys.exit(0)
+
+registrar("Ponte de voz ligada na porta %d | eSpeak: %s" % (PORTA, ESPEAK))
 print("Teste no navegador: http://localhost:%d/falar?texto=Ola" % PORTA)
 ThreadingHTTPServer(("0.0.0.0", PORTA), Voz).serve_forever()
