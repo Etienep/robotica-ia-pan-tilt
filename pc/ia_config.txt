@@ -1,0 +1,5 @@
+# Ajustes de como a IA responde (vale na proxima pergunta, sem upload)
+TEMPERATURA = 0.95      # 0.2 (sempre igual, certinho) a 1.2 (bem criativo/aleatorio)
+TOP_P = 0.95            # 0.5 a 1.0: quanto maior, mais variedade de palavras
+REPETICAO = 1.15        # 1.0 (pode repetir) a 1.3 (evita muito repetir palavras)
+MAX_TOKENS = 300        # tamanho maximo da resposta

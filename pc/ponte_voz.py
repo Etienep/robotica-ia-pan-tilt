@@ -3,7 +3,7 @@
 # e recebe de volta um audio .wav para tocar no alto-falante.
 # Para ligar: de dois cliques em "iniciar_voz.bat" (deixe a janela aberta).
 
-import os, sys, socket, subprocess, tempfile, datetime, wave, array, threading
+import os, sys, socket, subprocess, tempfile, datetime, wave, array, threading, random
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -72,9 +72,25 @@ class Voz(BaseHTTPRequestHandler):
             modo = "educado" if parse_qs(u.query).get("modo", ["bravo"])[0] == "educado" else "bravo"
             nome = ("personalidade_" if u.path == "/personalidade" else "frases_espera_") + modo + ".txt"
             linhas = ler_linhas(nome)
+            if u.path == "/frases":
+                random.shuffle(linhas)                        # ordem diferente a cada pergunta
             texto = (" " if u.path == "/personalidade" else "\n").join(linhas)
             dados = texto.encode("utf-8")
             self.send_response(200 if linhas else 404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
+        if u.path in ("/agora", "/ia_config"):
+            if u.path == "/agora":
+                d = datetime.datetime.now()
+                dias = ["segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado", "domingo"]
+                meses = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto",
+                         "setembro", "outubro", "novembro", "dezembro"]
+                texto = "[Agora: %s, %d de %s de %d, %02d:%02d]" % (dias[d.weekday()], d.day, meses[d.month - 1], d.year, d.hour, d.minute)
+            else:
+                texto = "\n".join(l.split("#")[0].replace(" ", "") for l in ler_linhas("ia_config.txt"))
+            dados = texto.encode("utf-8")
+            self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return

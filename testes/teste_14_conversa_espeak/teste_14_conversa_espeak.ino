@@ -175,6 +175,26 @@ String modeloAtivo() {
   return "";
 }
 
+// Ajustes da IA: vem do arquivo ia_config.txt no PC (valores de reserva abaixo)
+float iaTemperatura = 0.9, iaTopP = 0.95, iaRepeticao = 1.1;
+int   iaMaxTokens = 300;
+
+void carregarConfigIA() {
+  String t = textoDoPC("/ia_config");
+  while (t.length()) {
+    int n = t.indexOf('\n');
+    String l = (n < 0) ? t : t.substring(0, n);
+    t = (n < 0) ? "" : t.substring(n + 1);
+    int i = l.indexOf('=');
+    if (i < 0) continue;
+    String k = l.substring(0, i); float v = l.substring(i + 1).toFloat();
+    if (k == "TEMPERATURA") iaTemperatura = v;
+    else if (k == "TOP_P") iaTopP = v;
+    else if (k == "REPETICAO") iaRepeticao = v;
+    else if (k == "MAX_TOKENS") iaMaxTokens = (int)v;
+  }
+}
+
 String modeloEmUso = "";   // carregado da memoria no setup
 
 // Uma chamada ao LM Studio. Devolve o codigo HTTP e a resposta.
@@ -187,8 +207,10 @@ int chamarIA(const String& pergunta, bool comMemoria, bool semThinking, String& 
   if (!continuar) req["system_prompt"] = personalidadeAtual();
   req["input"] = pergunta;
   if (semThinking) req["reasoning"] = "off";        // SEM thinking: resposta direta
-  req["temperature"] = 0.7;
-  req["max_output_tokens"] = 300;
+  req["temperature"] = iaTemperatura;
+  req["top_p"] = iaTopP;
+  req["repeat_penalty"] = iaRepeticao;
+  req["max_output_tokens"] = iaMaxTokens;
   req["store"] = true;
   if (continuar) req["previous_response_id"] = ultimaResposta;
   String corpo; serializeJson(req, corpo);
@@ -271,9 +293,11 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
   unsigned long t0 = millis();
 
   carregarFrases();
+  carregarConfigIA();
 
   // 2) manda a pergunta em segundo plano
-  perguntaAtual = pergunta; iaTerminou = false;
+  perguntaAtual = textoDoPC("/agora") + " " + pergunta;      // a IA fica sabendo a data e a hora
+  iaTerminou = false;
   xTaskCreatePinnedToCore(tarefaIA, "ia", 16384, NULL, 1, NULL, 0);
 
   // 3) enquanto espera: inclina a cabeca "pensando" e fala uma frase a cada 5 s
