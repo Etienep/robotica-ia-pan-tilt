@@ -24,6 +24,8 @@ OBRIGATORIOS = {
                         "PENSANDO_LADOS": (0, 180), "PENSANDO_CIMA": (0, 180),
                         "PASSO_MOTOR": (1, 20), "TEMPO_PASSO_MS": (1, 200),
                         "ESPERA_FRASE_SEG": (1, 60), "MAX_MOVIMENTOS": (1, 100),
+                        "LADOS_NORMAL_MIN": (0, 180), "LADOS_NORMAL_MAX": (0, 180),
+                        "CIMA_NORMAL_MIN": (0, 180), "CIMA_NORMAL_MAX": (0, 180),
                         "PAUSA_MOVIMENTO_MS": (0, 3000)},
     "ia_config.txt": {"TEMPERATURA": (0, 1), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
                       "MAX_TOKENS": (20, 4000), "MAX_TOKENS_CODIGO": (100, 32000), "MAX_TOKENS_LONGA": (100, 4000),
@@ -129,6 +131,9 @@ def verificar_config():
     try:
         if float(r["LADOS_MIN"]) > float(r["LADOS_MAX"]): problemas.append("ajustes_som_e_cabeca.txt: LADOS_MIN maior que LADOS_MAX")
         if float(r["CIMA_MIN"]) > float(r["CIMA_MAX"]): problemas.append("ajustes_som_e_cabeca.txt: CIMA_MIN maior que CIMA_MAX")
+        for k in ("LADOS", "CIMA"):
+            if not (float(r[k + "_MIN"]) <= float(r[k + "_NORMAL_MIN"]) <= float(r[k + "_NORMAL_MAX"]) <= float(r[k + "_MAX"])):
+                problemas.append("ajustes_som_e_cabeca.txt: %s_NORMAL tem que ficar dentro de %s_MIN e %s_MAX" % (k, k, k))
         if r["CANAL_LADOS"] == r["CANAL_CIMA"]: problemas.append("ajustes_som_e_cabeca.txt: CANAL_LADOS e CANAL_CIMA iguais")
     except (KeyError, ValueError):
         pass

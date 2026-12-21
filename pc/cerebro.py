@@ -188,9 +188,14 @@ def extrair_json(texto):
 
 
 # ------------------------------------------------------------------ cabeca ----
-def limites():
+def limites(total=False):
+    """Faixa que a IA usa nas conversas (NORMAL). total=True: limite fisico (so o "calibrar")."""
     c = cfg("ajustes_som_e_cabeca.txt")
     g = lambda k, p: int(num(c, k, p))
+    if not total:
+        c = dict(c)
+        for k in ("LADOS_MIN", "LADOS_MAX", "CIMA_MIN", "CIMA_MAX"):
+            if c.get(k.replace("_M", "_NORMAL_M")): c[k] = c[k.replace("_M", "_NORMAL_M")]
     return {"lc": g("LADOS_CENTRO", 90), "cc": g("CIMA_CENTRO", 90), "lmin": g("LADOS_MIN", 30),
             "lmax": g("LADOS_MAX", 150), "cmin": g("CIMA_MIN", 70), "cmax": g("CIMA_MAX", 110),
             "maxmov": g("MAX_MOVIMENTOS", 40)}
@@ -294,6 +299,7 @@ def processar(jid, texto):
         est["memorias"] = {"conversa": "", "abap": ""}; est["ativo"] = "conversa"; salvar_estado(est)
         return falar_texto(jid, conv.get("FRASE_NOVO", "Pronto."), L["lc"], L["cc"])
     if cmd == "calibrar":                            # teste fixo dos limites (sem IA): para filmar e ajustar
+        L = limites(total=True)
         falar_texto(jid, "Calibrando. Lados: esquerda, direita. Depois cima e baixo. Duas vezes.", L["lc"], L["cc"])
         seq = []
         for _ in range(2):

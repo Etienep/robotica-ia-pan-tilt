@@ -144,6 +144,11 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
 21/12/2026 19:30  ajustes_robo.txt [SOM_E_CABECA]: movimento MAIOR e igual nos dois motores (pedido do Etiene):
                   LADOS 45 a 135 e CIMA 45 a 135 (45 graus para cada lado a partir do centro 90).
 
+21/12/2026 19:35  CABECA COM 2 FAIXAS (pedido do Etiene):
+                  - LIMITE fisico (LADOS/CIMA_MIN e MAX = 45 a 135): so o comando "calibrar" usa inteiro.
+                  - Faixa NORMAL (LADOS/CIMA_NORMAL_MIN e MAX = 70 a 110): conversas e tarefas.
+                  - cerebro.py usa a faixa normal para a IA; ponte_voz.py confere que a normal fica dentro do limite.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

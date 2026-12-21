@@ -35,10 +35,16 @@ CANAL_CIMA = 14        # motor que olha para cima/baixo
 # ---- Posicoes da cabeca (em graus) ----
 LADOS_CENTRO = 90      # olhando para frente
 CIMA_CENTRO = 90
-LADOS_MIN = 45         # o maximo que a IA pode virar para a ESQUERDA (21/12: 45 a 135 = 45 graus para cada lado)
-LADOS_MAX = 135        # o maximo que a IA pode virar para a DIREITA
-CIMA_MIN = 45          # o maximo que a IA pode olhar para CIMA (21/12: 45 a 135, igual aos lados). Se o motor zumbir ou bater, diminua
-CIMA_MAX = 135         # o maximo que a IA pode olhar para BAIXO. Se o motor zumbir ou bater, diminua
+LADOS_MIN = 45         # LIMITE fisico para a ESQUERDA (testado em 21/12: 45 a 135 = 45 graus para cada lado)
+LADOS_MAX = 135        # LIMITE fisico para a DIREITA
+CIMA_MIN = 45          # LIMITE fisico para CIMA. Se o motor zumbir ou bater, diminua
+CIMA_MAX = 135         # LIMITE fisico para BAIXO. Se o motor zumbir ou bater, diminua
+# Faixa NORMAL: o quanto a cabeca mexe nas conversas e tarefas (menor que o limite acima, mais natural).
+# O limite acima (MIN/MAX) so e usado inteiro no comando "calibrar".
+LADOS_NORMAL_MIN = 70
+LADOS_NORMAL_MAX = 110
+CIMA_NORMAL_MIN = 70
+CIMA_NORMAL_MAX = 110
 PENSANDO_LADOS = 100   # posicao "pensando" enquanto espera a IA
 PENSANDO_CIMA = 84
 
