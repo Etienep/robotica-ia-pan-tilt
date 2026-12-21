@@ -152,6 +152,49 @@ void mostrarErro(int codigo, const String& resp) {
   for (unsigned int i = 0; i < resp.length() && i < 600; i += 100) Serial.println(resp.substring(i, i + 100));
 }
 
+// ---- Frases enquanto a IA pensa (mude como quiser) ----
+const char* FRASES_ESPERA[] = {
+  "Hum, deixa eu pensar.",
+  "Estou buscando as informacoes.",
+  "So um instante, estou processando o contexto.",
+  "Aguarde mais um pouco, ainda estou processando."
+};
+const int QTD_FRASES = sizeof(FRASES_ESPERA) / sizeof(FRASES_ESPERA[0]);
+const unsigned long ESPERA_FRASE_MS = 5000;   // fala uma frase a cada 5 s de silencio
+
+// A IA roda numa "tarefa" separada (o outro nucleo da ESP32),
+// para o robo poder falar e se mexer enquanto espera a resposta.
+volatile bool iaTerminou = false;
+String perguntaAtual, respostaAtual;
+int codigoAtual = 0;
+
+void tarefaIA(void*) {
+  String resp;
+  int codigo = chamarIA(perguntaAtual, true, true, resp);
+  // se deu erro, tenta de novo sem a memoria (conversa longa demais ou memoria perdida)
+  if (codigo != 200 && ultimaResposta.length()) {
+    mostrarErro(codigo, resp);
+    Serial.println("(tentando de novo sem a memoria da conversa...)");
+    ultimaResposta = "";
+    codigo = chamarIA(perguntaAtual, false, true, resp);
+  }
+  // se o modelo nao aceita desligar o thinking, tenta sem esse pedido
+  if (codigo != 200 && resp.indexOf("reasoning") >= 0) {
+    mostrarErro(codigo, resp);
+    Serial.println("(este modelo nao aceita desligar o thinking: tentando sem isso...)");
+    codigo = chamarIA(perguntaAtual, false, false, resp);
+  }
+  respostaAtual = resp; codigoAtual = codigo;
+  iaTerminou = true;
+  vTaskDelete(NULL);
+}
+
+void falarSemEsperar(const char* frase) {
+  Serial.print("Robo (esperando): "); Serial.println(frase);
+  String url = String("http://") + IP_DO_PC + ":5005/falar?texto=" + paraURL(frase);
+  audio.connecttohost(url.c_str());
+}
+
 bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
   // 1) descobre o modelo carregado agora
   String m = modeloAtivo();
@@ -160,21 +203,29 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
 
   Serial.println("(aguardando a IA...)");
   unsigned long t0 = millis();
-  String resp;
-  int codigo = chamarIA(pergunta, true, true, resp);
-  // 2) se deu erro, tenta de novo sem a memoria (conversa longa demais ou memoria perdida)
-  if (codigo != 200 && ultimaResposta.length()) {
-    mostrarErro(codigo, resp);
-    Serial.println("(tentando de novo sem a memoria da conversa...)");
-    ultimaResposta = "";
-    codigo = chamarIA(pergunta, false, true, resp);
+
+  // 2) manda a pergunta em segundo plano
+  perguntaAtual = pergunta; iaTerminou = false;
+  xTaskCreatePinnedToCore(tarefaIA, "ia", 16384, NULL, 1, NULL, 0);
+
+  // 3) enquanto espera: inclina a cabeca "pensando" e fala uma frase a cada 5 s
+  moverSuave(CANAL_CIMA, posCima, 84);
+  moverSuave(CANAL_LADOS, posLados, 100);
+  unsigned long proxima = t0 + ESPERA_FRASE_MS;
+  int n = 0;
+  while (!iaTerminou) {
+    audio.loop();
+    if (audio.isRunning()) proxima = millis() + ESPERA_FRASE_MS;      // conta 5 s depois que parou de falar
+    else if (millis() >= proxima) {
+      falarSemEsperar(FRASES_ESPERA[n % QTD_FRASES]); n++;
+      proxima = millis() + ESPERA_FRASE_MS;
+    }
+    delay(1);
   }
-  // 3) se o modelo nao aceita desligar o thinking, tenta sem esse pedido
-  if (codigo != 200 && resp.indexOf("reasoning") >= 0) {
-    mostrarErro(codigo, resp);
-    Serial.println("(este modelo nao aceita desligar o thinking: tentando sem isso...)");
-    codigo = chamarIA(pergunta, false, false, resp);
-  }
+  if (audio.isRunning()) esperarSomAcabar(30000);   // deixa terminar a frase de espera
+
+  String resp = respostaAtual;
+  int codigo = codigoAtual;
   if (codigo != 200) { mostrarErro(codigo, resp); return false; }
 
   JsonDocument r;
