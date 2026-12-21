@@ -69,6 +69,8 @@ Personalidade, frases, voz e ajustes ficam em arquivos na pasta [pc/](pc/) (no P
 
 Toda atualização desses arquivos é feita **sempre** em `D:\Ollama_Models\robo` (cópia aqui em [pc/](pc/)) e registrada em `HISTORICO_ATUALIZACOES.txt`.
 
+**Dispositivos novos:** todo dispositivo adicionado (tela, câmera, sensores, luzes...) que tiver parâmetros fixos ganha um arquivo de ajustes em `D:\Ollama_Models\robo` (ex.: `ajustes_tela.txt`, no padrão de [ajustes_som_e_cabeca.txt](pc/ajustes_som_e_cabeca.txt)). Na placa fica só o código; os valores ficam no PC. Todo parâmetro é obrigatório e conferido antes de executar: se faltar, o robô avisa qual.
+
 
 ## Formato do robô
 6 ideias em 3D (3 com LEGO, 3 com peças baratas): [manual/formato_robo_3d.html](manual/formato_robo_3d.html)

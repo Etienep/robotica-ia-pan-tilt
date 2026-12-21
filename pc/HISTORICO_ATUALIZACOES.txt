@@ -38,3 +38,6 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
 
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
+REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
+fixos ganha um arquivo de ajustes NESTA pasta (ex.: ajustes_tela.txt), lido pela ponte. Na placa so
+fica o codigo; os valores ficam aqui. Todo parametro e obrigatorio e conferido antes de executar.
