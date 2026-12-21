@@ -4,7 +4,15 @@
 FRASE_NOVO = Pronto, comecando do zero.
 FRASE_MODO_BRAVO = Pronto. Voltei ao normal, infelizmente pra voce.
 FRASE_MODO_EDUCADO = Modo educado ativado. Como posso ajudar?
-FRASE_MODO_ABAP = Modo programador ligado. Manda o problema que eu resolvo.
 FRASE_CODIGO_PRONTO = Pronto, o codigo completo esta na pasta codigos, arquivo {arquivo}. A explicacao de cada parte tambem.
 FRASE_ARQUIVO_NAO_ACHADO = Nao achei esse arquivo na pasta para ler. Confere o nome e coloca ele em codigos, para ler.
 FRASE_ERRO = Deu um problema aqui na ponte. Olha o Monitor Serial.
+
+# ---- Programacao AUTOMATICA (sem comando) ----
+# A personalidade e sempre a BRAVO (ou EDUCADO, so se voce pedir). Quando a pergunta e de programacao,
+# o robo SOMA as regras tecnicas do personalidade_abap.txt e usa a memoria de codigo.
+# Separe as palavras por virgula (sem acento, maiuscula ou minuscula tanto faz).
+PALAVRAS_PROGRAMACAO = abap, codigo, codigos, programa, programar, programacao, report, relatorio z, classe, metodo, interface, select, cds, rap, odata, segw, bapi, badi, user exit, enhancement, funcao, function, modulo de funcao, alv, smartforms, smartform, adobe form, debug, debugar, dump, sap, s/4, s4, s/4hana, hana, ecc, fiori, ui5, sapui5, cpi, iflow, groovy, python, javascript, typescript, sql, json, xml, api, variavel, loop, field-symbol, field symbol, tabela interna, transacao, se38, se80, se24, se11, mcp, arquivo para ler, le o arquivo, ler o arquivo
+# Se o ultimo assunto foi programacao (ha menos de MINUTOS_CONTINUACAO), estas palavras CONTINUAM nele:
+PALAVRAS_CONTINUACAO = parte, trecho, pedaco, bloco, linha, isso, esse, essa, este, esta, ele, dele, nele, continua, continue, detalha, detalhe, explica, explique, melhora, melhore, ajusta, ajuste, corrige, corrija, muda, mude, altera, altere, refaz, refaca, otimiza, otimize, comenta, comente, por que, porque, como assim
+MINUTOS_CONTINUACAO = 10        # depois de X minutos sem falar de codigo, volta a ser conversa normal: 1 a 240

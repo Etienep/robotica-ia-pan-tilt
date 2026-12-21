@@ -3,7 +3,7 @@
 # A placa so manda a pergunta (/conversar) e vai buscando o que falar (/proxima).
 # Tudo que e ajustavel fica nos .txt desta pasta (ajustes_conversa.txt, ia_config.txt, personalidade_*.txt...).
 
-import os, re, json, time, uuid, random, threading, urllib.request, urllib.error
+import os, re, json, time, uuid, random, threading, unicodedata, urllib.request, urllib.error
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
 PASTA_CODIGOS = os.path.join(PASTA, "codigos")
@@ -23,9 +23,15 @@ def iniciar(ferramentas):
 # ------------------------------------------------------------------ estado (modo, memoria) ----
 def ler_estado():
     try:
-        return json.load(open(ARQ_ESTADO, encoding="utf-8"))
+        e = json.load(open(ARQ_ESTADO, encoding="utf-8"))
     except Exception:
-        return {"modo": "bravo", "resposta": "", "modelo": "", "ultimo_codigo": ""}
+        e = {}
+    e.setdefault("base", e.get("modo") if e.get("modo") in ("bravo", "educado") else "bravo")
+    e.setdefault("memorias", {"conversa": "", "abap": ""})   # uma memoria para cada assunto
+    e.setdefault("modelo", ""); e.setdefault("ativo", "conversa")
+    e.setdefault("ultimo_abap", 0); e.setdefault("ultimo_codigo", "")
+    e.pop("modo", None); e.pop("resposta", None)
+    return e
 
 def salvar_estado(e):
     json.dump(e, open(ARQ_ESTADO, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -89,7 +95,8 @@ def proxima(jid):
             j["ultimo"], j["reset"] = agora, False
         if agora - j["ultimo"] >= espera:
             if not j["espera"]:
-                j["espera"] = F["ler_linhas"]("frases_espera_%s.txt" % ler_estado().get("modo", "bravo")) or ["So um instante."]
+                e = ler_estado()
+                j["espera"] = F["ler_linhas"]("frases_espera_%s.txt" % ("abap" if e["ativo"] == "abap" else e["base"])) or ["So um instante."]
                 random.shuffle(j["espera"])
             frase = j["espera"][j["n_espera"] % len(j["espera"])]
             j["n_espera"] += 1
@@ -119,15 +126,15 @@ def _post_ia(req, tempo):
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")
 
-def chamar_ia(entrada, sistema, modelo, max_tokens, estado=None):
+def chamar_ia(entrada, sistema, modelo, max_tokens, estado=None, chave="conversa"):
     """estado != None: usa e atualiza a memoria da conversa. Devolve o texto da IA (ou levanta erro)."""
     ia = cfg("ia_config.txt")
     req = {"model": modelo, "input": entrada, "reasoning": "off",
            "temperature": num(ia, "TEMPERATURA", 0.9), "top_p": num(ia, "TOP_P", 0.95),
            "repeat_penalty": num(ia, "REPETICAO", 1.1), "max_output_tokens": int(max_tokens),
            "store": estado is not None}
-    continuar = bool(estado and estado.get("resposta") and estado.get("modelo") == modelo)
-    if continuar: req["previous_response_id"] = estado["resposta"]
+    continuar = bool(estado and estado["memorias"].get(chave) and estado.get("modelo") == modelo)
+    if continuar: req["previous_response_id"] = estado["memorias"][chave]
     else: req["system_prompt"] = sistema
     tempo = num(ia, "TEMPO_LIMITE_IA_SEG", 300)
     cod, d = _post_ia(req, tempo)
@@ -141,7 +148,7 @@ def chamar_ia(entrada, sistema, modelo, max_tokens, estado=None):
     if cod != 200:
         raise RuntimeError("LM Studio respondeu %s: %s" % (cod, str(d)[:200]))
     if estado is not None:
-        estado["resposta"], estado["modelo"] = d.get("response_id", ""), modelo
+        estado["memorias"][chave], estado["modelo"] = d.get("response_id", ""), modelo
         salvar_estado(estado)
     return "".join(i.get("content", "") for i in d.get("output", []) if i.get("type") == "message").strip()
 
@@ -187,6 +194,25 @@ def formato(modo, L):
     return f
 
 
+# ------------------------------------------------------------------ assunto: programacao? ----
+def normalizar(t):
+    t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()
+    return " " + re.sub(r"[^a-z0-9/_\- ]", " ", t) + " "
+
+def lista(conv, chave):
+    return [normalizar(p).strip() for p in conv.get(chave, "").split(",") if p.strip()]
+
+def eh_programacao(texto, est, conv):
+    """Programacao se a pergunta tem palavra de codigo, OU se e continuacao de um assunto de codigo recente."""
+    t = re.sub(r"\s+", " ", normalizar(texto))
+    if any(" %s " % p in t for p in lista(conv, "PALAVRAS_PROGRAMACAO")):
+        return True
+    janela = num(conv, "MINUTOS_CONTINUACAO", 10) * 60
+    if est.get("ativo") == "abap" and time.time() - est.get("ultimo_abap", 0) < janela:
+        return any(" %s " % p in t for p in lista(conv, "PALAVRAS_CONTINUACAO"))
+    return False
+
+
 # ------------------------------------------------------------------ fluxo principal ----
 def _rodar(jid, texto):
     try:
@@ -208,10 +234,10 @@ def processar(jid, texto):
 
     # ---- comandos ----
     if cmd == "novo":
-        est["resposta"] = ""; salvar_estado(est)
+        est["memorias"] = {"conversa": "", "abap": ""}; est["ativo"] = "conversa"; salvar_estado(est)
         return falar_texto(jid, conv.get("FRASE_NOVO", "Pronto."), L["lc"], L["cc"])
-    if cmd in ("bravo", "educado", "abap"):
-        est["modo"], est["resposta"] = cmd, ""; salvar_estado(est)
+    if cmd in ("bravo", "educado"):
+        est["base"], est["memorias"] = cmd, {"conversa": "", "abap": ""}; salvar_estado(est)
         return falar_texto(jid, conv.get("FRASE_MODO_" + cmd.upper(), "Modo " + cmd), L["lc"], L["cc"])
 
     busca = cfg("ajustes_busca.txt")
@@ -223,19 +249,30 @@ def processar(jid, texto):
         return falar_texto(jid, F["resumo_curto"](res) if res else busca.get("FRASE_BUSCA_FALHOU", ""))
 
     if est.get("modelo") != modelo:
-        est["resposta"] = ""
+        est["memorias"] = {"conversa": "", "abap": ""}
         emitir(jid, "(modelo ativo: %s)" % modelo, aviso=True)
-    modo = est.get("modo", "bravo")
-    sistema = " ".join(F["ler_linhas"]("personalidade_%s.txt" % modo)) or "Voce e o robo do Etiene."
+
+    # personalidade: SEMPRE a base (bravo, ou educado se pedido); assunto de codigo soma as regras tecnicas
+    abap = eh_programacao(texto, est, conv)
+    est["ativo"] = "abap" if abap else "conversa"
+    if abap:
+        est["ultimo_abap"] = time.time()
+        emitir(jid, "(assunto de programacao: regras ABAP ligadas)", aviso=True)
+    salvar_estado(est)
+    modo = "abap" if abap else est["base"]
+    chave = "abap" if abap else "conversa"
+    sistema = " ".join(F["ler_linhas"]("personalidade_%s.txt" % est["base"])) or "Voce e o robo do Etiene."
+    if abap:
+        sistema += " " + " ".join(F["ler_linhas"]("personalidade_abap.txt"))
     sistema += formato(modo, L)
     ia = cfg("ia_config.txt")
-    max_tok = num(ia, "MAX_TOKENS_CODIGO" if modo == "abap" else "MAX_TOKENS", 300)
+    max_tok = num(ia, "MAX_TOKENS_CODIGO" if abap else "MAX_TOKENS", 300)
 
     entrada = F["agora"]() + " " + texto
     if modo == "abap":
         entrada = contexto_codigo(est, texto) + entrada
     t0 = time.time()
-    resp = chamar_ia(entrada, sistema, modelo, max_tok, est)
+    resp = chamar_ia(entrada, sistema, modelo, max_tok, est, chave)
     j = extrair_json(resp) or {"fala": resp}
     emitir(jid, "(a IA respondeu em %.1f s)" % (time.time() - t0), aviso=True)
 
@@ -253,7 +290,7 @@ def processar(jid, texto):
         else:
             entrada = ("Pergunta: %s\nA busca na internet falhou. Responda so o que souber, avisando que nao "
                        "conseguiu confirmar, no formato JSON com fala, lados e cima." % texto)
-        resp = chamar_ia(entrada, sistema, modelo, max_tok, est)
+        resp = chamar_ia(entrada, sistema, modelo, max_tok, est, chave)
         j = extrair_json(resp) or {"fala": resp}
         if not j.get("fala"): j["fala"] = busca.get("FRASE_BUSCA_FALHOU", "")
 
@@ -390,7 +427,8 @@ def status():
     m = modelo_ativo()
     linhas = ["Cerebro (LM Studio): " + ("LIGADO" if m else "DESLIGADO ou sem modelo carregado")]
     if m: linhas.append("Modelo carregado:    " + m)
-    linhas.append("Modo:                " + est.get("modo", "bravo"))
-    linhas.append("Memoria:             " + ("lembrando da conversa" if est.get("resposta") else "conversa nova"))
+    linhas.append("Personalidade:       " + est["base"] + " (programacao: automatica pelo assunto)")
+    linhas.append("Ultimo assunto:      " + ("programacao" if est["ativo"] == "abap" else "conversa"))
+    linhas.append("Memoria:             " + ("lembrando da conversa" if any(est["memorias"].values()) else "conversa nova"))
     if est.get("ultimo_codigo"): linhas.append("Ultimo codigo:       " + est["ultimo_codigo"])
     return "\n".join(linhas)

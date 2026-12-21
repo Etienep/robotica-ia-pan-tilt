@@ -60,6 +60,15 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   - estado_conversa.json: modo e memoria da conversa agora ficam no PC.
                   - Placa (teste 17, upload): so fala e mexe a cabeca. Novas funcoes = so arquivos no PC.
 
+21/12/2026 14:40  PROGRAMACAO AUTOMATICA (sem comando "abap"):
+                  - cerebro.py: personalidade SEMPRE bravo (educado so se pedir). Pergunta de programacao,
+                    ou continuacao dela (ate 10 min), soma as regras tecnicas e usa uma memoria so de codigo.
+                    A conversa normal tem a memoria dela, separada.
+                  - ajustes_conversa.txt: PALAVRAS_PROGRAMACAO, PALAVRAS_CONTINUACAO, MINUTOS_CONTINUACAO
+                    (sai FRASE_MODO_ABAP).
+                  - personalidade_abap.txt: agora sao so as REGRAS TECNICAS (a personalidade continua a bravo).
+                  - Placa: nada muda (sem upload).
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

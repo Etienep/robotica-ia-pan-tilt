@@ -44,8 +44,8 @@ BUSCA NA INTERNET (21/12/2026):
   Teste no navegador: http://localhost:5005/buscar?q=previsao do tempo sao paulo
 
 CEREBRO NO PC (21/12/2026) - cerebro.py:
-  A placa so manda a pergunta e fala o que a ponte devolve. Modos: bravo | educado | abap (programador).
-  Modo abap: "cria um programa que..." -> o codigo sai em partes em codigos\NOME.abap
+  A placa so manda a pergunta e fala o que a ponte devolve. Personalidade: bravo (padrao) | educado (se pedir).
+  Programacao e AUTOMATICA pelo assunto (palavras em ajustes_conversa.txt). Ex.: "cria um programa que..." -> o codigo sai em partes em codigos\NOME.abap
              e a explicacao em codigos\NOME_explicacao.txt.
              Para ler um codigo seu: coloque o arquivo em codigos\para_ler e diga "le o arquivo NOME".
              Depois: "detalha a parte 3", "explica o trecho 2"...
