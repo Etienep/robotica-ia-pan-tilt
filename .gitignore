@@ -2,3 +2,5 @@
 secrets.h
 segredos.h
 *.env
+chaves_secretas.txt
+pc/chaves_secretas.txt

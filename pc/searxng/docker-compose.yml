@@ -1,0 +1,12 @@
+# SearXNG do robo. So o PROPRIO PC acessa (127.0.0.1): ninguem da rede ou de fora entra.
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng-robo
+    ports:
+      - "127.0.0.1:8888:8080"
+    volumes:
+      - ./config:/etc/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8888/
+    restart: unless-stopped   # liga sozinho junto com o Docker Desktop

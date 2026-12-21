@@ -4,6 +4,7 @@
 # Para ligar: de dois cliques em "iniciar_voz.bat" (deixe a janela aberta).
 
 import os, sys, socket, subprocess, tempfile, datetime, wave, array, threading, random
+import json, re, html, urllib.request, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -25,6 +26,9 @@ OBRIGATORIOS = {
                         "ESPERA_FRASE_SEG": (1, 60)},
     "ia_config.txt": {"TEMPERATURA": (0, 2), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
                       "MAX_TOKENS": (20, 4000)},
+    "ajustes_busca.txt": {"BUSCA_PRINCIPAL": None, "BUSCA_RESERVA": None, "MAX_RESULTADOS": (1, 10),
+                          "TEMPO_LIMITE_SEG": (2, 30), "FRASE_VOU_BUSCAR": None,
+                          "FRASE_SEM_CEREBRO": None, "FRASE_BUSCA_FALHOU": None},
 }
 
 def ler_arquivo_config(nome):
@@ -59,6 +63,7 @@ def verificar_config():
                     problemas.append("%s: %s = '%s' nao e numero" % (nome, k, v)); continue
                 if not (faixa[0] <= n <= faixa[1]):
                     problemas.append("%s: %s = %s fora da faixa (%s a %s)" % (nome, k, v, faixa[0], faixa[1]))
+    problemas += verificar_busca()
     r = ler_arquivo_config("ajustes_som_e_cabeca.txt") or {}
     try:
         if float(r["LADOS_MIN"]) > float(r["LADOS_MAX"]): problemas.append("ajustes_som_e_cabeca.txt: LADOS_MIN maior que LADOS_MAX")
@@ -67,6 +72,132 @@ def verificar_config():
     except (KeyError, ValueError):
         pass
     return problemas
+
+
+# =============================== BUSCA NA INTERNET ===============================
+# Quem busca e a PONTE (este programa), nunca o LM Studio: assim a busca nao tem acesso
+# a nada do computador (nem ao MCP do SAP). As chaves de API ficam em chaves_secretas.txt.
+MOTORES = ("searxng", "duckduckgo", "tavily", "brave", "api_nova")
+CHAVE_VAZIA = ("", "COLE_SUA_CHAVE_AQUI")
+CAMPOS_API_NOVA = ("API_NOVA_URL", "API_NOVA_NOME_CHAVE", "API_NOVA_LISTA", "API_NOVA_TITULO", "API_NOVA_TEXTO")
+
+def ler_chave(nome):
+    c = ler_arquivo_config("chaves_secretas.txt") or {}
+    v = c.get(nome.upper(), "")
+    return "" if v in CHAVE_VAZIA else v
+
+def verificar_busca():
+    """Confere se a busca escolhida tem tudo o que precisa (endereco, chave...)."""
+    cfg = ler_arquivo_config("ajustes_busca.txt")
+    if cfg is None:
+        return []                                   # o "FALTA O ARQUIVO" ja aparece na lista geral
+    probs = []
+    for campo in ("BUSCA_PRINCIPAL", "BUSCA_RESERVA"):
+        motor = cfg.get(campo, "").lower()
+        if not motor:
+            continue
+        if motor not in MOTORES:
+            probs.append("ajustes_busca.txt: %s = '%s' nao existe (use: %s)" % (campo, motor, " | ".join(MOTORES)))
+        elif motor == "searxng" and not cfg.get("SEARXNG_URL"):
+            probs.append("ajustes_busca.txt: falta preencher SEARXNG_URL")
+        elif motor in ("tavily", "brave") and not ler_chave(motor):
+            probs.append("chaves_secretas.txt: falta a chave %s (tire o # e cole a chave)" % motor.upper())
+        elif motor == "api_nova":
+            for k in CAMPOS_API_NOVA:
+                if not cfg.get(k):
+                    probs.append("ajustes_busca.txt: falta preencher %s (tire o # da linha)" % k)
+            if cfg.get("API_NOVA_NOME_CHAVE") and not ler_chave(cfg["API_NOVA_NOME_CHAVE"]):
+                probs.append("chaves_secretas.txt: falta a chave %s" % cfg["API_NOVA_NOME_CHAVE"].upper())
+    return probs
+
+def _pedir(url, cabecalhos=None, dados=None, tempo=8):
+    cab = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) robo-etiene"}
+    cab.update(cabecalhos or {})
+    with urllib.request.urlopen(urllib.request.Request(url, data=dados, headers=cab), timeout=tempo) as r:
+        return r.read().decode("utf-8", "replace")
+
+def _limpar(t):
+    t = re.sub(r"<[^>]+>", "", str(t or ""))
+    return re.sub(r"\s+", " ", html.unescape(t)).strip()
+
+def _pegar(obj, caminho):
+    for parte in caminho.split("."):
+        obj = obj.get(parte) if isinstance(obj, dict) else None
+    return obj
+
+def buscar_em(motor, q, cfg, n, tempo):
+    """Faz a busca em um servico. Devolve lista de (titulo, texto)."""
+    if motor == "searxng":
+        url = cfg["SEARXNG_URL"].rstrip("/") + "/search?" + urllib.parse.urlencode(
+            {"q": q, "format": "json", "language": "pt-BR"})
+        d = json.loads(_pedir(url, tempo=tempo))
+        return [(r.get("title"), r.get("content")) for r in d.get("results", [])[:n]]
+    if motor == "duckduckgo":
+        pag = _pedir("https://html.duckduckgo.com/html/",
+                     {"Content-Type": "application/x-www-form-urlencoded"},
+                     urllib.parse.urlencode({"q": q, "kl": "br-pt"}).encode(), tempo)
+        blocos = pag.split('class="result__a"')[1:]
+        res = []
+        for b in blocos:
+            if "result--ad" in b[:300]:
+                continue
+            tit = re.search(r">(.*?)</a>", b, re.S)
+            tre = re.search(r'class="result__snippet"[^>]*>(.*?)</a>', b, re.S)
+            res.append((tit.group(1) if tit else "", tre.group(1) if tre else ""))
+        return res[:n]
+    if motor == "tavily":
+        corpo = json.dumps({"query": q, "max_results": n}).encode()
+        d = json.loads(_pedir("https://api.tavily.com/search", {"Content-Type": "application/json",
+                              "Authorization": "Bearer " + ler_chave("TAVILY")}, corpo, tempo))
+        return [(r.get("title"), r.get("content")) for r in d.get("results", [])[:n]]
+    if motor == "brave":
+        url = "https://api.search.brave.com/res/v1/web/search?" + urllib.parse.urlencode(
+            {"q": q, "count": n, "country": "BR"})
+        d = json.loads(_pedir(url, {"Accept": "application/json", "X-Subscription-Token": ler_chave("BRAVE")}, tempo=tempo))
+        return [(r.get("title"), r.get("description")) for r in (d.get("web") or {}).get("results", [])[:n]]
+    if motor == "api_nova":
+        url = cfg["API_NOVA_URL"].replace("{pergunta}", urllib.parse.quote(q)).replace("{quantidade}", str(n))
+        cab = {}
+        if cfg.get("API_NOVA_CABECALHO_CHAVE"):
+            prefixo = cfg.get("API_NOVA_PREFIXO_CHAVE", "")
+            cab[cfg["API_NOVA_CABECALHO_CHAVE"]] = (prefixo + " " if prefixo else "") + ler_chave(cfg["API_NOVA_NOME_CHAVE"])
+        d = json.loads(_pedir(url, cab, tempo=tempo))
+        lista = _pegar(d, cfg["API_NOVA_LISTA"]) or []
+        return [(_pegar(r, cfg["API_NOVA_TITULO"]), _pegar(r, cfg["API_NOVA_TEXTO"])) for r in lista[:n]]
+    return []
+
+def buscar(q):
+    """Tenta a busca principal e, se falhar ou vier vazia, a reserva. Devolve (motor, resultados)."""
+    cfg = ler_arquivo_config("ajustes_busca.txt") or {}
+    try:
+        n = int(float(cfg.get("MAX_RESULTADOS", "3")))
+        tempo = float(cfg.get("TEMPO_LIMITE_SEG", "8"))
+    except ValueError:
+        n, tempo = 3, 8
+    for campo in ("BUSCA_PRINCIPAL", "BUSCA_RESERVA"):
+        motor = cfg.get(campo, "").lower()
+        if motor not in MOTORES:
+            continue
+        try:
+            res = [(_limpar(t), _limpar(x)) for t, x in buscar_em(motor, q, cfg, n, tempo)]
+            res = [r for r in res if r[0] or r[1]]
+            if res:
+                registrar("Busca (%s): '%s' -> %d resultado(s)" % (motor, q, len(res)))
+                return motor, res
+            registrar("Busca (%s): '%s' -> nada encontrado" % (motor, q))
+        except Exception as e:
+            registrar("Busca (%s) falhou: %s" % (motor, str(e)[:150]))
+    return None, []
+
+def resumo_curto(res):
+    """So o primeiro resultado, curto, para o robo LER quando o cerebro esta desligado."""
+    titulo, texto = res[0]
+    t = texto or titulo
+    if len(t) > 300:
+        corte = t.rfind(". ", 0, 300)
+        t = t[:corte + 1] if corte > 80 else t[:300] + "..."
+    return t
+# =================================================================================
 
 def ler_config():
     return ler_arquivo_config("voz_config.txt") or {}
@@ -141,6 +272,26 @@ class Voz(BaseHTTPRequestHandler):
             cfg = ler_arquivo_config("ajustes_som_e_cabeca.txt") or {}
             dados = "\n".join("%s=%s" % kv for kv in cfg.items()).encode("utf-8")
             self.send_response(200 if cfg else 404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
+        if u.path in ("/buscar", "/ajustes_busca"):
+            if u.path == "/buscar":
+                qs = parse_qs(u.query)
+                q = qs.get("q", [""])[0].strip()[:300]
+                motor, res = buscar(q) if q else (None, [])
+                if not res:
+                    texto = ""
+                elif qs.get("modo", ["completo"])[0] == "curto":
+                    texto = resumo_curto(res)
+                else:
+                    texto = "[Resultados da internet para \"%s\" (fonte: %s)]\n" % (q, motor) + "\n".join(
+                        "%d) %s: %s" % (i + 1, t, x) for i, (t, x) in enumerate(res))
+            else:                                       # so as frases (nunca chaves)
+                cfg = ler_arquivo_config("ajustes_busca.txt") or {}
+                texto = "\n".join("%s=%s" % (k, v) for k, v in cfg.items() if k.startswith("FRASE_"))
+            dados = texto.encode("utf-8")
+            self.send_response(200 if dados else 404)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return

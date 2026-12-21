@@ -1,0 +1,43 @@
+# Ajustes da BUSCA NA INTERNET do robo. Salve o arquivo: vale na proxima pergunta, sem upload.
+# TODOS os itens sem # sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
+# Quem busca e a ponte do PC (nunca o LM Studio): a busca fica isolada do resto do computador.
+# Teste no navegador do PC: http://localhost:5005/buscar?q=previsao do tempo sao paulo
+
+# ---- Qual busca usar ----
+# Opcoes: searxng | duckduckgo | tavily | brave | api_nova
+BUSCA_PRINCIPAL = searxng       # a primeira que ele tenta (SearXNG roda no seu PC, pelo Docker)
+BUSCA_RESERVA = duckduckgo      # se a principal falhar ou nao achar nada
+
+MAX_RESULTADOS = 3              # quantos resultados a IA le: 1 a 10 (mais = resposta mais lenta)
+TEMPO_LIMITE_SEG = 8            # tempo maximo de cada busca: 2 a 30 segundos
+
+# ---- SearXNG (busca principal, no seu PC) ----
+SEARXNG_URL = http://localhost:8888
+
+# ---- Frases que o robo fala ----
+FRASE_VOU_BUSCAR = Isso eu nao sei de cabeca. Vou procurar na internet, segura ai.
+FRASE_SEM_CEREBRO = Meu cerebro ta desligado. Vou procurar na internet mesmo.
+FRASE_BUSCA_FALHOU = Procurei na internet e nao achei nada que preste.
+
+# =====================================================================================
+# MODELOS PRONTOS para servicos COM CHAVE DE API.
+# A CHAVE NUNCA FICA AQUI: ela vai no arquivo chaves_secretas.txt (que nunca vai para o GitHub).
+# Para usar: tire o # das linhas do servico, troque BUSCA_PRINCIPAL ou BUSCA_RESERVA pelo nome dele,
+# e cole a chave no chaves_secretas.txt.
+# =====================================================================================
+
+# ---- Tavily (gratis ate 1000 buscas/mes - https://tavily.com) ----
+# nada para preencher aqui: so a chave TAVILY no chaves_secretas.txt e BUSCA_... = tavily
+
+# ---- Brave Search (tem plano gratis - https://brave.com/search/api) ----
+# nada para preencher aqui: so a chave BRAVE no chaves_secretas.txt e BUSCA_... = brave
+
+# ---- API NOVA (qualquer outro servico que devolve JSON) ----
+# Use {pergunta} e {quantidade} no endereco: a ponte troca pelos valores certos.
+# API_NOVA_URL = https://api.exemplo.com/v1/search?q={pergunta}&limit={quantidade}
+# API_NOVA_CABECALHO_CHAVE = Authorization   # nome do cabecalho onde vai a chave (ver na documentacao)
+# API_NOVA_PREFIXO_CHAVE = Bearer            # palavra antes da chave (deixe vazio se nao tiver)
+# API_NOVA_NOME_CHAVE = API_NOVA             # nome da chave dentro do chaves_secretas.txt
+# API_NOVA_LISTA = results                   # onde fica a lista de resultados no JSON (ex.: web.results)
+# API_NOVA_TITULO = title                    # campo do titulo de cada resultado
+# API_NOVA_TEXTO = content                   # campo do texto/resumo de cada resultado

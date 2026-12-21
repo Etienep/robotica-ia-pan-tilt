@@ -35,3 +35,10 @@ AJUSTES (21/12/2026) - todos nesta pasta, sem upload:
   ia_config.txt    -> criatividade e tamanho das respostas da IA
 Todos os parametros sao OBRIGATORIOS. Se faltar algum, o robo nao executa e mostra no
 Monitor Serial qual parametro e qual arquivo. Teste no navegador: http://localhost:5005/verificar
+
+BUSCA NA INTERNET (21/12/2026):
+  ajustes_busca.txt     -> qual busca usar (principal SearXNG, reserva DuckDuckGo), frases do robo,
+                           e modelos comentados para servicos com chave (Tavily, Brave, API NOVA).
+  chaves_secretas.txt   -> as chaves de API. Fica SO neste PC. Nunca mande este arquivo para ninguem.
+  iniciar_busca_searxng.bat -> liga o SearXNG (precisa do Docker Desktop). Ele so aceita o proprio PC.
+  Teste no navegador: http://localhost:5005/buscar?q=previsao do tempo sao paulo

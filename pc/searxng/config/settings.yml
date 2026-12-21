@@ -1,0 +1,17 @@
+# Configuracao do SearXNG do robo (busca na internet que roda no SEU PC).
+use_default_settings: true
+
+general:
+  instance_name: "Busca do Robo"
+
+server:
+  secret_key: "TROQUE_POR_UMA_FRASE_ALEATORIA"   # no PC ja tem uma gerada
+  limiter: false          # so o seu PC usa: nao precisa de limite
+  image_proxy: false
+
+search:
+  safe_search: 1
+  default_lang: "pt-BR"
+  formats:
+    - html
+    - json                # a ponte do robo usa este formato

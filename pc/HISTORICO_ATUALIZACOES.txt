@@ -36,6 +36,17 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
 21/12/2026 11:15  som_config.txt renomeado para ajustes_som_e_cabeca.txt (mesmo conteudo).
                   ponte_voz.py: endereco /som_config virou /ajustes_som_e_cabeca. Teste 15 atualizado.
 
+21/12/2026 12:10  BUSCA NA INTERNET:
+                  - ajustes_busca.txt (novo): principal SearXNG, reserva DuckDuckGo, quantidade de resultados,
+                    tempo limite, frases do robo e MODELOS comentados para Tavily, Brave e "API NOVA".
+                  - chaves_secretas.txt (novo): chaves de API ficam SO aqui (nunca GitHub, placa ou log).
+                  - searxng\ (novo): docker-compose.yml + config\settings.yml (so o proprio PC acessa: 127.0.0.1:8888).
+                  - iniciar_busca_searxng.bat / desligar_busca_searxng.bat (novos).
+                  - ponte_voz.py: /buscar (principal -> reserva), /ajustes_busca (so as frases) e /verificar
+                    confere a busca e as chaves.
+                  - Placa (teste 16, upload): cerebro desligado -> avisa e le o resultado da internet;
+                    IA nao sabe -> avisa, busca e a IA responde com os resultados.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
