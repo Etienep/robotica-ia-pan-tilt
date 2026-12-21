@@ -7,3 +7,4 @@ MAX_TOKENS_CODIGO = 3000     # tamanho maximo de CADA PARTE no modo programador 
 CONTINUACOES_MAX = 5         # se uma parte for cortada no limite, quantas vezes pede "continue": 0 a 10
 LINHAS_POR_PEDACO = 255      # ao LER um codigo grande, quantas linhas por pedaco: 20 a 1000
 TEMPO_LIMITE_IA_SEG = 180    # tempo maximo esperando cada resposta da IA: 30 a 1800 segundos
+MAX_TOKENS_LONGA = 1000     # tamanho maximo quando a pergunta pede resposta completa (conta, explica...): 100 a 4000

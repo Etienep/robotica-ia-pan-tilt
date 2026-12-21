@@ -79,6 +79,13 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
 21/12/2026 17:46  voz_config.txt ajustado pelo Etiene e APROVADO (voz boa): VOZ pt-br, TOM 65, VELOCIDADE 180,
                   INTENSIDADE 200, PICO 20 (com o GAIN do amplificador no GND). So os comentarios foram atualizados.
 
+21/12/2026 17:55  RESPOSTA COMPLETA quando pedida (sem mexer nas personalidades):
+                  - ajustes_conversa.txt: PALAVRAS_RESPOSTA_LONGA (conte, historia, explica, detalha...) e
+                    INSTRUCAO_RESPOSTA_LONGA (8 a 15 frases).
+                  - ia_config.txt: MAX_TOKENS_LONGA = 1000.
+                  - cerebro.py: aplica isso so nessas perguntas; se a resposta for cortada no limite,
+                    aproveita a fala em vez de ler o JSON quebrado.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

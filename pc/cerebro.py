@@ -159,6 +159,14 @@ def extrair_json(texto):
             return json.loads(texto[a:b + 1])
         except ValueError:
             pass
+    # resposta cortada no limite (JSON sem fechar): aproveita o texto da fala
+    m = re.search(r'"fala"\s*:\s*"((?:[^"\\]|\\.)*)', texto, re.S)
+    if m:
+        try:
+            fala = json.loads('"' + m.group(1) + '"')
+        except ValueError:
+            fala = m.group(1).replace('\\"', '"').replace("\\n", " ")
+        return {"fala": fala}
     return None
 
 
@@ -211,6 +219,11 @@ def eh_programacao(texto, est, conv):
     if est.get("ativo") == "abap" and time.time() - est.get("ultimo_abap", 0) < janela:
         return any(" %s " % p in t for p in lista(conv, "PALAVRAS_CONTINUACAO"))
     return False
+
+
+def pede_resposta_longa(texto, conv):
+    t = re.sub(r"\s+", " ", normalizar(texto))
+    return any(" %s " % p in t for p in lista(conv, "PALAVRAS_RESPOSTA_LONGA"))
 
 
 # ------------------------------------------------------------------ fluxo principal ----
@@ -269,6 +282,10 @@ def processar(jid, texto):
     max_tok = num(ia, "MAX_TOKENS_CODIGO" if abap else "MAX_TOKENS", 300)
 
     entrada = F["agora"]() + " " + texto
+    if not abap and pede_resposta_longa(texto, conv):     # "conta uma historia", "explica"...
+        max_tok = num(ia, "MAX_TOKENS_LONGA", 1000)
+        entrada += " " + conv.get("INSTRUCAO_RESPOSTA_LONGA", "")
+        emitir(jid, "(pedido de resposta completa)", aviso=True)
     if modo == "abap":
         entrada = contexto_codigo(est, texto) + entrada
     t0 = time.time()
