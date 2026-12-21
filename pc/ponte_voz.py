@@ -4,7 +4,7 @@
 # Para ligar: de dois cliques em "iniciar_voz.bat" (deixe a janela aberta).
 
 import os, sys, socket, subprocess, tempfile, datetime, wave, array, threading, random
-import json, re, html, urllib.request, urllib.parse
+import json, re, html, io, urllib.request, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -23,7 +23,8 @@ OBRIGATORIOS = {
                         "CIMA_MIN": (0, 180), "CIMA_MAX": (0, 180),
                         "PENSANDO_LADOS": (0, 180), "PENSANDO_CIMA": (0, 180),
                         "PASSO_MOTOR": (1, 20), "TEMPO_PASSO_MS": (1, 200),
-                        "ESPERA_FRASE_SEG": (1, 60)},
+                        "ESPERA_FRASE_SEG": (1, 60), "MAX_MOVIMENTOS": (1, 100),
+                        "PAUSA_MOVIMENTO_MS": (0, 3000)},
     "ia_config.txt": {"TEMPERATURA": (0, 1), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
                       "MAX_TOKENS": (20, 4000), "MAX_TOKENS_CODIGO": (100, 32000), "MAX_TOKENS_LONGA": (100, 4000),
                       "CONTINUACOES_MAX": (0, 10), "LINHAS_POR_PEDACO": (20, 1000),
@@ -385,7 +386,20 @@ class Voz(BaseHTTPRequestHandler):
             self.wfile.write(dados); return
         if u.path != "/falar":
             self.send_response(404); self.end_headers(); return
-        texto = parse_qs(u.query).get("texto", [""])[0].strip()[:3000] or "Ola"
+        texto = parse_qs(u.query).get("texto", [""])[0].strip()[:3000]
+        if not texto:                                  # "fala vazia" = pausa entre movimentos da cabeca
+            c = ler_arquivo_config("ajustes_som_e_cabeca.txt") or {}
+            try: ms = int(float(c.get("PAUSA_MOVIMENTO_MS", "300")))
+            except ValueError: ms = 300
+            taxa = 22050
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(taxa)
+                w.writeframes(b"\x00\x00" * int(taxa * ms / 1000))
+            dados = buf.getvalue()
+            self.send_response(200); self.send_header("Content-Type", "audio/wav")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
         pasta = tempfile.mkdtemp()
         arq_txt, arq_wav = os.path.join(pasta, "t.txt"), os.path.join(pasta, "v.wav")
         try:

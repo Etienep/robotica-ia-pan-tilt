@@ -49,6 +49,9 @@ TEMPO_PASSO_MS = 15    # pausa entre passos: maior = mais devagar
 # ---- Frases enquanto a IA pensa ----
 ESPERA_FRASE_SEG = 5   # fala uma frase de espera a cada X segundos de silencio
 
+# ---- Sequencias de movimento (ex.: "balanca a cabeca 10 vezes") ----
+MAX_MOVIMENTOS = 40          # maximo de posicoes numa sequencia: 1 a 100
+PAUSA_MOVIMENTO_MS = 300     # pausa entre um movimento e outro, em milissegundos: 0 a 3000
 
 [IA]
 # ---- Jeito da IA responder: criatividade, tamanhos e tempos ----

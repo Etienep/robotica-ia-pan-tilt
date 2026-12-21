@@ -192,7 +192,8 @@ def limites():
     c = cfg("ajustes_som_e_cabeca.txt")
     g = lambda k, p: int(num(c, k, p))
     return {"lc": g("LADOS_CENTRO", 90), "cc": g("CIMA_CENTRO", 90), "lmin": g("LADOS_MIN", 30),
-            "lmax": g("LADOS_MAX", 150), "cmin": g("CIMA_MIN", 70), "cmax": g("CIMA_MAX", 110)}
+            "lmax": g("LADOS_MAX", 150), "cmin": g("CIMA_MIN", 70), "cmax": g("CIMA_MAX", 110),
+            "maxmov": g("MAX_MOVIMENTOS", 40)}
 
 def pos_cabeca(j, L):
     try: lados = int(j.get("lados", L["lc"]))
@@ -205,6 +206,12 @@ def formato(modo, L):
     f = (" Voce pode mexer a cabeca: 'lados' de %(lmin)d (esquerda) a %(lmax)d (direita), %(lc)d e o centro; "
          "'cima' de %(cmin)d (cima) a %(cmax)d (baixo), %(cc)d e o centro. " % L)
     f += ("Responda SOMENTE com um JSON, sem mais nada: {\"fala\":\"texto\",\"lados\":%(lc)d,\"cima\":%(cc)d}. " % L)
+    f += ("MOVIMENTOS EM SEQUENCIA: se pedirem para mexer a cabeca varias vezes (balancar, olhar para os lados, "
+          "dizer sim ou nao com a cabeca, uma danca...), acrescente \"movimentos\": uma lista de posicoes [lados,cima] "
+          "na ordem, ate %d posicoes. Exemplo de 2 vezes para cima e para baixo voltando ao meio: "
+          "\"movimentos\":[[%d,%d],[%d,%d],[%d,%d],[%d,%d],[%d,%d],[%d,%d]]. Faca de verdade, nao finja na fala. "
+          % (L["maxmov"], L["lc"], L["cmin"], L["lc"], L["cmax"], L["lc"], L["cc"],
+             L["lc"], L["cmin"], L["lc"], L["cmax"], L["lc"], L["cc"]))
     f += ("BUSCA NA INTERNET: se precisar de informacao atual ou que voce nao sabe com certeza (noticias, precos, "
           "cotacoes, clima, resultados, fatos recentes), NAO invente: responda SOMENTE {\"buscar\":\"palavras curtas\"} "
           "e voce recebera os resultados. Para o resto, responda direto. ")
@@ -246,6 +253,23 @@ def pede_resposta_longa(texto, conv):
     return any(" %s " % p in t for p in lista(conv, "PALAVRAS_RESPOSTA_LONGA"))
 
 
+def executar_movimentos(jid, movs, L):
+    """Sequencia de posicoes da cabeca. Cada uma vai como uma 'fala vazia': a placa mexe a cabeca
+    e a ponte devolve um silencio curto (a pausa entre os movimentos). Funciona sem upload."""
+    if not isinstance(movs, list):
+        return
+    n = 0
+    for m in movs[:L["maxmov"]]:
+        if isinstance(m, dict):
+            m = [m.get("lados", L["lc"]), m.get("cima", L["cc"])]
+        if not isinstance(m, (list, tuple)) or len(m) < 2:
+            continue
+        lados, cima = pos_cabeca({"lados": m[0], "cima": m[1]}, L)
+        emitir(jid, "", lados, cima)
+        n += 1
+    if n: emitir(jid, "(%d movimentos de cabeca)" % n, aviso=True)
+
+
 # ------------------------------------------------------------------ fluxo principal ----
 def _rodar(jid, texto):
     try:
@@ -269,6 +293,16 @@ def processar(jid, texto):
     if cmd == "novo":
         est["memorias"] = {"conversa": "", "abap": ""}; est["ativo"] = "conversa"; salvar_estado(est)
         return falar_texto(jid, conv.get("FRASE_NOVO", "Pronto."), L["lc"], L["cc"])
+    if cmd == "calibrar":                            # teste fixo dos limites (sem IA): para filmar e ajustar
+        falar_texto(jid, "Calibrando. Lados: esquerda, direita. Depois cima e baixo. Duas vezes.", L["lc"], L["cc"])
+        seq = []
+        for _ in range(2):
+            seq += [[L["lmin"], L["cc"]], [L["lc"], L["cc"]], [L["lmax"], L["cc"]], [L["lc"], L["cc"]],
+                    [L["lc"], L["cmin"]], [L["lc"], L["cc"]], [L["lc"], L["cmax"]], [L["lc"], L["cc"]]]
+        emitir(jid, "(calibrar: lados %d a %d, cima %d a %d, centro %d/%d)"
+               % (L["lmin"], L["lmax"], L["cmin"], L["cmax"], L["lc"], L["cc"]), aviso=True)
+        L2 = dict(L); L2["maxmov"] = max(L["maxmov"], len(seq))
+        return executar_movimentos(jid, seq, L2)
     if cmd in ("bravo", "educado"):
         est["base"], est["memorias"] = cmd, {"conversa": "", "abap": ""}; salvar_estado(est)
         return falar_texto(jid, conv.get("FRASE_MODO_" + cmd.upper(), "Modo " + cmd), L["lc"], L["cc"])
@@ -338,6 +372,7 @@ def processar(jid, texto):
     lados, cima = pos_cabeca(j, L)
     if j.get("fala"):
         falar_texto(jid, str(j["fala"]), lados, cima)
+    executar_movimentos(jid, j.get("movimentos"), L)
 
     # ---- modo programador ----
     if modo == "abap" and isinstance(j.get("gerar"), dict):

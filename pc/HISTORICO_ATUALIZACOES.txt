@@ -127,6 +127,17 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   personalidades.txt [PROGRAMACAO] (1a linha) e [PROGRAMACAO_FRASES_ESPERA], avisos do cerebro.py.
                   As personalidades [BRAVO] e [EDUCADO] do Etiene nao foram mexidas.
 
+21/12/2026 19:10  SEQUENCIA DE MOVIMENTOS DA CABECA (sem upload):
+                  - cerebro.py: a IA pode mandar "movimentos": [[lados,cima], ...] (ex.: "balanca a cabeca 10 vezes").
+                    Antes cada resposta tinha so 1 posicao, e a IA "fingia" os movimentos na fala.
+                  - ponte_voz.py: /falar com texto vazio devolve um silencio curto (a pausa entre movimentos).
+                  - ajustes_robo.txt [SOM_E_CABECA]: MAX_MOVIMENTOS = 40, PAUSA_MOVIMENTO_MS = 300.
+                  - (No Monitor Serial aparece "Robo:" vazio a cada movimento: no proximo upload, junto com o
+                    MPU-6050, a placa ganha um tipo "mover" proprio, sem essa linha.)
+
+21/12/2026 19:15  cerebro.py: comando "calibrar" (sem IA): cabeca vai aos limites do [SOM_E_CABECA]
+                  (esquerda, direita, cima, baixo, voltando ao centro), 2 vezes, para filmar e ajustar os graus.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
