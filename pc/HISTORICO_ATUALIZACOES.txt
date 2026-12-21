@@ -99,3 +99,6 @@ e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao te
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
 fixos ganha um [TOPICO] novo no ajustes_robo.txt (ex.: [TELA]), lido pela ponte. Na placa so
 fica o codigo; os valores ficam aqui. Todo parametro e obrigatorio e conferido antes de executar.
+REGRA 3 (21/12/2026): toda atualizacao de ajustes e feita SO no ajustes_robo.txt e no personalidades.txt:
+ajustar, criar [TOPICOS] novos ou mudar os existentes. Nada de criar arquivos de ajuste separados
+(excecao: chaves_secretas.txt, por seguranca). Cada mudanca fica anotada aqui.

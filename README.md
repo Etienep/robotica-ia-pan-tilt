@@ -72,6 +72,7 @@ Personalidade, frases, voz e ajustes ficam em arquivos na pasta [pc/](pc/) (no P
 Toda atualização desses arquivos é feita **sempre** em `D:\Ollama_Models\robo` (cópia aqui em [pc/](pc/)) e registrada em `HISTORICO_ATUALIZACOES.txt`.
 
 **Arquivos de ajuste (21/12/2026):** tudo fica em [pc/ajustes_robo.txt](pc/ajustes_robo.txt) (tópicos `[VOZ]`, `[SOM_E_CABECA]`, `[IA]`, `[BUSCA]`, `[CONVERSA]`) e [pc/personalidades.txt](pc/personalidades.txt) (`[BRAVO]`, `[EDUCADO]`, `[PROGRAMACAO]` e as frases de espera). Chaves de API só no PC, em `chaves_secretas.txt`. Dispositivo novo ganha um tópico novo no `ajustes_robo.txt`.
+Toda atualização de ajustes é feita **só** nesses dois arquivos: ajustar, criar tópicos novos ou mudar os existentes (nada de arquivos de ajuste separados).
 
 **Dispositivos novos:** todo dispositivo adicionado (tela, câmera, sensores, luzes...) que tiver parâmetros fixos ganha um arquivo de ajustes em `D:\Ollama_Models\robo` (ex.: `ajustes_tela.txt`, no padrão de [ajustes_robo.txt](pc/ajustes_robo.txt)). Na placa fica só o código; os valores ficam no PC. Todo parâmetro é obrigatório e conferido antes de executar: se faltar, o robô avisa qual.
 
