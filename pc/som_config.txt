@@ -1,4 +1,4 @@
-# Ajustes da PLACA do robo: volume e movimentos da cabeca.
+# Ajustes de SOM e da CABECA do robo (volume, efeito, canais, posicoes e velocidade dos motores).
 # Salve o arquivo: vale na PROXIMA PERGUNTA, sem upload. (Ou digite "config" no Monitor Serial.)
 # TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
 
