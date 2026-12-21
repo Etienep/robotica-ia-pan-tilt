@@ -119,13 +119,16 @@ String modeloEmUso = "";
 int chamarIA(const String& pergunta, bool comMemoria, bool semThinking, String& resp) {
   JsonDocument req;
   req["model"] = modeloEmUso;
-  req["system_prompt"] = PERSONALIDADE;
+  bool continuar = comMemoria && ultimaResposta.length();
+  // A personalidade vai so na 1a mensagem: ela ja fica guardada na memoria da conversa.
+  // (Mandar de novo da o erro "System message must be at the beginning" no Qwen.)
+  if (!continuar) req["system_prompt"] = PERSONALIDADE;
   req["input"] = pergunta;
   if (semThinking) req["reasoning"] = "off";        // SEM thinking: resposta direta
   req["temperature"] = 0.7;
   req["max_output_tokens"] = 300;
   req["store"] = true;
-  if (comMemoria && ultimaResposta.length()) req["previous_response_id"] = ultimaResposta;
+  if (continuar) req["previous_response_id"] = ultimaResposta;
   String corpo; serializeJson(req, corpo);
   HTTPClient http;
   http.setTimeout(65000);
