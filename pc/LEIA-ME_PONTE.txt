@@ -22,3 +22,7 @@ As frases de espera valem na hora.
 
 REGRA DO PROJETO: na placa (upload) so o que nao tem alternativa (motores, som, Wi-Fi, ligacao com o PC).
 Textos, personalidade, voz e ajustes ficam em arquivos aqui no PC.
+
+LOCAL DESTA PASTA: D:\Ollama_Models\robo  (antes ficava em Documentos\Arduino\robotica_ia\pc)
+Se mudar a pasta de lugar: de dois cliques em ativar_inicio_automatico.bat no lugar novo.
+O robo ACHA O PC SOZINHO na rede (porta 5006), entao nao precisa de IP fixo nem de upload.

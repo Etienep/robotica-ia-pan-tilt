@@ -14,6 +14,7 @@
 
 #include <WiFi.h>
 #include <WiFiManager.h>
+#include <WiFiUdp.h>
 #include <Wire.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
@@ -21,8 +22,10 @@
 #include <Adafruit_PWMServoDriver.h>
 #include "Audio.h"
 
-// ---- Endereco do PC ----
-const char* IP_DO_PC = "192.168.1.34";
+// ---- PC (cerebro + voz) ----
+// O robo ACHA o PC sozinho na rede: grita "ROBO_PROCURA" e a ponte do PC responde.
+// Assim nao tem IP fixo: se o roteador trocar o numero do PC, nada para.
+String IP_DO_PC = "";                  // descoberto sozinho e guardado na memoria
 const char* MODELO   = "qwen3.6-35b";      // so e usado se nenhum modelo estiver carregado
 
 // ---- Personalidades ----
@@ -88,6 +91,35 @@ Preferences memoria;                    // memoria "permanente" da placa (nao ap
 void salvarMemoria(const String& modelo, const String& resposta) {
   memoria.putString("modelo", modelo);
   memoria.putString("resposta", resposta);
+}
+
+// Procura o PC na rede (a ponte responde na porta 5006). Devolve true se achou.
+bool procurarPC() {
+  WiFiUDP udp;
+  udp.begin(5007);
+  for (int tentativa = 0; tentativa < 4; tentativa++) {
+    udp.beginPacket(WiFi.broadcastIP(), 5006);
+    udp.print("ROBO_PROCURA");
+    udp.endPacket();
+    unsigned long t0 = millis();
+    while (millis() - t0 < 700) {
+      if (udp.parsePacket()) {
+        char buf[16] = {0};
+        udp.read(buf, sizeof(buf) - 1);
+        if (String(buf).startsWith("ROBO_PC")) {
+          String ip = udp.remoteIP().toString();
+          udp.stop();
+          if (ip != IP_DO_PC) { IP_DO_PC = ip; memoria.putString("ip_pc", ip); }
+          Serial.print("PC encontrado na rede: "); Serial.println(IP_DO_PC);
+          return true;
+        }
+      }
+      delay(10);
+    }
+  }
+  udp.stop();
+  Serial.println("Nao achei o PC na rede (a ponte do robo esta ligada no PC?)");
+  return false;
 }
 
 void escreverMotor(int canal, int graus) { pca.writeMicroseconds(canal, map(graus, 0, 180, 500, 2400)); }
@@ -227,6 +259,9 @@ void falarSemEsperar(const String& frase) {
 }
 
 bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
+  // 0) confere se o PC continua no mesmo endereco; se nao, procura de novo
+  if (IP_DO_PC.length() == 0 || !servicoLigado(String("http://") + IP_DO_PC + ":5005/status")) procurarPC();
+
   // 1) descobre o modelo carregado agora
   String m = modeloAtivo();
   if (m.length() == 0) { Serial.print("(nenhum modelo carregado no LM Studio: usando "); Serial.print(MODELO); Serial.println(")"); m = MODELO; }
@@ -293,6 +328,7 @@ bool servicoLigado(const String& url) {
 }
 
 void conferirPC() {
+  if (!servicoLigado(String("http://") + IP_DO_PC + ":5005/status")) procurarPC();
   String m = modeloAtivo();
   bool voz = servicoLigado(String("http://") + IP_DO_PC + ":5005/status");
   bool ia  = servicoLigado(String("http://") + IP_DO_PC + ":1234/v1/models");
@@ -313,6 +349,7 @@ void setup() {
   modeloEmUso    = memoria.getString("modelo", "");
   ultimaResposta = memoria.getString("resposta", "");
   modoBravo      = memoria.getBool("bravo", true);
+  IP_DO_PC       = memoria.getString("ip_pc", "");
   Serial.println(modoBravo ? "(modo: BRAVO capricorniano)" : "(modo: EDUCADO)");
   Serial.println(ultimaResposta.length() ? "(lembrando da conversa anterior)" : "(conversa nova)");
 
@@ -328,6 +365,7 @@ void setup() {
   Serial.println("Conectando no Wi-Fi... (se for a 1a vez, conecte o celular na rede 'Robo-Etiene')");
   if (!wm.autoConnect("Robo-Etiene")) { Serial.println("NAO conectou. Aperte RST."); return; }
   Serial.print("Conectado! IP do robo: "); Serial.println(WiFi.localIP());
+  procurarPC();
 
   conferirPC();
   falar("Ola! Estou pronto para conversar.");

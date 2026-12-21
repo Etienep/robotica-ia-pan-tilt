@@ -3,7 +3,7 @@
 # e recebe de volta um audio .wav para tocar no alto-falante.
 # Para ligar: de dois cliques em "iniciar_voz.bat" (deixe a janela aberta).
 
-import os, sys, socket, subprocess, tempfile, datetime, wave, array
+import os, sys, socket, subprocess, tempfile, datetime, wave, array, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -24,6 +24,7 @@ def ler_config():
     return cfg
 
 PORTA      = 5005
+PORTA_DESCOBERTA = 5006   # o robo grita "ROBO_PROCURA" na rede e a ponte responde "ROBO_PC"
 
 CAMINHOS = [r"C:\Program Files\eSpeak NG\espeak-ng.exe",
             r"C:\Program Files (x86)\eSpeak NG\espeak-ng.exe", "espeak-ng"]
@@ -123,6 +124,21 @@ with socket.socket() as s:
         registrar("A ponte de voz JA ESTAVA ligada. Nada a fazer.")
         sys.exit(0)
 
+def responder_descoberta():
+    """Deixa o robo achar este PC sozinho, sem IP fixo."""
+    u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    u.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    u.bind(("", PORTA_DESCOBERTA))
+    while True:
+        try:
+            dados, quem = u.recvfrom(64)
+            if dados.strip() == b"ROBO_PROCURA":
+                u.sendto(b"ROBO_PC", quem)
+                registrar("Robo encontrou o PC (robo em %s)" % quem[0])
+        except Exception as e:
+            registrar("Descoberta: %s" % e)
+
+threading.Thread(target=responder_descoberta, daemon=True).start()
 registrar("Ponte de voz ligada na porta %d | eSpeak: %s" % (PORTA, ESPEAK))
 print("Teste no navegador: http://localhost:%d/falar?texto=Ola" % PORTA)
 ThreadingHTTPServer(("0.0.0.0", PORTA), Voz).serve_forever()

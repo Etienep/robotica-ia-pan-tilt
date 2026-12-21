@@ -64,4 +64,4 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 
 ## Regra do projeto
 Na placa (upload) fica só o que não tem alternativa: motores, som, Wi-Fi e a ligação com o PC.
-Personalidade, frases, voz e ajustes ficam em arquivos na pasta [pc/](pc/), editáveis sem upload.
+Personalidade, frases, voz e ajustes ficam em arquivos na pasta [pc/](pc/) (no PC: `D:\Ollama_Models\robo`), editáveis sem upload.
