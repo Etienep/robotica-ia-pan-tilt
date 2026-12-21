@@ -39,7 +39,7 @@ const int CANAL_LADOS = 15, CANAL_CIMA = 14;
 
 // ---- Som ----
 const int PINO_BCLK = 5, PINO_LRC = 6, PINO_DIN = 7;
-const int VOLUME = 16;                  // 0 a 21
+const int VOLUME = 18;                  // 0 a 21
 const bool  VOZ_ROBO  = false;          // o eSpeak ja e robotico; true = efeito extra
 const float FREQ_ROBO = 30.0;
 

@@ -3,12 +3,12 @@
 # e recebe de volta um audio .wav para tocar no alto-falante.
 # Para ligar: de dois cliques em "iniciar_voz.bat" (deixe a janela aberta).
 
-import os, sys, socket, subprocess, tempfile, datetime
+import os, sys, socket, subprocess, tempfile, datetime, wave, array
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 # ---- Ajustes da voz: ficam no arquivo voz_config.txt (muda na hora, sem reiniciar) ----
-PADRAO = {"VOZ": "pt-br+m3", "VELOCIDADE": "140", "TOM": "15"}
+PADRAO = {"VOZ": "pt-br", "VELOCIDADE": "150", "TOM": "30", "INTENSIDADE": "90", "PICO": "70"}
 
 def ler_config():
     cfg = dict(PADRAO)
@@ -28,6 +28,25 @@ PORTA      = 5005
 CAMINHOS = [r"C:\Program Files\eSpeak NG\espeak-ng.exe",
             r"C:\Program Files (x86)\eSpeak NG\espeak-ng.exe", "espeak-ng"]
 ESPEAK = next((c for c in CAMINHOS if c == "espeak-ng" or os.path.exists(c)), "espeak-ng")
+
+def melhorar_audio(arq, pico_pct):
+    """Deixa o som mais limpo para o alto-falante pequeno:
+    - silencio no comeco/fim (o robo nao 'come' a primeira silaba)
+    - volume no ponto certo (sem estourar = sem chiado/cortes)"""
+    with wave.open(arq, "rb") as w:
+        par = w.getparams()
+        amostras = array.array("h", w.readframes(par.nframes))
+    if par.sampwidth != 2 or not amostras:
+        return
+    maior = max(1, max(abs(x) for x in amostras))
+    fator = (32767 * pico_pct / 100.0) / maior
+    amostras = array.array("h", (max(-32767, min(32767, int(x * fator))) for x in amostras))
+    taxa = par.framerate * par.nchannels
+    antes = array.array("h", [0] * int(taxa * 0.25))
+    depois = array.array("h", [0] * int(taxa * 0.30))
+    with wave.open(arq, "wb") as w:
+        w.setnchannels(par.nchannels); w.setsampwidth(2); w.setframerate(par.framerate)
+        w.writeframes((antes + amostras + depois).tobytes())
 
 class Voz(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -49,8 +68,10 @@ class Voz(BaseHTTPRequestHandler):
             with open(arq_txt, "w", encoding="utf-8") as f:
                 f.write(texto)
             c = ler_config()
-            subprocess.run([ESPEAK, "-v", c["VOZ"], "-s", c["VELOCIDADE"], "-p", c["TOM"], "-b", "1",
+            subprocess.run([ESPEAK, "-v", c["VOZ"], "-s", c["VELOCIDADE"], "-p", c["TOM"],
+                            "-a", c["INTENSIDADE"], "-b", "1",
                             "-f", arq_txt, "-w", arq_wav], check=True, timeout=60)
+            melhorar_audio(arq_wav, int(c["PICO"]))
             dados = open(arq_wav, "rb").read()
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
