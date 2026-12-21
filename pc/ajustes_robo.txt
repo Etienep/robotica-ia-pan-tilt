@@ -35,10 +35,10 @@ CANAL_CIMA = 14        # motor que olha para cima/baixo
 # ---- Posicoes da cabeca (em graus) ----
 LADOS_CENTRO = 90      # olhando para frente
 CIMA_CENTRO = 90
-LADOS_MIN = 70         # o maximo que a IA pode virar para a ESQUERDA (era 30; igualado ao cima/baixo em 21/12)
-LADOS_MAX = 110        # o maximo que a IA pode virar para a DIREITA (era 150; igualado ao cima/baixo em 21/12)
-CIMA_MIN = 70          # o maximo que a IA pode olhar para CIMA
-CIMA_MAX = 110         # o maximo que a IA pode olhar para BAIXO
+LADOS_MIN = 45         # o maximo que a IA pode virar para a ESQUERDA (21/12: 45 a 135 = 45 graus para cada lado)
+LADOS_MAX = 135        # o maximo que a IA pode virar para a DIREITA
+CIMA_MIN = 45          # o maximo que a IA pode olhar para CIMA (21/12: 45 a 135, igual aos lados). Se o motor zumbir ou bater, diminua
+CIMA_MAX = 135         # o maximo que a IA pode olhar para BAIXO. Se o motor zumbir ou bater, diminua
 PENSANDO_LADOS = 100   # posicao "pensando" enquanto espera a IA
 PENSANDO_CIMA = 84
 
