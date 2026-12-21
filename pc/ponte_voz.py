@@ -9,13 +9,13 @@ from urllib.parse import urlparse, parse_qs
 
 # ---- Ajustes: ficam nos .txt desta pasta (muda na hora, sem reiniciar e sem upload) ----
 #   voz_config.txt   -> voz do eSpeak            (lido pela ponte)
-#   som_config.txt  -> volume e cabeca do robo  (lido pela placa)
+#   ajustes_som_e_cabeca.txt  -> volume e cabeca do robo  (lido pela placa)
 #   ia_config.txt    -> jeito da IA responder    (lido pela placa)
 # Cada parametro OBRIGATORIO e a faixa de valores aceita (None = texto livre):
 OBRIGATORIOS = {
     "voz_config.txt": {"VOZ": None, "TOM": (0, 99), "VELOCIDADE": (80, 450),
                        "INTENSIDADE": (10, 200), "PICO": (10, 100)},
-    "som_config.txt": {"VOLUME": (0, 21), "EFEITO_ROBO": (0, 1), "FREQ_EFEITO": (1, 200),
+    "ajustes_som_e_cabeca.txt": {"VOLUME": (0, 21), "EFEITO_ROBO": (0, 1), "FREQ_EFEITO": (1, 200),
                         "CANAL_LADOS": (0, 15), "CANAL_CIMA": (0, 15),
                         "LADOS_CENTRO": (0, 180), "CIMA_CENTRO": (0, 180),
                         "LADOS_MIN": (0, 180), "LADOS_MAX": (0, 180),
@@ -59,11 +59,11 @@ def verificar_config():
                     problemas.append("%s: %s = '%s' nao e numero" % (nome, k, v)); continue
                 if not (faixa[0] <= n <= faixa[1]):
                     problemas.append("%s: %s = %s fora da faixa (%s a %s)" % (nome, k, v, faixa[0], faixa[1]))
-    r = ler_arquivo_config("som_config.txt") or {}
+    r = ler_arquivo_config("ajustes_som_e_cabeca.txt") or {}
     try:
-        if float(r["LADOS_MIN"]) > float(r["LADOS_MAX"]): problemas.append("som_config.txt: LADOS_MIN maior que LADOS_MAX")
-        if float(r["CIMA_MIN"]) > float(r["CIMA_MAX"]): problemas.append("som_config.txt: CIMA_MIN maior que CIMA_MAX")
-        if r["CANAL_LADOS"] == r["CANAL_CIMA"]: problemas.append("som_config.txt: CANAL_LADOS e CANAL_CIMA iguais")
+        if float(r["LADOS_MIN"]) > float(r["LADOS_MAX"]): problemas.append("ajustes_som_e_cabeca.txt: LADOS_MIN maior que LADOS_MAX")
+        if float(r["CIMA_MIN"]) > float(r["CIMA_MAX"]): problemas.append("ajustes_som_e_cabeca.txt: CIMA_MIN maior que CIMA_MAX")
+        if r["CANAL_LADOS"] == r["CANAL_CIMA"]: problemas.append("ajustes_som_e_cabeca.txt: CANAL_LADOS e CANAL_CIMA iguais")
     except (KeyError, ValueError):
         pass
     return problemas
@@ -137,8 +137,8 @@ class Voz(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return
-        if u.path == "/som_config":                  # volume e cabeca (som_config.txt)
-            cfg = ler_arquivo_config("som_config.txt") or {}
+        if u.path == "/ajustes_som_e_cabeca":                  # volume e cabeca (ajustes_som_e_cabeca.txt)
+            cfg = ler_arquivo_config("ajustes_som_e_cabeca.txt") or {}
             dados = "\n".join("%s=%s" % kv for kv in cfg.items()).encode("utf-8")
             self.send_response(200 if cfg else 404)
             self.send_header("Content-Type", "text/plain; charset=utf-8")

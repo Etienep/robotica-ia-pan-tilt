@@ -1,5 +1,5 @@
 // Teste 15 - Igual ao teste 14, mas os AJUSTES ficam no PC (sem upload para mudar):
-//   D:\Ollama_Models\robo\som_config.txt -> volume, canais, posicoes e velocidade da cabeca
+//   D:\Ollama_Models\robo\ajustes_som_e_cabeca.txt -> volume, canais, posicoes e velocidade da cabeca
 //   D:\Ollama_Models\robo\voz_config.txt  -> voz do eSpeak
 //   D:\Ollama_Models\robo\ia_config.txt   -> jeito da IA responder
 // Antes de cada pergunta o robo CONFERE se todos os parametros estao preenchidos.
@@ -38,7 +38,7 @@ const char* MODELO   = "qwen3.6-35b";      // so e usado se nenhum modelo estive
 
 // ---- Personalidades ----
 // Comandos no Monitor Serial:  bravo = modo capricorniano | educado = modo familia
-// ---- Ajustes que vem do PC (som_config.txt). Nada fixo aqui! ----
+// ---- Ajustes que vem do PC (ajustes_som_e_cabeca.txt). Nada fixo aqui! ----
 int  cfgVolume, cfgEfeitoRobo, cfgFreqEfeito;
 int  CANAL_LADOS = -1, CANAL_CIMA = -1;
 int  ladosCentro, cimaCentro, ladosMin, ladosMax, cimaMin, cimaMax;
@@ -150,14 +150,14 @@ void moverSuave(int canal, int &atual, int destino) {
 
 // ---- Confere e carrega os ajustes do PC ----
 // 1) a ponte confere os 3 arquivos (voz, robo, ia) e diz o que falta
-// 2) a placa carrega o som_config.txt e confere de novo se recebeu tudo
+// 2) a placa carrega o ajustes_som_e_cabeca.txt e confere de novo se recebeu tudo
 bool lerNumero(const String& texto, const char* chave, int& destino, String& faltando) {
   String t = String("\n") + texto + "\n";
   int i = t.indexOf(String("\n") + chave + "=");
-  if (i < 0) { faltando += String("   som_config.txt: falta preencher ") + chave + "\n"; return false; }
+  if (i < 0) { faltando += String("   ajustes_som_e_cabeca.txt: falta preencher ") + chave + "\n"; return false; }
   int ini = i + strlen(chave) + 2, fim = t.indexOf('\n', ini);
   String v = t.substring(ini, fim); v.trim();
-  if (v.length() == 0) { faltando += String("   som_config.txt: falta preencher ") + chave + "\n"; return false; }
+  if (v.length() == 0) { faltando += String("   ajustes_som_e_cabeca.txt: falta preencher ") + chave + "\n"; return false; }
   destino = v.toInt();
   return true;
 }
@@ -187,7 +187,7 @@ bool carregarAjustes() {
     return false;
   }
 
-  String t = textoDoPC("/som_config");
+  String t = textoDoPC("/ajustes_som_e_cabeca");
   String faltando = "";
   int espera = 0;
   lerNumero(t, "VOLUME", cfgVolume, faltando);

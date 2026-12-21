@@ -31,7 +31,7 @@ HISTORICO_ATUALIZACOES.txt   -> tudo que mudou nesta pasta, com data.
 
 AJUSTES (21/12/2026) - todos nesta pasta, sem upload:
   voz_config.txt   -> voz do eSpeak (TOM, VELOCIDADE, INTENSIDADE, PICO = volume do audio)
-  som_config.txt  -> volume do amplificador, canais e posicoes da cabeca, velocidade dos motores
+  ajustes_som_e_cabeca.txt  -> volume do amplificador, canais e posicoes da cabeca, velocidade dos motores
   ia_config.txt    -> criatividade e tamanho das respostas da IA
 Todos os parametros sao OBRIGATORIOS. Se faltar algum, o robo nao executa e mostra no
 Monitor Serial qual parametro e qual arquivo. Teste no navegador: http://localhost:5005/verificar

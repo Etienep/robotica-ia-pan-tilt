@@ -33,5 +33,8 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
 21/12/2026 11:10  robo_config.txt renomeado para som_config.txt (mesmo conteudo).
                   ponte_voz.py: endereco /robo_config virou /som_config. Teste 15 atualizado.
 
+21/12/2026 11:15  som_config.txt renomeado para ajustes_som_e_cabeca.txt (mesmo conteudo).
+                  ponte_voz.py: endereco /som_config virou /ajustes_som_e_cabeca. Teste 15 atualizado.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
