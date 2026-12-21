@@ -1,6 +1,7 @@
-# Ajustes da voz do robo (salve o arquivo: vale na proxima fala, sem reiniciar nada)
-VOZ = pt-br         # pt-br (mais limpa) | pt-br+m1 ... pt-br+m7 | pt-br+croak (robo assustador)
-TOM = 30            # 0 (bem grave) a 99 (agudo). Muito grave (abaixo de 20) fica "rachado"
-VELOCIDADE = 150    # palavras por minuto: 80 (devagar) a 300 (rapido)
-INTENSIDADE = 90    # forca da voz no eSpeak: 50 a 150 (acima de 100 pode distorcer)
-PICO = 70           # volume final do audio em %: 50 a 90 (mais alto = mais chance de chiar)
+# Ajustes da VOZ do robo (eSpeak no PC). Salve o arquivo: vale na proxima fala, sem upload e sem reiniciar.
+# TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
+VOZ = pt-br         # pt-br (original) | pt-br+m1 ... pt-br+m7 | pt-br+croak (robo assustador)
+TOM = 50            # ORIGINAL do eSpeak = 50.  0 (bem grave) a 99 (agudo)
+VELOCIDADE = 175    # ORIGINAL do eSpeak = 175. palavras por minuto: 80 (devagar) a 450 (rapido)
+INTENSIDADE = 100   # ORIGINAL do eSpeak = 100. 10 a 200 (acima de 100 pode distorcer)
+PICO = 95           # VOLUME ALTO do audio em %: 10 a 100 (acima de 95 pode chiar)

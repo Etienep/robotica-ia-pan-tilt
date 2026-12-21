@@ -7,21 +7,69 @@ import os, sys, socket, subprocess, tempfile, datetime, wave, array, threading, 
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
-# ---- Ajustes da voz: ficam no arquivo voz_config.txt (muda na hora, sem reiniciar) ----
-PADRAO = {"VOZ": "pt-br", "VELOCIDADE": "150", "TOM": "30", "INTENSIDADE": "90", "PICO": "70"}
+# ---- Ajustes: ficam nos .txt desta pasta (muda na hora, sem reiniciar e sem upload) ----
+#   voz_config.txt   -> voz do eSpeak            (lido pela ponte)
+#   robo_config.txt  -> volume e cabeca do robo  (lido pela placa)
+#   ia_config.txt    -> jeito da IA responder    (lido pela placa)
+# Cada parametro OBRIGATORIO e a faixa de valores aceita (None = texto livre):
+OBRIGATORIOS = {
+    "voz_config.txt": {"VOZ": None, "TOM": (0, 99), "VELOCIDADE": (80, 450),
+                       "INTENSIDADE": (10, 200), "PICO": (10, 100)},
+    "robo_config.txt": {"VOLUME": (0, 21), "EFEITO_ROBO": (0, 1), "FREQ_EFEITO": (1, 200),
+                        "CANAL_LADOS": (0, 15), "CANAL_CIMA": (0, 15),
+                        "LADOS_CENTRO": (0, 180), "CIMA_CENTRO": (0, 180),
+                        "LADOS_MIN": (0, 180), "LADOS_MAX": (0, 180),
+                        "CIMA_MIN": (0, 180), "CIMA_MAX": (0, 180),
+                        "PENSANDO_LADOS": (0, 180), "PENSANDO_CIMA": (0, 180),
+                        "PASSO_MOTOR": (1, 20), "TEMPO_PASSO_MS": (1, 200),
+                        "ESPERA_FRASE_SEG": (1, 60)},
+    "ia_config.txt": {"TEMPERATURA": (0, 2), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
+                      "MAX_TOKENS": (20, 4000)},
+}
 
-def ler_config():
-    cfg = dict(PADRAO)
-    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voz_config.txt")
+def ler_arquivo_config(nome):
+    """Le CHAVE = valor de um .txt desta pasta (o que vem depois de # e comentario)."""
+    cfg = {}
+    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), nome)
     try:
-        for linha in open(arq, encoding="utf-8"):
+        for linha in open(arq, encoding="utf-8-sig"):
             linha = linha.split("#")[0].strip()
             if "=" in linha:
                 k, v = [x.strip() for x in linha.split("=", 1)]
-                if k.upper() in cfg and v: cfg[k.upper()] = v
+                cfg[k.upper()] = v
     except FileNotFoundError:
-        pass
+        return None
     return cfg
+
+def verificar_config():
+    """Confere TODOS os arquivos de ajuste. Devolve a lista de problemas (vazia = tudo certo)."""
+    problemas = []
+    for nome, regras in OBRIGATORIOS.items():
+        cfg = ler_arquivo_config(nome)
+        if cfg is None:
+            problemas.append("FALTA O ARQUIVO %s" % nome); continue
+        for k, faixa in regras.items():
+            v = cfg.get(k, "")
+            if v == "":
+                problemas.append("%s: falta preencher %s" % (nome, k)); continue
+            if faixa:
+                try:
+                    n = float(v.replace(",", "."))
+                except ValueError:
+                    problemas.append("%s: %s = '%s' nao e numero" % (nome, k, v)); continue
+                if not (faixa[0] <= n <= faixa[1]):
+                    problemas.append("%s: %s = %s fora da faixa (%s a %s)" % (nome, k, v, faixa[0], faixa[1]))
+    r = ler_arquivo_config("robo_config.txt") or {}
+    try:
+        if float(r["LADOS_MIN"]) > float(r["LADOS_MAX"]): problemas.append("robo_config.txt: LADOS_MIN maior que LADOS_MAX")
+        if float(r["CIMA_MIN"]) > float(r["CIMA_MAX"]): problemas.append("robo_config.txt: CIMA_MIN maior que CIMA_MAX")
+        if r["CANAL_LADOS"] == r["CANAL_CIMA"]: problemas.append("robo_config.txt: CANAL_LADOS e CANAL_CIMA iguais")
+    except (KeyError, ValueError):
+        pass
+    return problemas
+
+def ler_config():
+    return ler_arquivo_config("voz_config.txt") or {}
 
 PORTA      = 5005
 PORTA_DESCOBERTA = 5006   # o robo grita "ROBO_PROCURA" na rede e a ponte responde "ROBO_PC"
@@ -80,6 +128,22 @@ class Voz(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return
+        if u.path == "/verificar":                    # a placa pergunta: os ajustes estao completos?
+            probs = verificar_config()
+            texto = "OK" if not probs else "\n".join(probs)
+            if probs: registrar("AJUSTES INCOMPLETOS: " + " | ".join(probs))
+            dados = texto.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
+        if u.path == "/robo_config":                  # volume e cabeca (robo_config.txt)
+            cfg = ler_arquivo_config("robo_config.txt") or {}
+            dados = "\n".join("%s=%s" % kv for kv in cfg.items()).encode("utf-8")
+            self.send_response(200 if cfg else 404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
         if u.path in ("/agora", "/ia_config"):
             if u.path == "/agora":
                 d = datetime.datetime.now()
@@ -103,10 +167,13 @@ class Voz(BaseHTTPRequestHandler):
             with open(arq_txt, "w", encoding="utf-8") as f:
                 f.write(texto)
             c = ler_config()
+            falta = [k for k in OBRIGATORIOS["voz_config.txt"] if not c.get(k)]
+            if falta:
+                raise ValueError("voz_config.txt: falta preencher " + ", ".join(falta))
             subprocess.run([ESPEAK, "-v", c["VOZ"], "-s", c["VELOCIDADE"], "-p", c["TOM"],
                             "-a", c["INTENSIDADE"], "-b", "1",
                             "-f", arq_txt, "-w", arq_wav], check=True, timeout=60)
-            melhorar_audio(arq_wav, int(c["PICO"]))
+            melhorar_audio(arq_wav, float(c["PICO"].replace(",", ".")))
             dados = open(arq_wav, "rb").read()
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
@@ -156,5 +223,6 @@ def responder_descoberta():
 
 threading.Thread(target=responder_descoberta, daemon=True).start()
 registrar("Ponte de voz ligada na porta %d | eSpeak: %s" % (PORTA, ESPEAK))
+for _p in verificar_config(): registrar("AJUSTE COM PROBLEMA: " + _p)
 print("Teste no navegador: http://localhost:%d/falar?texto=Ola" % PORTA)
 ThreadingHTTPServer(("0.0.0.0", PORTA), Voz).serve_forever()

@@ -45,6 +45,7 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 12 | [Fala + cabeça + bip](testes/teste_12_fala_e_cabeca/teste_12_fala_e_cabeca.ino) | 19/12/2026 | ✅ Voz Google com efeito robótico |
 | 13 | [Conversa com IA local (LM Studio)](testes/teste_13_conversa_lmstudio/teste_13_conversa_lmstudio.ino) | 20/12/2026 | ✅ Wi-Fi pelo celular (WiFiManager) |
 | 14 | [Conversa 100% local + voz eSpeak](testes/teste_14_conversa_espeak/teste_14_conversa_espeak.ino) | 20/12/2026 | ✅ Sem thinking, com memória; ponte de voz em [pc/](pc/) |
+| 15 | [Ajustes no PC (volume e cabeça sem upload)](testes/teste_15_ajustes_no_pc/teste_15_ajustes_no_pc.ino) | 21/12/2026 | 🔧 Preparado: [pc/robo_config.txt](pc/robo_config.txt); confere parâmetros antes de executar |
 | 07b | [Conferir fios da câmera sem multímetro](testes/teste_07b_camera_fios/teste_07b_camera_fios.ino) | 18/12/2026 | ⚠️ Câmera não "aparece" nos bornes 19/20: sem energia ou emenda sem contato (fio esmaltado) |
 
 > A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.

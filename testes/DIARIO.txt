@@ -32,6 +32,7 @@ Testes:
   12  teste_12_fala_e_cabeca 19/12/2026 OK  fala (Google) + cabeca + bip; voz robotica (efeito 50 Hz). Precisa: Partition "Huge APP", 16MB, OPI PSRAM
   13  teste_13_conversa_lmstudio 20/12/2026 OK  1a conversa com o Qwen do LM Studio (PC 192.168.1.34:1234). Wi-Fi pelo celular (rede "Robo-Etiene"), sem senha no codigo
   14  teste_14_conversa_espeak 20/12/2026 OK  conversa 100% local: Qwen sem thinking (0 tokens, ~7-10 s) + memoria + voz eSpeak NG pela ponte do PC (pc\ponte_voz.py, porta 5005)
+  15  teste_15_ajustes_no_pc 21/12/2026 PREPARADO  volume e cabeca saem do codigo para robo_config.txt no PC; voz original do eSpeak com volume alto; confere se falta parametro antes de executar
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 

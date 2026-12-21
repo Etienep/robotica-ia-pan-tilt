@@ -26,3 +26,12 @@ Textos, personalidade, voz e ajustes ficam em arquivos aqui no PC.
 LOCAL DESTA PASTA: D:\Ollama_Models\robo  (antes ficava em Documentos\Arduino\robotica_ia\pc)
 Se mudar a pasta de lugar: de dois cliques em ativar_inicio_automatico.bat no lugar novo.
 O robo ACHA O PC SOZINHO na rede (porta 5006), entao nao precisa de IP fixo nem de upload.
+ia_config.txt                -> criatividade da IA (TEMPERATURA, TOP_P, REPETICAO, MAX_TOKENS). Vale na proxima pergunta.
+HISTORICO_ATUALIZACOES.txt   -> tudo que mudou nesta pasta, com data.
+
+AJUSTES (21/12/2026) - todos nesta pasta, sem upload:
+  voz_config.txt   -> voz do eSpeak (TOM, VELOCIDADE, INTENSIDADE, PICO = volume do audio)
+  robo_config.txt  -> volume do amplificador, canais e posicoes da cabeca, velocidade dos motores
+  ia_config.txt    -> criatividade e tamanho das respostas da IA
+Todos os parametros sao OBRIGATORIOS. Se faltar algum, o robo nao executa e mostra no
+Monitor Serial qual parametro e qual arquivo. Teste no navegador: http://localhost:5005/verificar

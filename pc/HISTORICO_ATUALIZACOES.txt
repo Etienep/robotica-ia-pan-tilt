@@ -1,2 +1,34 @@
-(copia do historico que fica em D:\Ollama_Models\robo\HISTORICO_ATUALIZACOES.txt)
-Ver o arquivo no PC para a versao mais atual.
+HISTORICO DE ATUALIZACOES - PASTA DO ROBO (D:\Ollama_Models\robo)
+Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo).
+
+20/12/2026 22:00  ponte_voz.py criada: voz eSpeak NG local (porta 5005), sem internet.
+20/12/2026 22:00  ativar/desativar_inicio_automatico.bat, reiniciar_voz.bat, ver_se_esta_ligada.bat:
+                  ponte liga sozinha com o Windows, escondida.
+20/12/2026 22:00  voz_config.txt: TOM 30, VELOCIDADE 150, VOZ pt-br, INTENSIDADE 90, PICO 70
+                  (voz mais limpa, sem cortes; silencio no inicio/fim de cada fala).
+20/12/2026 22:30  personalidade_bravo.txt (capricorniano) e personalidade_educado.txt (modo familia).
+                  frases_espera_bravo.txt e frases_espera_educado.txt (frases enquanto a IA pensa).
+20/12/2026 22:40  Pasta mudou de Documentos\Arduino\robotica_ia\pc para D:\Ollama_Models\robo.
+                  ponte_voz.py: o robo acha o PC sozinho na rede (porta 5006) - sem IP fixo.
+                  bibliotecas_arduino\: ZIPs do eSpeak para a placa (espeak-ng, audio-tools, posix-fs).
+
+20/12/2026 23:15  Respostas menos repetitivas:
+                  - personalidade_bravo.txt: "varie sempre", exemplos de estilo, autorizacao do dono para
+                    palavrao de brincadeira; politica: zoa todos os lados igual.
+                  - frases_espera_bravo.txt: 12 frases; a ponte EMBARALHA a ordem a cada pergunta.
+                  - ia_config.txt (novo): TEMPERATURA 0.95, TOP_P 0.95, REPETICAO 1.15, MAX_TOKENS 300.
+                  - ponte_voz.py: /agora (data e hora para a IA), /ia_config, frases embaralhadas.
+                  - Placa (teste 14, upload): busca ia_config e a hora no PC.
+
+21/12/2026 11:10  Ajustes saem do codigo da placa e vem para esta pasta (sem upload para mudar):
+                  - robo_config.txt (novo): VOLUME 21, efeito robo, canais 15/14, posicoes da cabeca
+                    (centro, minimos/maximos, "pensando"), velocidade dos motores, espera das frases.
+                  - voz_config.txt: voz ORIGINAL do eSpeak (TOM 50, VELOCIDADE 175, INTENSIDADE 100),
+                    so o volume alto (PICO 95).
+                  - ponte_voz.py: /verificar confere TODOS os parametros (voz, robo, ia) e diz o que falta;
+                    /robo_config entrega os ajustes da placa; /falar nao fala se faltar ajuste de voz.
+                  - Placa (teste 15, upload 1 vez): le tudo do PC e NAO executa se faltar parametro.
+                  - Precisa rodar reiniciar_voz.bat uma vez (ponte nova).
+
+REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
+e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
