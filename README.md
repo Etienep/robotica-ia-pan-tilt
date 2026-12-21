@@ -60,3 +60,8 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 ## Rosto (máscara)
 
 [3 jeitos de prender a máscara na cabeça, em 3D](manual/rosto_3_modelos.html): A · cruz de arame, B · plaquinha colada, C · arco de alumínio.
+
+
+## Regra do projeto
+Na placa (upload) fica só o que não tem alternativa: motores, som, Wi-Fi e a ligação com o PC.
+Personalidade, frases, voz e ajustes ficam em arquivos na pasta [pc/](pc/), editáveis sem upload.

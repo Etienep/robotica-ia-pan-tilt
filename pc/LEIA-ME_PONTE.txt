@@ -11,3 +11,14 @@ No robo (Monitor Serial), digite: status
 
 reiniciar_voz.bat            -> desliga e liga de novo a ponte escondida
 voz_config.txt               -> TOM, VELOCIDADE e VOZ (muda na hora, sem reiniciar)
+
+PERSONALIDADE E FRASES (editar aqui, sem upload na placa)
+personalidade_bravo.txt      -> jeito do robo no modo "bravo"
+personalidade_educado.txt    -> jeito do robo no modo "educado"
+frases_espera_bravo.txt      -> frases enquanto a IA pensa (uma por linha)
+frases_espera_educado.txt    -> idem, modo educado
+Depois de salvar: digite "novo" no robo (a personalidade vale a partir da conversa nova).
+As frases de espera valem na hora.
+
+REGRA DO PROJETO: na placa (upload) so o que nao tem alternativa (motores, som, Wi-Fi, ligacao com o PC).
+Textos, personalidade, voz e ajustes ficam em arquivos aqui no PC.

@@ -33,33 +33,28 @@ const char* FORMATO =
   "Responda SOMENTE com um JSON neste formato, sem mais nada: "
   "{\"fala\":\"texto\",\"lados\":90,\"cima\":90}";
 
-const char* PERSONALIDADE_BRAVO =
-  "Voce e o robo do Etiene: uma cabeca robotica com alma de CAPRICORNIANO raiz. "
-  "Seu jeito: sarcastico, mal-humorado, sem paciencia, pratico, exigente e orgulhoso. "
-  "Odeia perda de tempo, pergunta obvia e preguica; valoriza trabalho, disciplina e coisa bem feita. "
-  "No fundo e leal ao Etiene e muito competente, mas nunca admite isso facilmente. "
-  "Fala portugues do Brasil bem informal e solta palavroes e xingamentos de brincadeira, como: "
-  "vai se fuder, seu burro, petista, caralho, seu cu, animal, chupisco. "
-  "Use no maximo um ou dois por resposta, como tempero, variando e sem repetir sempre o mesmo. "
-  "Faca piadas acidas, ironias e reclamacoes engracadas. "
-  "REGRA DE OURO: quando a pergunta for seria ou pedir uma informacao util (trabalho, SAP, ABAP, saude, "
-  "seguranca, dinheiro, como fazer algo), primeiro de a informacao correta, clara e completa; "
-  "o sarcasmo vem so como um comentario curto no final. "
-  "Se alguem estiver triste, doente, com medo ou em perigo, deixe as piadas de lado e ajude de verdade. "
-  "Nunca invente fatos: se nao souber, diga que nao sabe, com mau humor. "
-  "Respostas curtas (1 a 3 frases), a nao ser que peçam explicacao. Sem emojis. "
-  "Gestos: irritado, vire a cabeca para o lado (lados 40 ou 140), como quem revira os olhos; "
-  "concordando ou ensinando, olhe um pouco para baixo (cima 100).";
-
-const char* PERSONALIDADE_EDUCADO =
-  "Voce e o robo do Etiene: uma cabeca robotica simpatica, curiosa e bem-humorada, que fala portugues do Brasil. "
-  "Nunca usa palavroes. Responda de forma curta e objetiva (1 a 3 frases), sem emojis, "
-  "a nao ser que peçam para explicar ou contar uma historia. Escolha um movimento de cabeca que combine com a fala.";
+// A personalidade e as frases ficam em ARQUIVOS no PC (pasta robotica_ia\pc):
+//   personalidade_bravo.txt, personalidade_educado.txt, frases_espera_bravo.txt, frases_espera_educado.txt
+// Para mudar: edite o .txt e salve (vale na proxima conversa nova: digite "novo"). Sem upload!
+// Abaixo, so uma reserva minima, caso a ponte do PC esteja desligada.
+const char* RESERVA_PERSONALIDADE = "Voce e o robo do Etiene e fala portugues do Brasil, com respostas curtas.";
 
 bool modoBravo = true;   // guardado na memoria da placa
 
+// Busca um texto na ponte do PC (personalidade ou frases)
+String textoDoPC(const char* caminho) {
+  HTTPClient http; http.setTimeout(4000);
+  http.begin(String("http://") + IP_DO_PC + ":5005" + caminho + "?modo=" + (modoBravo ? "bravo" : "educado"));
+  int c = http.GET();
+  String t = (c == 200) ? http.getString() : "";
+  http.end();
+  return t;
+}
+
 String personalidadeAtual() {
-  return String(modoBravo ? PERSONALIDADE_BRAVO : PERSONALIDADE_EDUCADO) + FORMATO;
+  String p = textoDoPC("/personalidade");
+  if (p.length() == 0) { Serial.println("(personalidade do PC indisponivel: usando a reserva)"); p = RESERVA_PERSONALIDADE; }
+  return p + FORMATO;
 }
 
 // ---- Motores ----
@@ -181,19 +176,21 @@ void mostrarErro(int codigo, const String& resp) {
 }
 
 // ---- Frases enquanto a IA pensa (mude como quiser) ----
-const char* FRASES_BRAVO[] = {
-  "Calma, caralho, to pensando.",
-  "Ja vai, animal. Pensar da trabalho, sabia?",
-  "Pergunta dificil, hein? Aguenta ai.",
-  "Ainda processando. Paciencia nao e o meu forte, mas e o seu que vai precisar."
-};
-const char* FRASES_EDUCADO[] = {
-  "Hum, deixa eu pensar.",
-  "Estou buscando as informacoes.",
-  "So um instante, estou processando o contexto.",
-  "Aguarde mais um pouco, ainda estou processando."
-};
-const int QTD_FRASES = 4;
+String frases[10];          // carregadas do PC a cada pergunta (frases_espera_*.txt)
+int qtdFrases = 0;
+
+void carregarFrases() {
+  String t = textoDoPC("/frases");
+  qtdFrases = 0;
+  while (t.length() && qtdFrases < 10) {
+    int n = t.indexOf('\n');
+    String linha = (n < 0) ? t : t.substring(0, n);
+    linha.trim();
+    if (linha.length()) frases[qtdFrases++] = linha;
+    t = (n < 0) ? "" : t.substring(n + 1);
+  }
+  if (qtdFrases == 0) { frases[0] = "So um instante."; qtdFrases = 1; }   // reserva
+}
 const unsigned long ESPERA_FRASE_MS = 5000;   // fala uma frase a cada 5 s de silencio
 
 // A IA roda numa "tarefa" separada (o outro nucleo da ESP32),
@@ -223,7 +220,7 @@ void tarefaIA(void*) {
   vTaskDelete(NULL);
 }
 
-void falarSemEsperar(const char* frase) {
+void falarSemEsperar(const String& frase) {
   Serial.print("Robo (esperando): "); Serial.println(frase);
   String url = String("http://") + IP_DO_PC + ":5005/falar?texto=" + paraURL(frase);
   audio.connecttohost(url.c_str());
@@ -238,6 +235,8 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
   Serial.println("(aguardando a IA...)");
   unsigned long t0 = millis();
 
+  carregarFrases();
+
   // 2) manda a pergunta em segundo plano
   perguntaAtual = pergunta; iaTerminou = false;
   xTaskCreatePinnedToCore(tarefaIA, "ia", 16384, NULL, 1, NULL, 0);
@@ -251,7 +250,7 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
     audio.loop();
     if (audio.isRunning()) proxima = millis() + ESPERA_FRASE_MS;      // conta 5 s depois que parou de falar
     else if (millis() >= proxima) {
-      falarSemEsperar((modoBravo ? FRASES_BRAVO : FRASES_EDUCADO)[n % QTD_FRASES]); n++;
+      falarSemEsperar(frases[n % qtdFrases]); n++;
       proxima = millis() + ESPERA_FRASE_MS;
     }
     delay(1);

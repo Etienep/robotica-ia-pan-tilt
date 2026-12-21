@@ -1,4 +1,4 @@
-# Ponte de voz do robo (roda no PC) - usa o eSpeak NG, sem internet.
+# Ponte do robo (roda no PC): voz eSpeak NG + personalidade e frases (arquivos .txt desta pasta).
 # A ESP32 pede:  http://IP_DO_PC:5005/falar?texto=Ola
 # e recebe de volta um audio .wav para tocar no alto-falante.
 # Para ligar: de dois cliques em "iniciar_voz.bat" (deixe a janela aberta).
@@ -28,6 +28,14 @@ PORTA      = 5005
 CAMINHOS = [r"C:\Program Files\eSpeak NG\espeak-ng.exe",
             r"C:\Program Files (x86)\eSpeak NG\espeak-ng.exe", "espeak-ng"]
 ESPEAK = next((c for c in CAMINHOS if c == "espeak-ng" or os.path.exists(c)), "espeak-ng")
+
+def ler_linhas(nome):
+    """Le um .txt da pasta pc, ignorando linhas vazias e comentarios (#)."""
+    try:
+        arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), nome)
+        return [l.strip() for l in open(arq, encoding="utf-8-sig") if l.strip() and not l.strip().startswith("#")]
+    except FileNotFoundError:
+        return []
 
 def melhorar_audio(arq, pico_pct):
     """Deixa o som mais limpo para o alto-falante pequeno:
@@ -59,6 +67,16 @@ class Voz(BaseHTTPRequestHandler):
         if u.path == "/desligar" and self.client_address[0] == "127.0.0.1":
             self.send_response(200); self.end_headers(); self.wfile.write(b"desligando")
             registrar("Ponte desligada (reinicio)."); os._exit(0)
+        if u.path in ("/personalidade", "/frases"):          # textos editaveis da pasta pc
+            modo = "educado" if parse_qs(u.query).get("modo", ["bravo"])[0] == "educado" else "bravo"
+            nome = ("personalidade_" if u.path == "/personalidade" else "frases_espera_") + modo + ".txt"
+            linhas = ler_linhas(nome)
+            texto = (" " if u.path == "/personalidade" else "\n").join(linhas)
+            dados = texto.encode("utf-8")
+            self.send_response(200 if linhas else 404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
         if u.path != "/falar":
             self.send_response(404); self.end_headers(); return
         texto = parse_qs(u.query).get("texto", [""])[0].strip()[:3000] or "Ola"

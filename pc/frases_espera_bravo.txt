@@ -1,0 +1,5 @@
+# Frases que o robô fala enquanto a IA pensa (uma por linha, a cada 5 segundos), modo BRAVO.
+Calma, caralho, tô pensando.
+Já vai, animal. Pensar dá trabalho, sabia?
+Pergunta difícil, hein? Aguenta aí.
+Ainda processando. Paciência não é o meu forte, mas é o seu que vai precisar.
