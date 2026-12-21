@@ -119,7 +119,7 @@ FRASE_BUSCA_FALHOU = Procurei na internet e nao achei nada que preste.
 FRASE_NOVO = Pronto, comecando do zero.
 FRASE_MODO_BRAVO = Pronto. Voltei ao normal, infelizmente pra voce.
 FRASE_MODO_EDUCADO = Modo educado ativado. Como posso ajudar?
-FRASE_CODIGO_PRONTO = Pronto, o codigo completo esta na pasta codigos, arquivo {arquivo}. A explicacao de cada parte tambem.
+FRASE_CODIGO_PRONTO = O codigo completo esta na pasta codigos, arquivo {arquivo}. Quer detalhes? Pede: detalha a parte tal.
 FRASE_ARQUIVO_NAO_ACHADO = Nao achei esse arquivo na pasta para ler. Confere o nome e coloca ele em codigos, para ler.
 FRASE_ERRO = Deu um problema aqui na ponte. Olha o Monitor Serial.
 

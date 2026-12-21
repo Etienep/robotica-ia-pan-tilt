@@ -115,6 +115,13 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                     STATUS_PENSANDO_CODIGO.
                   - codigos\ZPO_DAILY_EKET_ZE.* foi gerado com o bug (tem lixo JSON dentro): pode apagar.
 
+21/12/2026 18:55  CODIGO INTEIRO, EXPLICACAO EM PARTES (pedido do Etiene):
+                  - cerebro.py: o programa e gerado COMPLETO de uma vez (coerente, com raciocinio), organizado
+                    em blocos "*>>> BLOCO: titulo". Depois a IA faz o resumo geral e 1 a 3 frases por bloco.
+                    O robo fala o resumo e a lista das partes; "detalha a parte N" explica o bloco N.
+                    "Continue" so se o programa for gigante e cortar no limite (completa o MESMO programa).
+                  - ajustes_robo.txt [CONVERSA]: FRASE_CODIGO_PRONTO convida a pedir detalhes.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

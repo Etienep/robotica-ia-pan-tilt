@@ -210,9 +210,8 @@ def formato(modo, L):
           "e voce recebera os resultados. Para o resto, responda direto. ")
     if modo == "abap":
         f += ("PROGRAMACAO: quando pedirem para CRIAR codigo, NAO escreva o codigo agora. Responda "
-              "{\"fala\":\"resumo falado do que vai fazer\",\"gerar\":{\"nome\":\"NOME_DO_OBJETO\",\"partes\":"
-              "[\"descricao da parte 1\",\"descricao da parte 2\"]}} dividindo em quantas partes forem necessarias "
-              "(cada parte com ate umas 80 linhas). O sistema vai pedir cada parte depois. "
+              "{\"fala\":\"resumo falado do que vai fazer\",\"gerar\":{\"nome\":\"NOME_DO_OBJETO\",\"como\":"
+              "\"descricao tecnica curta: tabelas, logica e saida\"}}. O sistema vai pedir o codigo completo depois. "
               "Se faltar escopo para fazer certo, NAO devolva 'gerar': responda so {\"fala\":\"sua pergunta objetiva\"}; "
               "quando o Etiene responder, ai sim devolva o 'gerar' ajustado. "
               "Quando pedirem para LER/ANALISAR um arquivo da lista de arquivos disponiveis, responda "
@@ -408,51 +407,78 @@ def ler_parte(resp):
         resp = resp.replace(mf.group(0), "", 1)
     return fala, tirar_cercas(resp.replace("*FIM_PARTE", "")).strip("\n"), "*FIM_PARTE" in resp
 
+def separar_blocos(codigo):
+    """Divide o codigo pelos marcadores '*>>> BLOCO: titulo'. Sem marcadores: pedacos de ~60 linhas."""
+    blocos, atual, titulo = [], [], "inicio"
+    for l in codigo.splitlines():
+        m = re.match(r"^\s*\*>>>\s*BLOCO:\s*(.+)$", l)
+        if m:
+            if any(x.strip() for x in atual): blocos.append((titulo, "\n".join(atual).strip("\n")))
+            titulo, atual = m.group(1).strip(), []
+        else:
+            atual.append(l)
+    if any(x.strip() for x in atual): blocos.append((titulo, "\n".join(atual).strip("\n")))
+    if len(blocos) <= 1:
+        linhas = codigo.splitlines()
+        blocos = [("linhas %d a %d" % (k + 1, min(k + 60, len(linhas))), "\n".join(linhas[k:k + 60]))
+                  for k in range(0, len(linhas), 60)] or [("codigo", codigo)]
+    return blocos
+
 def gerar_codigo(jid, g, pedido, sistema, modelo, est, conv, raciocinio="off"):
+    """Gera o programa INTEIRO de uma vez (coerente) e depois prepara a explicacao por blocos."""
     nome = nome_seguro(g.get("nome"))
-    partes = [str(p) for p in (g.get("partes") or []) if str(p).strip()] or ["codigo completo"]
+    como = str(g.get("como") or g.get("partes") or "")
     ia = cfg("ia_config.txt")
-    max_tok = num(ia, "MAX_TOKENS_CODIGO", 3000)
+    max_tok = num(ia, "MAX_TOKENS_CODIGO", 6000)
     arq = os.path.join(PASTA_CODIGOS, nome + ".abap")
-    m = {"nome": nome, "origem": "gerado", "pedido": pedido, "partes": []}
-    plano = "\n".join("%d) %s" % (i + 1, p) for i, p in enumerate(partes))
-    codigo_total = ""
-    emitir(jid, "(gerando %s em %d partes)" % (nome, len(partes)), aviso=True)
-    for i, desc in enumerate(partes):
-        anterior = codigo_total[-4000:] if codigo_total else "(nada ainda)"
-        entrada = ("Pedido original: %s\nObjeto: %s\nPlano:\n%s\n\nCodigo ja escrito (final):\n%s\n\n"
-                   "Escreva AGORA somente a PARTE %d de %d: %s.\n"
-                   "Formato da resposta (sem JSON): a primeira linha comeca com 'FALA:' e tem 1 a 3 frases "
-                   "explicando, para ouvir em voz alta, o que este trecho faz. Depois o codigo ABAP puro, continuando "
-                   "o mesmo programa (sem repetir o que ja foi escrito). A ultima linha deve ser exatamente: *FIM_PARTE"
-                   % (pedido, nome, plano, anterior, i + 1, len(partes), desc))
-        status_job(jid, "escrevendo a parte %d de %d, %s" % (i + 1, len(partes), desc[:80]))
-        resp = chamar_ia(entrada, sistema, modelo, max_tok, raciocinio=raciocinio)
-        tentativas = 0
-        # so pede "continue" se a resposta foi CORTADA no limite (sem o *FIM_PARTE e usando quase todo o limite)
-        while ("*FIM_PARTE" not in resp and not resp.strip().startswith("{")
-               and chamar_ia.ultimos_tokens >= 0.9 * max_tok
-               and tentativas < int(num(ia, "CONTINUACOES_MAX", 3))):
-            tentativas += 1
-            emitir(jid, "(parte %d cortada no limite: continuando)" % (i + 1), aviso=True)
-            resp += "\n" + chamar_ia("Continue EXATAMENTE de onde parou, sem repetir nada. Trecho final ja "
-                                     "escrito:\n%s\nTermine com a linha *FIM_PARTE" % resp[-1500:],
-                                     sistema, modelo, max_tok, raciocinio=raciocinio)
-        fala, cod, _ = ler_parte(resp)
-        codigo_total += "\n" + cod
-        m["partes"].append({"titulo": desc, "explicacao": fala, "codigo": cod})
-        meta_salvar(m)
-        with open(arq, "w", encoding="utf-8") as f:
-            for k, p in enumerate(m["partes"]):
-                f.write("*" + "-" * 70 + "\n* Parte %d: %s\n*" % (k + 1, p["titulo"]) + "-" * 70 + "\n")
-                f.write(p["codigo"] + "\n\n")
-        with open(os.path.join(PASTA_CODIGOS, nome + "_explicacao.txt"), "w", encoding="utf-8") as f:
-            f.write("%s\nPedido: %s\n\n" % (nome, pedido))
-            for k, p in enumerate(m["partes"]):
-                f.write("Parte %d - %s\n%s\n\n" % (k + 1, p["titulo"], p["explicacao"]))
-        falar_texto(jid, "Parte %d de %d. %s" % (i + 1, len(partes), fala or desc))
+    emitir(jid, "(escrevendo %s completo)" % nome, aviso=True)
+    status_job(jid, "escrevendo o programa %s inteiro" % nome)
+    entrada = ("Pedido: %s\nObjeto: %s\nComo fazer: %s\n\n"
+               "Escreva AGORA o codigo COMPLETO, do comeco ao fim, pronto para ativar. Organize em blocos: cada "
+               "bloco comeca com uma linha de comentario exatamente assim: *>>> BLOCO: titulo curto do bloco\n"
+               "Responda SO o codigo ABAP (sem JSON, sem explicacao fora do codigo). A ultima linha deve ser "
+               "exatamente: *FIM_CODIGO" % (pedido, nome, como))
+    resp = chamar_ia(entrada, sistema, modelo, max_tok, raciocinio=raciocinio)
+    tentativas = 0
+    # so continua se foi CORTADO no limite (programa gigante): completa o MESMO programa
+    while ("*FIM_CODIGO" not in resp and chamar_ia.ultimos_tokens >= 0.9 * max_tok
+           and tentativas < int(num(ia, "CONTINUACOES_MAX", 3))):
+        tentativas += 1
+        emitir(jid, "(programa grande, cortado no limite: continuando)", aviso=True)
+        status_job(jid, "terminando o programa %s, que ficou grande" % nome)
+        resp += "\n" + chamar_ia("Continue EXATAMENTE de onde parou o codigo abaixo, sem repetir nada. "
+                                 "Trecho final ja escrito:\n%s\nTermine com a linha *FIM_CODIGO" % resp[-2000:],
+                                 sistema, modelo, max_tok, raciocinio=raciocinio)
+    codigo = tirar_cercas(resp.replace("*FIM_CODIGO", "")).strip("\n")
+    if codigo.lstrip().startswith("{"):                # veio JSON mesmo assim: aproveita o codigo de dentro
+        j = extrair_json(codigo) or {}
+        codigo = tirar_cercas(str(j.get("codigo") or codigo))
+    blocos = separar_blocos(codigo)
+    with open(arq, "w", encoding="utf-8") as f:
+        f.write(codigo + "\n")
+
+    # explicacao: resumo geral + 1 a 3 frases por bloco (rapido, sem raciocinio)
+    status_job(jid, "preparando a explicacao do programa")
+    lista = "\n\n".join("BLOCO %d - %s:\n%s" % (k + 1, t, c[:3000]) for k, (t, c) in enumerate(blocos))
+    exp = chamar_ia("Programa %s, dividido em %d blocos:\n\n%s\n\nResponda SOMENTE com JSON: "
+                    "{\"resumo\":\"resumo geral falado, ate 5 frases, do que o programa faz\",\"blocos\":"
+                    "[\"1 a 3 frases explicando o bloco 1\", \"...bloco 2\"]} (um item por bloco, na ordem, "
+                    "contexto e objetivo, nada de ler codigo)." % (nome, len(blocos), lista[:24000]),
+                    sistema, modelo, num(ia, "MAX_TOKENS_LONGA", 1000))
+    je = extrair_json(exp) or {}
+    expl = [str(x) for x in (je.get("blocos") or [])]
+    m = {"nome": nome, "origem": "gerado", "pedido": pedido, "partes": [
+        {"titulo": t, "explicacao": expl[k] if k < len(expl) else "", "codigo": c} for k, (t, c) in enumerate(blocos)]}
+    meta_salvar(m)
+    with open(os.path.join(PASTA_CODIGOS, nome + "_explicacao.txt"), "w", encoding="utf-8") as f:
+        f.write("%s\nPedido: %s\n\nRESUMO GERAL\n%s\n\n" % (nome, pedido, je.get("resumo", "")))
+        for k, p in enumerate(m["partes"]):
+            f.write("Parte %d - %s\n%s\n\n" % (k + 1, p["titulo"], p["explicacao"]))
     est["ultimo_codigo"] = nome; salvar_estado(est)
-    emitir(jid, "(codigo salvo em %s)" % arq, aviso=True)
+    emitir(jid, "(codigo salvo em %s - %d linhas, %d partes)" % (arq, len(codigo.splitlines()), len(blocos)), aviso=True)
+    falar_texto(jid, str(je.get("resumo") or ""))
+    falar_texto(jid, "Dividi em %d partes: %s." % (len(blocos), "; ".join(
+        "%d, %s" % (k + 1, t) for k, (t, _) in enumerate(blocos))))
     falar_texto(jid, conv.get("FRASE_CODIGO_PRONTO", "Pronto.").replace("{arquivo}", nome))
 
 def ler_codigo(jid, nome_arq, sistema, modelo, est, conv, raciocinio="off"):
