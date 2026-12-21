@@ -138,6 +138,9 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
 21/12/2026 19:15  cerebro.py: comando "calibrar" (sem IA): cabeca vai aos limites do [SOM_E_CABECA]
                   (esquerda, direita, cima, baixo, voltando ao centro), 2 vezes, para filmar e ajustar os graus.
 
+21/12/2026 19:25  ajustes_robo.txt [SOM_E_CABECA]: LADOS_MIN 30 -> 70 e LADOS_MAX 150 -> 110 (video do "calibrar":
+                  os lados giravam 120 graus no total e o cima/baixo so 40; agora os dois giram 40 graus, 20 para cada lado).
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
