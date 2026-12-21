@@ -17,13 +17,14 @@ Monitor Serial qual parametro e em qual [TOPICO]. Teste no navegador: http://loc
 
 PROGRAMAS (nao precisa mexer):
   ponte_voz.py (voz, ajustes, busca) + cerebro.py (IA, memoria, programacao, codigo em partes)
-  reiniciar_voz.bat         -> reinicia a ponte (use depois de atualizar ponte_voz.py ou cerebro.py)
-  ativar/desativar_inicio_automatico.bat, ver_se_esta_ligada.bat
-  iniciar_busca_searxng.bat / desligar_busca_searxng.bat (precisa do Docker Desktop)
+  reiniciar_tudo.bat  -> reinicia TUDO (ponte + cerebro, busca SearXNG, servidor do LM Studio),
+                         mostra o estado de cada parte e deixa o INICIO AUTOMATICO ligado
+                         (ao ligar o Windows ele roda sozinho, escondido). Use depois de qualquer atualizacao.
+  desligar_tudo.bat   -> desliga tudo e desliga o inicio automatico (o LM Studio nao e fechado).
 
 PASTAS:
   codigos\            -> codigos gerados (NOME.abap) e explicacoes (NOME_explicacao.txt)
   codigos\para_ler\   -> coloque aqui um codigo seu e diga "le o arquivo NOME"
   searxng\            -> configuracao da busca local
-  _antigos\           -> copia dos arquivos antigos (antes de juntar tudo). Pode apagar.
+  _antigos\           -> copia dos arquivos e .bat antigos (antes de juntar tudo). Pode apagar.
   HISTORICO_ATUALIZACOES.txt -> tudo que mudou nesta pasta

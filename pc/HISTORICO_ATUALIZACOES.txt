@@ -94,6 +94,13 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   - Os 11 arquivos antigos foram para _antigos\ (copia de seguranca).
                   - ponte_voz.py le por topico; os avisos dizem o arquivo e o [TOPICO] que falta.
 
+21/12/2026 18:10  .BAT JUNTOS: reiniciar_tudo.bat e desligar_tudo.bat.
+                  - reiniciar_tudo: desliga a ponte antiga (so ela), liga SearXNG (se tiver Docker), servidor
+                    do LM Studio (se tiver "lms"), liga a ponte escondida, mostra o estado e deixa o inicio
+                    automatico ligado (robo_inicio.vbs na pasta Inicializar roda ele em modo "silencioso").
+                  - desligar_tudo: desliga ponte e SearXNG e tira o inicio automatico.
+                  - Os 7 .bat e o .vbs antigos foram para _antigos\.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
