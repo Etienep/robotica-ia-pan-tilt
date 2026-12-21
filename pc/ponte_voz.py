@@ -27,13 +27,15 @@ OBRIGATORIOS = {
     "ia_config.txt": {"TEMPERATURA": (0, 1), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
                       "MAX_TOKENS": (20, 4000), "MAX_TOKENS_CODIGO": (100, 32000), "MAX_TOKENS_LONGA": (100, 4000),
                       "CONTINUACOES_MAX": (0, 10), "LINHAS_POR_PEDACO": (20, 1000),
-                      "TEMPO_LIMITE_IA_SEG": (30, 1800)},
+                      "TEMPO_LIMITE_IA_SEG": (30, 1800), "RACIOCINIO_CODIGO": None},
     "ajustes_conversa.txt": {"FRASE_NOVO": None, "FRASE_MODO_BRAVO": None, "FRASE_MODO_EDUCADO": None,
                              "FRASE_CODIGO_PRONTO": None,
                              "FRASE_ARQUIVO_NAO_ACHADO": None, "FRASE_ERRO": None,
                              "PALAVRAS_PROGRAMACAO": None, "PALAVRAS_CONTINUACAO": None,
                              "MINUTOS_CONTINUACAO": (1, 240), "PALAVRAS_RESPOSTA_LONGA": None,
-                             "INSTRUCAO_RESPOSTA_LONGA": None},
+                             "INSTRUCAO_RESPOSTA_LONGA": None, "ESPERA_FRASES_SEGUIDAS": (1, 20),
+                             "ESPERA_DEPOIS_SEG": (10, 600), "FRASE_PROGRESSO": None,
+                             "STATUS_PENSANDO_CODIGO": None},
     "ajustes_busca.txt": {"BUSCA_PRINCIPAL": None, "BUSCA_RESERVA": None, "MAX_RESULTADOS": (1, 10),
                           "TEMPO_LIMITE_SEG": (2, 30), "FRASE_VOU_BUSCAR": None,
                           "FRASE_SEM_CEREBRO": None, "FRASE_BUSCA_FALHOU": None},
@@ -115,6 +117,9 @@ def verificar_config():
                 if not (faixa[0] <= n <= faixa[1]):
                     problemas.append("%s: %s = %s fora da faixa (%s a %s)" % (nome, k, v, faixa[0], faixa[1]))
     problemas += verificar_busca()
+    rac = (ler_arquivo_config("ia_config.txt") or {}).get("RACIOCINIO_CODIGO", "").lower()
+    if rac and rac not in ("off", "low", "medium", "high", "on"):
+        problemas.append("ia_config.txt: RACIOCINIO_CODIGO = '%s' nao existe (use: off | on | low | medium | high)" % rac)
     for modo in ("bravo", "educado", "abap"):
         for base in ("personalidade_", "frases_espera_"):
             if not ler_linhas(base + modo + ".txt"):

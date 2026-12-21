@@ -101,6 +101,20 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   - desligar_tudo: desliga ponte e SearXNG e tira o inicio automatico.
                   - Os 7 .bat e o .vbs antigos foram para _antigos\.
 
+21/12/2026 18:45  CONVERSA MAIS NATURAL E CODIGO CORRIGIDO:
+                  - cerebro.py (BUG corrigido): as partes de codigo eram pedidas com a instrucao de JSON da conversa;
+                    a IA refazia o plano em vez de escrever (6 chamadas por parte). Agora cada parte usa um prompt
+                    so de codigo, e "continue" so acontece se a resposta foi realmente cortada no limite.
+                  - Pergunta de escopo: se a IA perguntar algo antes de gerar, ela ESPERA a sua resposta
+                    (o plano fica guardado e a sua resposta curta continua no assunto codigo).
+                  - Frases de espera: 2 rapidas, depois 1 aviso a cada 90 s contando o PROGRESSO
+                    ("escrevendo a parte 2 de 4...").
+                  - ajustes_robo.txt [IA]: RACIOCINIO_CODIGO = on (a IA pensa antes de escrever codigo),
+                    MAX_TOKENS_CODIGO 3000 -> 6000 e TEMPO_LIMITE_IA_SEG 180 -> 600 (o raciocinio precisa de espaco e tempo).
+                  - ajustes_robo.txt [CONVERSA]: ESPERA_FRASES_SEGUIDAS, ESPERA_DEPOIS_SEG, FRASE_PROGRESSO,
+                    STATUS_PENSANDO_CODIGO.
+                  - codigos\ZPO_DAILY_EKET_ZE.* foi gerado com o bug (tem lixo JSON dentro): pode apagar.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

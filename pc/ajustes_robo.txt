@@ -57,12 +57,12 @@ TEMPERATURA = 1.0       # 0.2 (sempre igual, certinho) a 1.0 (bem criativo). O L
 TOP_P = 0.95            # 0.5 a 1.0: quanto maior, mais variedade de palavras
 REPETICAO = 1.15        # 1.0 (pode repetir) a 1.3 (evita muito repetir palavras)
 MAX_TOKENS = 300        # tamanho maximo da resposta na CONVERSA normal (300 = 1 a 2 minutos de fala)
-MAX_TOKENS_CODIGO = 3000     # tamanho maximo de CADA PARTE no modo programador (abap): 100 a 32000
+MAX_TOKENS_CODIGO = 6000     # tamanho maximo de CADA PARTE de codigo (o raciocinio tambem conta aqui): 100 a 32000
 CONTINUACOES_MAX = 5         # se uma parte for cortada no limite, quantas vezes pede "continue": 0 a 10
 LINHAS_POR_PEDACO = 255      # ao LER um codigo grande, quantas linhas por pedaco: 20 a 1000
-TEMPO_LIMITE_IA_SEG = 180    # tempo maximo esperando cada resposta da IA: 30 a 1800 segundos
+TEMPO_LIMITE_IA_SEG = 600    # tempo maximo esperando cada resposta da IA (codigo com raciocinio demora): 30 a 1800 segundos
 MAX_TOKENS_LONGA = 1000     # tamanho maximo quando a pergunta pede resposta completa (conta, explica...): 100 a 4000
-
+RACIOCINIO_CODIGO = on      # a IA PENSA antes de escrever codigo: off (rapido, pior) | on (mais lento, bem melhor)
 
 [BUSCA]
 # ---- Busca na internet (as CHAVES ficam no chaves_secretas.txt) ----
@@ -136,3 +136,9 @@ MINUTOS_CONTINUACAO = 10        # depois de X minutos sem falar de codigo, volta
 # Se a pergunta tiver uma destas palavras, o robo pede para a IA responder completo (e libera MAX_TOKENS_LONGA).
 PALAVRAS_RESPOSTA_LONGA = conte, conta, contar, historia, historinha, explique, explica, explicar, detalhe, detalha, detalhes, como funciona, como surgiu, por que, porque, fale sobre, fala sobre, me fala, descreva, descreve, resuma, resume, resumo, ensina, ensine, me ensina
 INSTRUCAO_RESPOSTA_LONGA = [Esta pergunta pede uma resposta COMPLETA: responda com 8 a 15 frases, com comeco, meio e fim, mantendo a sua personalidade. A regra de respostas curtas nao vale para esta pergunta.]
+
+# ---- Frases de espera: no comeco rapido, depois espacadas e com o PROGRESSO ----
+ESPERA_FRASES_SEGUIDAS = 2       # quantas frases de espera "rapidas" (a cada ESPERA_FRASE_SEG do [SOM_E_CABECA]): 1 a 20
+ESPERA_DEPOIS_SEG = 90           # depois disso, so 1 aviso a cada X segundos: 10 a 600
+FRASE_PROGRESSO = Ainda to trabalhando nisso: {status}. Segura ai.
+STATUS_PENSANDO_CODIGO = pensando em como fazer o codigo

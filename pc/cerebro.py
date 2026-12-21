@@ -54,9 +54,14 @@ def novo_job(texto):
         for k in [k for k, j in JOBS.items() if agora - j["criado"] > 3600]:
             del JOBS[k]                                     # limpa conversas abandonadas
         JOBS[jid] = {"fila": [], "fim": False, "criado": agora, "ultimo": agora, "reset": False,
-                     "espera": [], "n_espera": 0}
+                     "espera": [], "n_espera": 0, "seguidas": 0, "status": ""}
     threading.Thread(target=_rodar, args=(jid, texto), daemon=True).start()
     return jid
+
+def status_job(jid, texto):
+    """O que o cerebro esta fazendo agora (o robo conta isso nos avisos demorados)."""
+    with TRAVA:
+        if jid in JOBS: JOBS[jid]["status"] = texto
 
 def emitir(jid, texto, lados=None, cima=None, aviso=False):
     item = {"tipo": "aviso" if aviso else "fala", "texto": texto}
@@ -78,15 +83,21 @@ def falar_texto(jid, texto, lados=None, cima=None):
 
 def proxima(jid):
     c = cfg("ajustes_som_e_cabeca.txt")
-    espera = num(c, "ESPERA_FRASE_SEG", 5)
+    conv = cfg("ajustes_conversa.txt")
     with TRAVA:
         j = JOBS.get(jid)
         if not j:
             return {"tipo": "fim"}
         agora = time.time()
+        # as primeiras frases de espera saem rapido; depois, so de tempos em tempos (com o progresso)
+        if j["seguidas"] < int(num(conv, "ESPERA_FRASES_SEGUIDAS", 2)):
+            espera = num(c, "ESPERA_FRASE_SEG", 5)
+        else:
+            espera = num(conv, "ESPERA_DEPOIS_SEG", 90)
         if j["fila"]:
             item = j["fila"].pop(0)
             j["reset"] = True
+            if item["tipo"] == "fala": j["seguidas"] = 0     # falou de verdade: recomeca a contagem
             return item
         if j["fim"]:
             del JOBS[jid]
@@ -94,6 +105,11 @@ def proxima(jid):
         if j["reset"]:                       # o robo acabou de falar: conta a espera a partir de agora
             j["ultimo"], j["reset"] = agora, False
         if agora - j["ultimo"] >= espera:
+            j["seguidas"] += 1
+            if j["seguidas"] > int(num(conv, "ESPERA_FRASES_SEGUIDAS", 2)) and j["status"]:
+                j["ultimo"], j["reset"] = agora, True        # espera longa: conta o progresso
+                return {"tipo": "fala", "texto": conv.get("FRASE_PROGRESSO", "{status}").replace("{status}", j["status"]),
+                        "espera": True}
             if not j["espera"]:
                 e = ler_estado()
                 j["espera"] = F["ler_linhas"]("frases_espera_%s.txt" % ("abap" if e["ativo"] == "abap" else e["base"])) or ["So um instante."]
@@ -126,10 +142,10 @@ def _post_ia(req, tempo):
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")
 
-def chamar_ia(entrada, sistema, modelo, max_tokens, estado=None, chave="conversa"):
+def chamar_ia(entrada, sistema, modelo, max_tokens, estado=None, chave="conversa", raciocinio="off"):
     """estado != None: usa e atualiza a memoria da conversa. Devolve o texto da IA (ou levanta erro)."""
     ia = cfg("ia_config.txt")
-    req = {"model": modelo, "input": entrada, "reasoning": "off",
+    req = {"model": modelo, "input": entrada, "reasoning": raciocinio or "off",
            "temperature": num(ia, "TEMPERATURA", 0.9), "top_p": num(ia, "TOP_P", 0.95),
            "repeat_penalty": num(ia, "REPETICAO", 1.1), "max_output_tokens": int(max_tokens),
            "store": estado is not None}
@@ -147,6 +163,7 @@ def chamar_ia(entrada, sistema, modelo, max_tokens, estado=None, chave="conversa
         cod, d = _post_ia(req, tempo)
     if cod != 200:
         raise RuntimeError("LM Studio respondeu %s: %s" % (cod, str(d)[:200]))
+    chamar_ia.ultimos_tokens = int((d.get("stats") or {}).get("total_output_tokens", 0) or 0)
     if estado is not None:
         estado["memorias"][chave], estado["modelo"] = d.get("response_id", ""), modelo
         salvar_estado(estado)
@@ -196,6 +213,8 @@ def formato(modo, L):
               "{\"fala\":\"resumo falado do que vai fazer\",\"gerar\":{\"nome\":\"NOME_DO_OBJETO\",\"partes\":"
               "[\"descricao da parte 1\",\"descricao da parte 2\"]}} dividindo em quantas partes forem necessarias "
               "(cada parte com ate umas 80 linhas). O sistema vai pedir cada parte depois. "
+              "Se faltar escopo para fazer certo, NAO devolva 'gerar': responda so {\"fala\":\"sua pergunta objetiva\"}; "
+              "quando o Etiene responder, ai sim devolva o 'gerar' ajustado. "
               "Quando pedirem para LER/ANALISAR um arquivo da lista de arquivos disponiveis, responda "
               "{\"ler\":\"nome_exato_do_arquivo\"}. Para explicar codigo, fale do contexto e do que cada trecho faz, "
               "nunca leia o codigo linha a linha em voz alta. ")
@@ -216,6 +235,8 @@ def eh_programacao(texto, est, conv):
     if any(" %s " % p in t for p in lista(conv, "PALAVRAS_PROGRAMACAO")):
         return True
     janela = num(conv, "MINUTOS_CONTINUACAO", 10) * 60
+    if est.get("plano_pendente") and time.time() - est.get("ultimo_abap", 0) < janela:
+        return True                                  # o robo perguntou o escopo: a resposta e do assunto codigo
     if est.get("ativo") == "abap" and time.time() - est.get("ultimo_abap", 0) < janela:
         return any(" %s " % p in t for p in lista(conv, "PALAVRAS_CONTINUACAO"))
     return False
@@ -277,8 +298,11 @@ def processar(jid, texto):
     sistema = " ".join(F["ler_linhas"]("personalidade_%s.txt" % est["base"])) or "Voce e o robo do Etiene."
     if abap:
         sistema += " " + " ".join(F["ler_linhas"]("personalidade_abap.txt"))
+    sistema_codigo = sistema + (" Voce esta escrevendo ou analisando codigo agora: siga EXATAMENTE o formato "
+                                "pedido na mensagem (nada de JSON, a nao ser que a mensagem peca).")
     sistema += formato(modo, L)
     ia = cfg("ia_config.txt")
+    raciocinio = ia.get("RACIOCINIO_CODIGO", "off") if abap else "off"
     max_tok = num(ia, "MAX_TOKENS_CODIGO" if abap else "MAX_TOKENS", 300)
 
     entrada = F["agora"]() + " " + texto
@@ -289,7 +313,8 @@ def processar(jid, texto):
     if modo == "abap":
         entrada = contexto_codigo(est, texto) + entrada
     t0 = time.time()
-    resp = chamar_ia(entrada, sistema, modelo, max_tok, est, chave)
+    if abap: status_job(jid, conv.get("STATUS_PENSANDO_CODIGO", "pensando no codigo"))
+    resp = chamar_ia(entrada, sistema, modelo, max_tok, est, chave, raciocinio)
     j = extrair_json(resp) or {"fala": resp}
     emitir(jid, "(a IA respondeu em %.1f s)" % (time.time() - t0), aviso=True)
 
@@ -307,7 +332,7 @@ def processar(jid, texto):
         else:
             entrada = ("Pergunta: %s\nA busca na internet falhou. Responda so o que souber, avisando que nao "
                        "conseguiu confirmar, no formato JSON com fala, lados e cima." % texto)
-        resp = chamar_ia(entrada, sistema, modelo, max_tok, est, chave)
+        resp = chamar_ia(entrada, sistema, modelo, max_tok, est, chave, raciocinio)
         j = extrair_json(resp) or {"fala": resp}
         if not j.get("fala"): j["fala"] = busca.get("FRASE_BUSCA_FALHOU", "")
 
@@ -317,9 +342,17 @@ def processar(jid, texto):
 
     # ---- modo programador ----
     if modo == "abap" and isinstance(j.get("gerar"), dict):
-        gerar_codigo(jid, j["gerar"], texto, sistema, modelo, est, conv)
+        if str(j.get("fala", "")).strip().endswith("?"):
+            # fez pergunta de escopo: NAO gera ainda; guarda o plano e espera a resposta do Etiene
+            est["plano_pendente"] = {"pedido": texto, "gerar": j["gerar"]}; salvar_estado(est)
+            emitir(jid, "(plano guardado: esperando sua resposta para gerar)", aviso=True)
+        else:
+            pedido = (est.get("plano_pendente") or {}).get("pedido", "")
+            est.pop("plano_pendente", None); salvar_estado(est)
+            gerar_codigo(jid, j["gerar"], (pedido + " / " + texto) if pedido else texto,
+                         sistema_codigo, modelo, est, conv, raciocinio)
     elif modo == "abap" and j.get("ler"):
-        ler_codigo(jid, str(j["ler"]), sistema, modelo, est, conv)
+        ler_codigo(jid, str(j["ler"]), sistema_codigo, modelo, est, conv, raciocinio)
 
 
 # ------------------------------------------------------------------ modo programador ----
@@ -340,6 +373,11 @@ def contexto_codigo(est, pergunta):
     """Informa a IA dos arquivos disponiveis e do ultimo codigo (e do trecho pedido, se citar 'parte N')."""
     arqs = sorted(os.listdir(PASTA_LER)) if os.path.isdir(PASTA_LER) else []
     c = "[Arquivos disponiveis para ler: %s]\n" % (", ".join(arqs) if arqs else "nenhum")
+    pend = est.get("plano_pendente")
+    if pend:
+        c += ("[Plano PENDENTE (voce fez uma pergunta de escopo e o Etiene esta respondendo agora): pedido '%s', "
+              "plano %s. Com a resposta dele, devolva o 'gerar' ajustado.]\n"
+              % (pend.get("pedido", ""), json.dumps(pend.get("gerar", {}), ensure_ascii=False)[:1500]))
     m = meta_ler(est.get("ultimo_codigo", ""))
     if m:
         c += "[Ultimo codigo trabalhado: %s (%s). Partes:\n" % (m["nome"], m.get("origem", "gerado"))
@@ -355,7 +393,22 @@ def tirar_cercas(t):
     """Tira as marcas ``` que a IA coloca em volta do codigo (em qualquer lugar)."""
     return re.sub(r"(?m)^\s*```[a-zA-Z]*\s*$\n?", "", t).strip("\n")
 
-def gerar_codigo(jid, g, pedido, sistema, modelo, est, conv):
+def ler_parte(resp):
+    """Separa FALA e codigo. Se a IA devolveu JSON mesmo assim, aproveita o que der."""
+    j = extrair_json(resp) if resp.strip().startswith("{") else None
+    if j:
+        fala = str(j.get("fala", ""))
+        g = j.get("gerar") if isinstance(j.get("gerar"), dict) else {}
+        cod = j.get("codigo") or "\n".join(str(x) for x in (g.get("partes") or []))
+        return fala, tirar_cercas(str(cod)), True
+    fala = ""
+    mf = re.search(r"^\s*FALA:\s*(.+)$", resp, re.M)
+    if mf:
+        fala = mf.group(1).strip()
+        resp = resp.replace(mf.group(0), "", 1)
+    return fala, tirar_cercas(resp.replace("*FIM_PARTE", "")).strip("\n"), "*FIM_PARTE" in resp
+
+def gerar_codigo(jid, g, pedido, sistema, modelo, est, conv, raciocinio="off"):
     nome = nome_seguro(g.get("nome"))
     partes = [str(p) for p in (g.get("partes") or []) if str(p).strip()] or ["codigo completo"]
     ia = cfg("ia_config.txt")
@@ -373,20 +426,19 @@ def gerar_codigo(jid, g, pedido, sistema, modelo, est, conv):
                    "explicando, para ouvir em voz alta, o que este trecho faz. Depois o codigo ABAP puro, continuando "
                    "o mesmo programa (sem repetir o que ja foi escrito). A ultima linha deve ser exatamente: *FIM_PARTE"
                    % (pedido, nome, plano, anterior, i + 1, len(partes), desc))
-        resp = chamar_ia(entrada, sistema, modelo, max_tok)
+        status_job(jid, "escrevendo a parte %d de %d, %s" % (i + 1, len(partes), desc[:80]))
+        resp = chamar_ia(entrada, sistema, modelo, max_tok, raciocinio=raciocinio)
         tentativas = 0
-        while "*FIM_PARTE" not in resp and tentativas < int(num(ia, "CONTINUACOES_MAX", 3)):
-            tentativas += 1                          # cortou no limite: pede para continuar
-            emitir(jid, "(parte %d cortada: continuando)" % (i + 1), aviso=True)
+        # so pede "continue" se a resposta foi CORTADA no limite (sem o *FIM_PARTE e usando quase todo o limite)
+        while ("*FIM_PARTE" not in resp and not resp.strip().startswith("{")
+               and chamar_ia.ultimos_tokens >= 0.9 * max_tok
+               and tentativas < int(num(ia, "CONTINUACOES_MAX", 3))):
+            tentativas += 1
+            emitir(jid, "(parte %d cortada no limite: continuando)" % (i + 1), aviso=True)
             resp += "\n" + chamar_ia("Continue EXATAMENTE de onde parou, sem repetir nada. Trecho final ja "
                                      "escrito:\n%s\nTermine com a linha *FIM_PARTE" % resp[-1500:],
-                                     sistema, modelo, max_tok)
-        fala = ""
-        mf = re.search(r"^\s*FALA:\s*(.+)$", resp, re.M)
-        if mf:
-            fala = mf.group(1).strip()
-            resp = resp.replace(mf.group(0), "", 1)
-        cod = tirar_cercas(resp.replace("*FIM_PARTE", "")).strip("\n")
+                                     sistema, modelo, max_tok, raciocinio=raciocinio)
+        fala, cod, _ = ler_parte(resp)
         codigo_total += "\n" + cod
         m["partes"].append({"titulo": desc, "explicacao": fala, "codigo": cod})
         meta_salvar(m)
@@ -403,7 +455,7 @@ def gerar_codigo(jid, g, pedido, sistema, modelo, est, conv):
     emitir(jid, "(codigo salvo em %s)" % arq, aviso=True)
     falar_texto(jid, conv.get("FRASE_CODIGO_PRONTO", "Pronto.").replace("{arquivo}", nome))
 
-def ler_codigo(jid, nome_arq, sistema, modelo, est, conv):
+def ler_codigo(jid, nome_arq, sistema, modelo, est, conv, raciocinio="off"):
     arqs = os.listdir(PASTA_LER) if os.path.isdir(PASTA_LER) else []
     achado = next((a for a in arqs if a.lower() == nome_arq.lower()), None) or \
              next((a for a in arqs if nome_arq.lower() in a.lower()), None)
@@ -417,6 +469,7 @@ def ler_codigo(jid, nome_arq, sistema, modelo, est, conv):
     m = {"nome": nome, "origem": "lido de " + achado, "partes": []}
     emitir(jid, "(lendo %s: %d linhas em %d pedacos)" % (achado, len(linhas), len(pedacos)), aviso=True)
     for k, p in enumerate(pedacos):
+        status_job(jid, "lendo o pedaco %d de %d do arquivo %s" % (k + 1, len(pedacos), achado))
         a = k * por + 1
         resumo = chamar_ia("Trecho %d de %d do arquivo %s (linhas %d a %d):\n%s\n\nExplique em 2 a 4 frases, "
                            "para ouvir em voz alta, o que este trecho faz (contexto e objetivo, nao linha a linha). "
@@ -449,3 +502,5 @@ def status():
     linhas.append("Memoria:             " + ("lembrando da conversa" if any(est["memorias"].values()) else "conversa nova"))
     if est.get("ultimo_codigo"): linhas.append("Ultimo codigo:       " + est["ultimo_codigo"])
     return "\n".join(linhas)
+
+chamar_ia.ultimos_tokens = 0
