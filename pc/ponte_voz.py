@@ -15,7 +15,8 @@ from urllib.parse import urlparse, parse_qs
 # Cada parametro OBRIGATORIO e a faixa de valores aceita (None = texto livre):
 OBRIGATORIOS = {
     "voz_config.txt": {"VOZ": None, "TOM": (0, 99), "VELOCIDADE": (80, 450),
-                       "INTENSIDADE": (10, 200), "PICO": (10, 100)},
+                       "INTENSIDADE": (10, 200), "PICO": (10, 100),
+                       "TOCAR_NO_ROBO": None, "TOCAR_NO_PC": None},
     "ajustes_som_e_cabeca.txt": {"VOLUME": (0, 21), "EFEITO_ROBO": (0, 1), "FREQ_EFEITO": (1, 200),
                         "CANAL_LADOS": (0, 15), "CANAL_CIMA": (0, 15),
                         "LADOS_CENTRO": (0, 180), "CIMA_CENTRO": (0, 180),
@@ -120,6 +121,12 @@ def verificar_config():
                 if not (faixa[0] <= n <= faixa[1]):
                     problemas.append("%s: %s = %s fora da faixa (%s a %s)" % (nome, k, v, faixa[0], faixa[1]))
     problemas += verificar_busca()
+    voz = ler_arquivo_config("voz_config.txt") or {}
+    for k in ("TOCAR_NO_ROBO", "TOCAR_NO_PC"):
+        if voz.get(k) and voz[k].lower() not in ("sim", "nao"):
+            problemas.append("voz_config.txt: %s = '%s' (use: sim | nao)" % (k, voz[k]))
+    if voz.get("TOCAR_NO_ROBO", "").lower() == "nao" and voz.get("TOCAR_NO_PC", "").lower() == "nao":
+        problemas.append("voz_config.txt: TOCAR_NO_ROBO e TOCAR_NO_PC estao os dois 'nao' (o robo ficaria mudo)")
     rac = (ler_arquivo_config("ia_config.txt") or {}).get("RACIOCINIO_CODIGO", "").lower()
     if rac and rac not in ("off", "low", "medium", "high", "on"):
         problemas.append("ia_config.txt: RACIOCINIO_CODIGO = '%s' nao existe (use: off | on | low | medium | high)" % rac)
@@ -286,6 +293,30 @@ def ler_linhas(nome):
     """Le um [TOPICO] de texto (personalidade, frases), ignorando linhas vazias e comentarios (#)."""
     return [l.strip() for l in (linhas_do_topico(nome) or []) if l.strip() and not l.strip().startswith("#")]
 
+# ---- Tocar a voz no PC (fone Bluetooth / caixa do notebook) ----
+TRAVA_SOM_PC = threading.Lock()
+
+def tocar_no_pc(dados):
+    """Toca o WAV no dispositivo de som padrao do Windows, em segundo plano e um de cada vez."""
+    def tocar():
+        try:
+            import winsound
+            with TRAVA_SOM_PC:
+                winsound.PlaySound(dados, winsound.SND_MEMORY)
+        except Exception as e:
+            registrar("Som no PC falhou: %s" % e)
+    threading.Thread(target=tocar, daemon=True).start()
+
+def silencio_igual(dados):
+    """Um WAV de silencio com a mesma duracao (para a cabeca e a conversa seguirem no ritmo)."""
+    with wave.open(io.BytesIO(dados), "rb") as w:
+        par = w.getparams()
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(par.nchannels); w.setsampwidth(par.sampwidth); w.setframerate(par.framerate)
+        w.writeframes(b"\x00" * (par.nframes * par.nchannels * par.sampwidth))
+    return buf.getvalue()
+
 def melhorar_audio(arq, pico_pct):
     """Deixa o som mais limpo para o alto-falante pequeno:
     - silencio no comeco/fim (o robo nao 'come' a primeira silaba)
@@ -419,12 +450,18 @@ class Voz(BaseHTTPRequestHandler):
                             "-f", arq_txt, "-w", arq_wav], check=True, timeout=60)
             melhorar_audio(arq_wav, float(c["PICO"].replace(",", ".")))
             dados = open(arq_wav, "rb").read()
+            no_pc = c.get("TOCAR_NO_PC", "nao").lower() == "sim"
+            no_robo = c.get("TOCAR_NO_ROBO", "sim").lower() == "sim"
+            if no_pc:
+                tocar_no_pc(dados)                     # caixa/fone do PC (o fone Bluetooth pareado no Windows)
+            if not no_robo:
+                dados = silencio_igual(dados)          # o robo recebe silencio do mesmo tamanho (fica no ritmo)
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
             self.send_header("Content-Length", str(len(dados)))
             self.end_headers()
             self.wfile.write(dados)
-            registrar("Falou: " + texto)
+            registrar("Falou: " + texto + ("  [PC]" if no_pc else "") + ("" if no_robo else "  [robo mudo]"))
         except Exception as e:
             registrar("ERRO: %s" % e)
             self.send_response(500); self.end_headers()

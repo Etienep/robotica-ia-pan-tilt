@@ -149,6 +149,11 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   - Faixa NORMAL (LADOS/CIMA_NORMAL_MIN e MAX = 70 a 110): conversas e tarefas.
                   - cerebro.py usa a faixa normal para a IA; ponte_voz.py confere que a normal fica dentro do limite.
 
+21/12/2026 19:55  VOZ NO PC / FONE BLUETOOTH (a ESP32-S3 nao tem Bluetooth de audio):
+                  - ponte_voz.py: a voz pode tocar no PC (dispositivo de som padrao do Windows = o fone Bluetooth
+                    pareado). Com o robo mudo, ele recebe silencio do mesmo tamanho (cabeca e conversa no ritmo).
+                  - ajustes_robo.txt [VOZ]: TOCAR_NO_ROBO = nao (caixinha desligada nos testes), TOCAR_NO_PC = sim.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

@@ -16,6 +16,9 @@ VELOCIDADE = 180    # palavras por minuto: 80 (devagar) a 450 (rapido). ORIGINAL
 INTENSIDADE = 200    # forca da voz no eSpeak: 10 a 200 (ORIGINAL = 100). Ajustado pelo Etiene em 21/12
 PICO = 20           # volume final do audio em %: 10 a 100. Ajustado pelo Etiene em 21/12 (com GAIN no GND)
 
+# ---- Onde a voz toca ----
+TOCAR_NO_ROBO = nao     # sim = caixinha do robo | nao = robo mudo (desligado durante os testes, pedido em 21/12)
+TOCAR_NO_PC = sim       # sim = toca no PC: no fone Bluetooth, se ele for o som padrao do Windows | nao
 
 [SOM_E_CABECA]
 # ---- Volume e movimentos da cabeca (vale na proxima pergunta) ----
