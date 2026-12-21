@@ -42,6 +42,9 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 10b | [PCA9685: todos os canais](testes/teste_10b_pca9685_todos_canais/teste_10b_pca9685_todos_canais.ino) | 19/12/2026 | ✅ Diagnóstico |
 | 10c | [PCA9685: achar o canal](testes/teste_10c_pca9685_achar_canal/teste_10c_pca9685_achar_canal.ino) | 19/12/2026 | ✅ Canal 0 fica do lado do capacitor |
 | 11 | [Som: bip e musiquinha (MAX98357A)](testes/teste_11_som_bip/teste_11_som_bip.ino) | 19/12/2026 | ✅ Funcionando |
+| 12 | [Fala + cabeça + bip](testes/teste_12_fala_e_cabeca/teste_12_fala_e_cabeca.ino) | 19/12/2026 | ✅ Voz Google com efeito robótico |
+| 13 | [Conversa com IA local (LM Studio)](testes/teste_13_conversa_lmstudio/teste_13_conversa_lmstudio.ino) | 20/12/2026 | ✅ Wi-Fi pelo celular (WiFiManager) |
+| 14 | [Conversa 100% local + voz eSpeak](testes/teste_14_conversa_espeak/teste_14_conversa_espeak.ino) | 20/12/2026 | ✅ Sem thinking, com memória; ponte de voz em [pc/](pc/) |
 | 07b | [Conferir fios da câmera sem multímetro](testes/teste_07b_camera_fios/teste_07b_camera_fios.ino) | 18/12/2026 | ⚠️ Câmera não "aparece" nos bornes 19/20: sem energia ou emenda sem contato (fio esmaltado) |
 
 > A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.

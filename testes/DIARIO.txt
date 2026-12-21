@@ -29,6 +29,9 @@ Testes:
   10b teste_10b_pca9685_todos_canais 19/12/2026 OK  todos os 16 canais juntos (diagnostico)
   10c teste_10c_pca9685_achar_canal 19/12/2026 OK  nesta placa o canal 0 fica do lado do capacitor; lado "I2C Address" = 15, 14...
   11  teste_11_som_bip 19/12/2026 OK  amplificador MAX98357A + alto-falante 4 ohm: bip e do-re-mi-fa-sol. Fios: BCLK-5, LRC-6, DIN-7, Vin-5Vin, GND-GND (fileira de cima)
+  12  teste_12_fala_e_cabeca 19/12/2026 OK  fala (Google) + cabeca + bip; voz robotica (efeito 50 Hz). Precisa: Partition "Huge APP", 16MB, OPI PSRAM
+  13  teste_13_conversa_lmstudio 20/12/2026 OK  1a conversa com o Qwen do LM Studio (PC 192.168.1.34:1234). Wi-Fi pelo celular (rede "Robo-Etiene"), sem senha no codigo
+  14  teste_14_conversa_espeak 20/12/2026 OK  conversa 100% local: Qwen sem thinking (0 tokens, ~7-10 s) + memoria + voz eSpeak NG pela ponte do PC (pc\ponte_voz.py, porta 5005)
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 
