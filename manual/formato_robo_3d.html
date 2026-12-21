@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formato do robô: 6 ideias em 3D</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a2a;--mut:#5d6b6b;--line:#e2ded4;--acc:#0f6e56;--acc2:#a3470d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;font-weight:600;margin:4px 0}p.sub{margin:0 0 10px;color:var(--mut)}
+.grupo{font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600;letter-spacing:.02em}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tabs.lego button.on{background:var(--acc2);border-color:var(--acc2)}
+#vista{position:relative;width:100%;height:460px;background:linear-gradient(#e9ede8,#dfe4de);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;margin-top:12px}
+#vista canvas{display:block}
+.dica{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mut);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px}
+#nome{position:absolute;left:10px;top:8px;font-size:14px;font-weight:600;background:rgba(255,255,255,.9);padding:3px 10px;border-radius:8px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 18px;margin:12px 0}
+.ctrl label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.ctrl input[type=range]{width:100%}
+.ctrl .chk{flex-direction:row;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h2{font-size:18px;font-weight:600;margin:0 0 6px}
+.card h3{font-size:15px;font-weight:600;margin:12px 0 4px}
+.card ul{margin:4px 0 0 18px;padding:0}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#e1f5ee;color:#085041;margin:0 6px 4px 0}
+.tag.w{background:#faeeda;color:#633806}.tag.r{background:#fbe5e5;color:#7a1f1f}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+<h1>Formato do robô: 6 ideias em 3D</h1>
+<p class="sub">Todas usam as peças que você já tem: 3 telinhas TFT 1,9", câmera da frente e de trás, giroscópio MPU-6050, alto-falante, ESP32 com bornes, PCA9685, amplificador e o pan-tilt com os 2 motores. Arraste para girar, use pinça ou rodinha para aproximar.</p>
+
+<div class="grupo">COM LEGO</div>
+<div class="tabs lego" id="tabsL">
+<button data-m="L1" class="on">L1 · Cubo clássico</button>
+<button data-m="L2">L2 · Esqueleto Technic</button>
+<button data-m="L3">L3 · Binóculo</button>
+</div>
+<div class="grupo">SEM LEGO (peças baratas)</div>
+<div class="tabs" id="tabsC">
+<button data-m="C1">C1 · Caixa de MDF</button>
+<button data-m="C2">C2 · Pote + cano PVC</button>
+<button data-m="C3">C3 · Capacete com visor</button>
+</div>
+
+<div id="vista"><span id="nome"></span><span class="dica">arraste para girar · pinça para aproximar</span></div>
+
+<div class="ctrl">
+<label>Girar a cabeça para os lados: <b id="vg">0°</b><input id="g" type="range" min="-60" max="60" value="0"></label>
+<label>Inclinar para cima e baixo: <b id="vi">0°</b><input id="i" type="range" min="-20" max="20" value="0"></label>
+<label>Ver por dentro: <b id="vt">fechado</b><input id="t" type="range" min="0" max="100" value="0"></label>
+<label class="chk"><input id="anim" type="checkbox" checked> Robô "olhando em volta" sozinho</label>
+</div>
+
+<div class="leg">
+<span><i style="background:#22d3ee"></i>Telas (olhos e boca)</span>
+<span><i style="background:#111"></i>Câmeras</span>
+<span><i style="background:#2563eb"></i>Giroscópio MPU-6050</span>
+<span><i style="background:#1e3a8a"></i>Motores (pan-tilt)</span>
+<span><i style="background:#333"></i>ESP32 + bornes</span>
+<span><i style="background:#3b5bdb"></i>PCA9685</span>
+<span><i style="background:#7e22ce"></i>Amplificador</span>
+<span><i style="background:#555"></i>Alto-falante</span>
+</div>
+
+<div class="card" id="info"></div>
+
+<div class="card">
+<h2>Regras que valem para todos os modelos</h2>
+<ul>
+<li><b>Cabeça leve, base pesada.</b> Na cabeça vão só as 3 telas, as 2 câmeras e o giroscópio (uns 60 g). ESP32, PCA9685, amplificador, alto-falante e a fonte ficam na <b>base</b>: assim o motor de cima/baixo (SG90) aguenta e o robô não tomba.</li>
+<li><b>Peso da cabeça:</b> o SG90 trabalha bem até uns 100–120 g na cabeça. Passou disso, troque o motor de cima/baixo pelo <b>MG90S</b> (mesmo tamanho, engrenagem de metal).</li>
+<li><b>Fios até a cabeça:</b> deixe uma "barriga" de fio folgada atrás do pescoço, para a cabeça girar 120° sem puxar nada.</li>
+<li><b>Câmera de trás:</b> lembra que a ESP32 só tem um USB para câmera. A de trás fica como "olho de reserva" ou para o futuro cérebro de bolso (Raspberry). Já deixe o furo preparado.</li>
+<li><b>Giroscópio na cabeça:</b> ele sente quando alguém dá um tapinha ou empurra a cabeça, e o robô pode reagir ("ei, não encosta em mim, animal").</li>
+</ul>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const vista=document.getElementById('vista');
+const W=()=>vista.clientWidth, H=()=>vista.clientHeight;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.setSize(W(),H());
+vista.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,W()/H(),0.5,500);
+camera.position.set(34,26,46);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,14,0);controls.enableDamping=true;controls.minDistance=18;controls.maxDistance=120;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f88,0.85));
+const sol=new THREE.DirectionalLight(0xffffff,0.75);sol.position.set(20,40,30);scene.add(sol);
+const chao=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshLambertMaterial({color:0xd5dbd3}));
+chao.rotation.x=-Math.PI/2;scene.add(chao);
+
+// ---------- materiais ----------
+const casca=[]; // materiais das "cascas" (ficam transparentes no "ver por dentro")
+function M(cor,opt){return new THREE.MeshLambertMaterial(Object.assign({color:cor},opt||{}));}
+function C(cor){const m=M(cor,{transparent:true});casca.push(m);return m;}
+function box(w,h,d,mat){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);}
+function cyl(rt,rb,h,mat,seg){return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||24),mat);}
+
+// texturas das telas
+function texTela(tipo){
+  const c=document.createElement('canvas');c.width=170;c.height=320;const g=c.getContext('2d');
+  g.fillStyle='#04121a';g.fillRect(0,0,170,320);
+  g.fillStyle='#22d3ee';g.strokeStyle='#22d3ee';
+  if(tipo==='olho'){g.beginPath();g.ellipse(85,160,62,110,0,0,Math.PI*2);g.fill();g.fillStyle='#04121a';g.beginPath();g.ellipse(95,170,26,40,0,0,Math.PI*2);g.fill();g.fillStyle='#e0fbff';g.beginPath();g.ellipse(70,120,12,16,0,0,Math.PI*2);g.fill();}
+  else{g.lineWidth=18;g.lineCap='round';g.beginPath();g.moveTo(50,40);g.quadraticCurveTo(150,160,50,280);g.stroke();}
+  const t=new THREE.CanvasTexture(c);return t;
+}
+const TOLHO=texTela('olho'),TBOCA=texTela('boca');
+function tela(tipo,deitada){ // modulo 2.3 x 4.4 cm, tela 2.1 x 4.0
+  const g=new THREE.Group();
+  g.add(box(2.4,4.6,0.25,M(0x1b1b1b)));
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(2.1,4.0),new THREE.MeshBasicMaterial({map:tipo==='olho'?TOLHO:TBOCA}));
+  s.position.z=0.13;g.add(s);
+  if(deitada)g.rotation.z=Math.PI/2;
+  return g;
+}
+function cam(){const g=new THREE.Group();g.add(box(2.2,2.2,0.3,M(0x111111)));const l=cyl(0.55,0.55,0.8,M(0x222222));l.rotation.x=Math.PI/2;l.position.z=0.45;g.add(l);const v=cyl(0.35,0.35,0.05,M(0x3b4a7a,{emissive:0x111a33}));v.rotation.x=Math.PI/2;v.position.z=0.87;g.add(v);return g;}
+function mpu(){const g=new THREE.Group();g.add(box(2.1,0.15,1.6,M(0x2563eb)));const ch=box(0.5,0.12,0.5,M(0x111111));ch.position.y=0.13;g.add(ch);return g;}
+function esp(){const g=new THREE.Group();g.add(box(8.5,0.3,7,M(0x2a2a2a)));
+  [-3.1,3.1].forEach(z=>{const b=box(8.3,1,0.9,M(0x2f9e44));b.position.set(0,0.6,z);g.add(b);});
+  const m=box(1.8,0.4,2.5,M(0xc0c0c0));m.position.set(-1.8,0.4,0);g.add(m);const p=box(5.2,0.2,2.6,M(0x111111));p.position.set(0.6,0.3,0);g.add(p);return g;}
+function pca(){const g=new THREE.Group();g.add(box(6.2,0.15,2.5,M(0x3b5bdb)));
+  for(let i=0;i<16;i++){const h=box(0.22,0.8,0.7,M([0xf2c200,0xe03131,0x111111][i%3]));h.position.set(-2.6+i*0.34,0.45,-0.7);g.add(h);}return g;}
+function amp(){const g=new THREE.Group();g.add(box(1.9,0.15,1.9,M(0x7e22ce)));const t=box(1,0.8,0.8,M(0x7bc67b));t.position.set(0,0.45,-0.5);g.add(t);return g;}
+function falante(){const g=new THREE.Group();g.add(box(7,3,2.8,M(0x2b2b2b)));const o=new THREE.Mesh(new THREE.CircleGeometry(1,24),M(0x555555));o.scale.set(2.2,1,1);o.position.z=1.41;g.add(o);return g;}
+function servo(){const g=new THREE.Group();g.add(box(2.3,2.2,1.2,M(0x1e3a8a)));const t=cyl(0.35,0.35,0.6,M(0xffffff));t.position.set(0.6,1.4,0);g.add(t);return g;}
+
+// pan-tilt: devolve {raiz, pan, tilt} ; a cabeca vai dentro de tilt
+function panTilt(){
+  const raiz=new THREE.Group();
+  const base=box(4,0.4,4,M(0x111111));raiz.add(base);
+  const s1=servo();s1.position.y=1.3;raiz.add(s1);
+  const pan=new THREE.Group();pan.position.y=2.6;raiz.add(pan);
+  const sup=box(3.6,0.3,3,M(0x111111));pan.add(sup);
+  const s2=servo();s2.rotation.z=Math.PI/2;s2.position.set(-1.6,1.4,0);pan.add(s2);
+  const tilt=new THREE.Group();tilt.position.y=1.6;pan.add(tilt);
+  const ub=box(3.2,0.3,2.6,M(0x111111));ub.position.y=0.4;tilt.add(ub);
+  return {raiz,pan,tilt};
+}
+
+// LEGO
+function tijolo(w,h,d,cor,studs){const g=new THREE.Group();const mat=C(cor);const b=box(w,h,d,mat);g.add(b);
+  if(studs!==false){const nx=Math.max(1,Math.round(w/0.8)),nz=Math.max(1,Math.round(d/0.8));
+    const geo=new THREE.CylinderGeometry(0.24,0.24,0.18,12);
+    for(let x=0;x<nx;x++)for(let z=0;z<nz;z++){const s=new THREE.Mesh(geo,mat);s.position.set(-w/2+0.4+x*w/nx,h/2+0.09,-d/2+0.4+z*d/nz);g.add(s);}}
+  return g;}
+function vigaTechnic(len,cor){const g=new THREE.Group();const mat=C(cor);g.add(box(len,0.75,0.75,mat));
+  const geo=new THREE.CylinderGeometry(0.24,0.24,0.78,10);const n=Math.floor(len/0.8);
+  for(let i=0;i<n;i++){const f=new THREE.Mesh(geo,M(0x1a1a1a));f.rotation.x=Math.PI/2;f.position.x=-len/2+0.4+i*0.8;g.add(f);}return g;}
+
+// ---------- modelos ----------
+const modelos={};
+function base(){return new THREE.Group();}
+function colocarEletronica(g,y,larg){ // eletronica dentro da base
+  const e=esp();e.position.set(-larg*0.18,y,0);g.add(e);
+  const p=pca();p.position.set(larg*0.26,y+0.2,-1.5);g.add(p);
+  const a=amp();a.position.set(larg*0.26,y+0.2,1.6);g.add(a);
+}
+function rostoTelas(g,z,yOlhos,yBoca,sep){ // 2 olhos + boca + camera frontal
+  const o1=tela('olho');o1.position.set(-sep,yOlhos,z);g.add(o1);
+  const o2=tela('olho');o2.position.set(sep,yOlhos,z);g.add(o2);
+  const b=tela('boca',true);b.position.set(0,yBoca,z);g.add(b);
+}
+
+// L1 Cubo classico
+modelos.L1=function(){const g=base();
+  const bs=new THREE.Group();g.add(bs);
+  for(let i=0;i<5;i++){const t=tijolo(16,0.96*2,10,[0x9ca3af,0x6b7280][i%2],i===4);t.position.y=0.96+i*1.92;bs.add(t);}
+  colocarEletronica(g,1.2,16);
+  const f=falante();f.position.set(0,5.5,3.5);g.add(f);
+  const pt=panTilt();pt.raiz.position.y=10.2;g.add(pt.raiz);
+  const cab=new THREE.Group();cab.position.y=6;pt.tilt.add(cab);
+  const t1=tijolo(13,10,8.8,0xf5c400);cab.add(t1);
+  const face=box(11.4,8.4,0.3,M(0x1f2937));face.position.z=4.45;cab.add(face);
+  rostoTelas(cab,4.65,1.3,-2.6,2.2);
+  const c1=cam();c1.position.set(0,4.2,4.4);c1.scale.setScalar(0.8);cab.add(c1);
+  const c2=cam();c2.rotation.y=Math.PI;c2.position.set(0,1,-4.5);cab.add(c2);
+  const m=mpu();m.position.set(0,-4.7,0);cab.add(m);
+  const ant=cyl(0.25,0.25,3,M(0x111111));ant.position.set(4.5,6.5,0);cab.add(ant);const bola=new THREE.Mesh(new THREE.SphereGeometry(0.6,16,12),M(0xe03131));bola.position.set(4.5,8.1,0);cab.add(bola);
+  return {g,pt};};
+modelos.L1.info={nome:'L1 · Cubo clássico (LEGO)',
+  tags:['<span class="tag">fácil</span>','<span class="tag w">cabeça ~140 g: use MG90S</span>'],
+  desc:'Uma caixa de tijolos LEGO amarelos com o "rosto" numa placa preta na frente. A base é uma torre de tijolos cinza com a eletrônica dentro e o alto-falante virado para a frente. É o visual de robô de desenho animado.',
+  onde:[['Cabeça','2 olhos em pé, boca deitada, câmera da frente acima dos olhos, câmera de trás na nuca, giroscópio no fundo da cabeça'],['Base','ESP32, PCA9685, amplificador, alto-falante na frente, fonte atrás']],
+  pecas:['Tijolos LEGO 2x4 e 1x2 (caixa de peças avulsas serve)','Placa LEGO 16x10 para a base','Placa fina preta (acrílico ou plástico) para o rosto','Fita dupla-face e abraçadeiras','Motor MG90S para o cima/baixo (a cabeça de LEGO pesa)'],
+  dica:'Para economizar peso, faça a cabeça só com as paredes (oca) e use plates finos no lugar de tijolos.'};
+
+// L2 Esqueleto Technic
+modelos.L2=function(){const g=base();
+  const cor=0xd32f2f;
+  for(const [x,z] of [[-7,-4.5],[7,-4.5],[-7,4.5],[7,4.5]]){const v=vigaTechnic(10,0x374151);v.rotation.z=Math.PI/2;v.position.set(x,5,z);g.add(v);}
+  for(const y of [0.4,9.6])for(const z of [-4.5,4.5]){const v=vigaTechnic(14.8,cor);v.position.set(0,y,z);g.add(v);}
+  for(const y of [0.4,9.6])for(const x of [-7,7]){const v=vigaTechnic(9.8,cor);v.rotation.y=Math.PI/2;v.position.set(x,y,0);g.add(v);}
+  const pl=box(14,0.3,9,C(0x9ca3af));pl.position.y=0.9;g.add(pl);
+  colocarEletronica(g,1.2,14);
+  const f=falante();f.position.set(0,5.5,2);g.add(f);
+  const topo=box(14,0.3,9,C(0x9ca3af));topo.position.y=10.1;g.add(topo);
+  const pt=panTilt();pt.raiz.position.y=10.4;g.add(pt.raiz);
+  const cab=new THREE.Group();cab.position.y=5.5;pt.tilt.add(cab);
+  for(const y of [-4,4])for(const z of [-3,3]){const v=vigaTechnic(11.2,cor);v.position.set(0,y,z);cab.add(v);}
+  for(const x of [-5.2,5.2])for(const z of [-3,3]){const v=vigaTechnic(8.8,0x374151);v.rotation.z=Math.PI/2;v.position.set(x,0,z);cab.add(v);}
+  const pf=box(10,7.6,0.2,M(0x111827));pf.position.z=3.1;cab.add(pf);
+  rostoTelas(cab,3.3,1.1,-2.5,2.1);
+  const c1=cam();c1.position.set(0,3.4,3.3);c1.scale.setScalar(0.7);cab.add(c1);
+  const c2=cam();c2.rotation.y=Math.PI;c2.position.set(0,0,-3.3);cab.add(c2);
+  const m=mpu();m.position.set(0,-3.4,0);cab.add(m);
+  return {g,pt};};
+modelos.L2.info={nome:'L2 · Esqueleto Technic (LEGO)',
+  tags:['<span class="tag w">médio</span>','<span class="tag">cabeça ~90 g: SG90 aguenta</span>'],
+  desc:'Estrutura "vazada" de vigas LEGO Technic, com tudo à mostra: dá cara de robô de laboratório. É o mais leve dos LEGO e o mais fácil de mexer nos fios, porque não tem paredes.',
+  onde:[['Cabeça','Telas presas numa placa preta fina entre as vigas, câmeras na frente (em cima) e atrás, giroscópio embaixo'],['Base','Gaiola de vigas com uma placa no meio: ESP32, PCA9685, amplificador e alto-falante à vista']],
+  pecas:['Vigas LEGO Technic (11 e 15 furos) e conectores (pinos)','2 placas LEGO para o chão e o teto da base','Placa preta fina para segurar as telas','Parafusos M2 para prender as placas eletrônicas nos furos das vigas'],
+  dica:'Os furos das vigas Technic têm 4,8 mm: um parafuso M3 com porca prende as placas direto nelas.'};
+
+// L3 Binoculo
+modelos.L3=function(){const g=base();
+  const corpo=new THREE.Group();g.add(corpo);
+  for(let i=0;i<6;i++){const t=tijolo(15,1.92,11,[0xf59e0b,0xd97706][i%2],i===5);t.position.y=0.96+i*1.92;corpo.add(t);}
+  const pain=box(5,7,0.3,M(0x1f2937));pain.position.set(-3,6,5.65);g.add(pain);
+  const b=tela('boca',true);b.position.set(-3,6,5.85);g.add(b);
+  colocarEletronica(g,1.2,15);
+  const f=falante();f.scale.set(0.55,1,1);f.position.set(4,6,4.2);g.add(f);
+  const pt=panTilt();pt.raiz.position.y=12.4;g.add(pt.raiz);
+  const cab=new THREE.Group();cab.position.y=3.5;pt.tilt.add(cab);
+  const barra=box(11,1,1.6,C(0x6b7280));cab.add(barra);
+  for(const x of [-3.6,3.6]){const pod=tijolo(5.2,6,5.2,0xe5e7eb);pod.position.set(x,2.8,0);cab.add(pod);
+    const fr=box(3.2,5.2,0.2,M(0x111827));fr.position.set(x,2.8,2.65);cab.add(fr);
+    const o=tela('olho');o.position.set(x,2.8,2.8);cab.add(o);}
+  const c1=cam();c1.scale.setScalar(0.7);c1.position.set(0,1.2,1);cab.add(c1);
+  const c2=cam();c2.rotation.y=Math.PI;c2.scale.setScalar(0.7);c2.position.set(0,1.2,-1);cab.add(c2);
+  const m=mpu();m.position.set(0,-0.6,0);cab.add(m);
+  return {g,pt};};
+modelos.L3.info={nome:'L3 · Binóculo, estilo Wall-E (LEGO)',
+  tags:['<span class="tag w">médio</span>','<span class="tag">cabeça ~80 g: SG90 aguenta</span>'],
+  desc:'Os dois olhos viram "binóculos" separados em cima do pescoço, e a boca desce para o peito, no corpo. A cabeça fica bem leve e expressiva: só os olhos se mexem, igual ao Wall-E.',
+  onde:[['Cabeça','2 olhos (cada um num casulo de LEGO), câmera da frente e de trás no meio, giroscópio na barra'],['Corpo','Boca no peito, alto-falante ao lado, ESP32, PCA9685 e amplificador dentro']],
+  pecas:['Tijolos LEGO laranja (corpo) e cinza claro (olhos)','Barra/viga LEGO para ligar os dois olhos','2 molduras pretas finas para os olhos','Abraçadeiras para os fios da cabeça'],
+  dica:'Como a boca fica parada no corpo, ela pode até ser uma tela maior no futuro, sem pesar no motor.'};
+
+// C1 Caixa MDF
+modelos.C1=function(){const g=base();
+  const mdf=0xc9a46b;
+  const bx=box(16,10,11,C(mdf));bx.position.y=5;g.add(bx);
+  for(let i=0;i<6;i++){const f=cyl(0.35,0.35,0.3,M(0x5c4a2e));f.rotation.x=Math.PI/2;f.position.set(2+i*1.1,6,5.55);g.add(f);}
+  colocarEletronica(g,0.8,16);
+  const fl=falante();fl.position.set(4,5.5,3.6);g.add(fl);
+  const cano=cyl(1.6,1.6,4,C(0xf3f4f6));cano.position.y=12;g.add(cano);
+  const pt=panTilt();pt.raiz.position.y=14;g.add(pt.raiz);
+  const cab=new THREE.Group();cab.position.y=5.6;pt.tilt.add(cab);
+  const hb=box(13,9.5,9,C(mdf));cab.add(hb);
+  const face=box(11,8,0.25,M(0x1f2937));face.position.z=4.6;cab.add(face);
+  rostoTelas(cab,4.8,1.2,-2.4,2.2);
+  const c1=cam();c1.scale.setScalar(0.75);c1.position.set(0,4.1,4.6);cab.add(c1);
+  const c2=cam();c2.rotation.y=Math.PI;c2.position.set(0,1,-4.6);cab.add(c2);
+  const m=mpu();m.position.set(0,-4.6,0);cab.add(m);
+  for(const x of [-6.7,6.7]){const o=cyl(1.4,1.4,0.6,M(0x8a6a3a));o.rotation.z=Math.PI/2;o.position.x=x;cab.add(o);}
+  return {g,pt};};
+modelos.C1.info={nome:'C1 · Caixa de MDF',
+  tags:['<span class="tag">barato</span>','<span class="tag">cabeça ~110 g: SG90 no limite</span>'],
+  desc:'Cabeça e base de caixas de MDF fino (3 mm), com um pedaço de cano PVC de pescoço. Fica com cara de robô retrô de madeira. Dá para comprar as caixas prontas em loja de artesanato e só furar.',
+  onde:[['Cabeça','Telas atrás de uma janela recortada na frente, câmera da frente acima, câmera de trás na nuca, giroscópio no fundo'],['Base','Furinhos na frente para o som, eletrônica dentro, fonte saindo por trás']],
+  pecas:['Caixa de MDF 3 mm pronta (artesanato) para a cabeça e outra para a base','Cano PVC 40 mm, 4 cm de comprimento (pescoço)','Placa preta de PS/acrílico fina para a janela do rosto','Cola de madeira, parafusos M2/M3, tinta spray (opcional)','Furadeira com broca e serra copo pequena'],
+  dica:'Use MDF de 3 mm, não de 6 mm: a cabeça fica com metade do peso.'};
+
+// C2 Pote + cano
+modelos.C2=function(){const g=base();
+  const caixa=box(17,9,11,C(0xdbe7f3));caixa.position.y=4.5;g.add(caixa);
+  const tampa=box(17.6,0.8,11.6,C(0x60a5fa));tampa.position.y=9.2;g.add(tampa);
+  colocarEletronica(g,0.8,17);
+  const fl=falante();fl.position.set(4,5,3.5);g.add(fl);
+  const cano=cyl(1.3,1.3,6,C(0x9ca3af));cano.position.y=12.4;g.add(cano);
+  const pt=panTilt();pt.raiz.position.y=15.5;g.add(pt.raiz);
+  const cab=new THREE.Group();cab.position.y=6;pt.tilt.add(cab);
+  const pote=cyl(6,6,10,C(0xf8fafc),40);pote.rotation.x=Math.PI/2;cab.add(pote);
+  const aro=new THREE.Mesh(new THREE.TorusGeometry(6,0.4,10,40),M(0x60a5fa));aro.position.z=5;cab.add(aro);
+  const face=new THREE.Mesh(new THREE.CircleGeometry(5.6,40),M(0x111827));face.position.z=5.02;cab.add(face);
+  rostoTelas(cab,5.15,1.2,-2.5,2.1);
+  const c1=cam();c1.scale.setScalar(0.7);c1.position.set(0,4.2,4.4);cab.add(c1);
+  const c2=cam();c2.rotation.y=Math.PI;c2.position.set(0,0,-5.1);cab.add(c2);
+  const m=mpu();m.position.set(0,-5.2,0);cab.add(m);
+  return {g,pt};};
+modelos.C2.info={nome:'C2 · Pote redondo + cano PVC',
+  tags:['<span class="tag">o mais barato</span>','<span class="tag">cabeça ~70 g: SG90 tranquilo</span>'],
+  desc:'A cabeça é um pote plástico redondo deitado (tipo pote de mantimento), com a tampa virando o "rosto" preto. A base é uma caixa organizadora de plástico, e o pescoço um cano PVC. Leve, resistente e fácil de abrir para mexer.',
+  onde:[['Cabeça','Telas na tampa (pintada de preto ou forrada com adesivo), câmera da frente em cima, câmera de trás no fundo do pote, giroscópio embaixo'],['Base','Caixa organizadora com tampa: eletrônica dentro, furos para o som']],
+  pecas:['Pote plástico redondo ~12 cm de diâmetro (mercado/utilidades)','Caixa organizadora plástica ~17x11x9 cm','Cano PVC 25 mm + 1 luva','Adesivo vinil preto fosco para a tampa','Estilete e furadeira'],
+  dica:'Corte as janelas das telas na tampa com estilete quente (aquecido no isqueiro): o plástico corta liso.'};
+
+// C3 Capacete com visor
+modelos.C3=function(){const g=base();
+  const lata=cyl(5.5,5.5,10,C(0xb8c0c8),40);lata.position.y=5;g.add(lata);
+  const aro=new THREE.Mesh(new THREE.TorusGeometry(5.5,0.35,8,40),M(0x6b7280));aro.rotation.x=Math.PI/2;aro.position.y=10;g.add(aro);
+  const e=esp();e.scale.setScalar(0.85);e.position.set(-1,1.2,0);g.add(e);
+  const p=pca();p.position.set(0,4,0);g.add(p);const a=amp();a.position.set(2.5,4.5,2);g.add(a);
+  const fl=falante();fl.scale.set(0.8,1,1);fl.position.set(0,7,2.5);g.add(fl);
+  const pt=panTilt();pt.raiz.position.y=10.3;g.add(pt.raiz);
+  const cab=new THREE.Group();cab.position.y=5.5;pt.tilt.add(cab);
+  const capMat=C(0xf8fafc);capMat.side=THREE.DoubleSide;
+  const geo=new THREE.SphereGeometry(7,40,24,Math.PI*0.82,Math.PI*1.36,0,Math.PI*0.62); // capacete com abertura na frente
+  const cap=new THREE.Mesh(geo,capMat);cap.position.y=-1.5;cab.add(cap);
+  const testa=new THREE.Mesh(new THREE.SphereGeometry(7,40,12,0,Math.PI*2,0,Math.PI*0.3),capMat);testa.position.y=-1.5;cab.add(testa);
+  const vgeo=new THREE.CylinderGeometry(6.6,6.6,7.5,40,1,true,-Math.PI*0.32,Math.PI*0.64);
+  const vis=new THREE.Mesh(vgeo,new THREE.MeshLambertMaterial({color:0x0b0f14,transparent:true,opacity:0.55,side:THREE.DoubleSide}));
+  vis.position.y=-0.5;cab.add(vis);
+  rostoTelas(cab,5.2,1.1,-2.6,2.2);
+  const c1=cam();c1.scale.setScalar(0.65);c1.position.set(0,4.4,4.6);cab.add(c1);
+  const c2=cam();c2.rotation.y=Math.PI;c2.position.set(0,1.5,-6);cab.add(c2);
+  const m=mpu();m.position.set(0,-3.8,0);cab.add(m);
+  return {g,pt};};
+modelos.C3.info={nome:'C3 · Capacete com visor fumê',
+  tags:['<span class="tag w">médio</span>','<span class="tag">cabeça ~60 g: SG90 tranquilo</span>'],
+  desc:'Meia bola de isopor (ou de plástico) vira um capacete, e um visor de plástico fumê cobre o rosto: as telas "brilham" por trás do visor, com cara de robô de ficção científica. A base é uma lata de leite em pó reaproveitada.',
+  onde:[['Cabeça','Telas atrás do visor fumê (só aparece o brilho), câmera da frente acima do visor, câmera de trás na nuca, giroscópio no fundo'],['Base','Lata com a eletrônica empilhada: ESP32 embaixo, PCA9685 e amplificador no meio, alto-falante virado para a frente com furinhos na lata']],
+  pecas:['Meia bola de isopor 15 cm (papelaria) ou bola plástica oca','Pasta/capa plástica fumê ou acetato escuro (visor)','Lata de leite em pó vazia (base)','Tinta spray branca e cinza, massa corrida para isopor','Cola quente e abraçadeiras'],
+  dica:'Passe uma camada de massa corrida ou cola branca no isopor antes de pintar: tinta spray "derrete" isopor puro.'};
+
+// ---------- troca de modelo ----------
+let atual=null, ptAtual=null;
+const info=document.getElementById('info'), nome=document.getElementById('nome');
+function mostrar(id){
+  if(atual){scene.remove(atual);}
+  casca.length=0;
+  const r=modelos[id]();atual=r.g;ptAtual=r.pt;scene.add(atual);
+  aplicarTransp();
+  const d=modelos[id].info;nome.textContent=d.nome;
+  info.innerHTML='<h2>'+d.nome+'</h2>'+d.tags.join('')+'<p>'+d.desc+'</p>'+
+    '<h3>Onde fica cada peça</h3><table>'+d.onde.map(o=>'<tr><th style="width:90px">'+o[0]+'</th><td>'+o[1]+'</td></tr>').join('')+'</table>'+
+    '<h3>O que comprar</h3><ul>'+d.pecas.map(p=>'<li>'+p+'</li>').join('')+'</ul>'+
+    '<h3>Dica</h3><p style="margin:0">'+d.dica+'</p>';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===id));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>mostrar(b.dataset.m));
+
+const g=document.getElementById('g'),i=document.getElementById('i'),t=document.getElementById('t'),anim=document.getElementById('anim');
+function aplicarTransp(){const v=t.value/100;casca.forEach(m=>{m.opacity=1-v*0.85;m.depthWrite=v<0.05;});
+  document.getElementById('vt').textContent=v<0.05?'fechado':Math.round(v*100)+'% transparente';}
+t.oninput=aplicarTransp;
+g.oninput=()=>{anim.checked=false;};i.oninput=()=>{anim.checked=false;};
+
+function resize(){renderer.setSize(W(),H());camera.aspect=W()/H();camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);
+
+let tempo=0;
+function loop(){requestAnimationFrame(loop);tempo+=0.016;
+  let pan=+g.value,til=+i.value;
+  if(anim.checked){pan=Math.sin(tempo*0.6)*45;til=Math.sin(tempo*0.9)*10;g.value=Math.round(pan);i.value=Math.round(til);}
+  document.getElementById('vg').textContent=Math.round(pan)+'°';document.getElementById('vi').textContent=Math.round(til)+'°';
+  if(ptAtual){ptAtual.pan.rotation.y=pan*Math.PI/180;ptAtual.tilt.rotation.x=-til*Math.PI/180;}
+  controls.update();renderer.render(scene,camera);}
+mostrar('L1');loop();
+})();
+</script>
+</body>
+</html>

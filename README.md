@@ -67,3 +67,7 @@ Na placa (upload) fica só o que não tem alternativa: motores, som, Wi-Fi e a l
 Personalidade, frases, voz e ajustes ficam em arquivos na pasta [pc/](pc/) (no PC: `D:\Ollama_Models\robo`), editáveis sem upload.
 
 Toda atualização desses arquivos é feita **sempre** em `D:\Ollama_Models\robo` (cópia aqui em [pc/](pc/)) e registrada em `HISTORICO_ATUALIZACOES.txt`.
+
+
+## Formato do robô
+6 ideias em 3D (3 com LEGO, 3 com peças baratas): [manual/formato_robo_3d.html](manual/formato_robo_3d.html)
