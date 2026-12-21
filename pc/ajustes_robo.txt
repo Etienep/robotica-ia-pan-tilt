@@ -1,0 +1,138 @@
+# ===================================================================================
+# AJUSTES DO ROBO - tudo num arquivo so, separado por [TOPICOS].
+# Salve o arquivo: vale na hora (a voz na proxima fala, o resto na proxima pergunta). Sem upload.
+# TODOS os itens sem # sao obrigatorios: se faltar algum, o robo avisa qual e em qual [TOPICO].
+# Chaves de API NAO ficam aqui: ficam em chaves_secretas.txt.
+# ===================================================================================
+
+
+[VOZ]
+# ---- Voz do eSpeak (vale na proxima fala) ----
+# Ajustes da VOZ do robo (eSpeak no PC). 
+# TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
+VOZ = pt-br         # pt-br (original) | pt-br+m1 ... pt-br+m7 | pt-br+croak (robo assustador)
+TOM = 65            # 0 (bem grave) a 99 (agudo). ORIGINAL do eSpeak = 50
+VELOCIDADE = 180    # palavras por minuto: 80 (devagar) a 450 (rapido). ORIGINAL do eSpeak = 175
+INTENSIDADE = 200    # forca da voz no eSpeak: 10 a 200 (ORIGINAL = 100). Ajustado pelo Etiene em 21/12
+PICO = 20           # volume final do audio em %: 10 a 100. Ajustado pelo Etiene em 21/12 (com GAIN no GND)
+
+
+[SOM_E_CABECA]
+# ---- Volume e movimentos da cabeca (vale na proxima pergunta) ----
+# Ajustes de SOM e da CABECA do robo (volume, efeito, canais, posicoes e velocidade dos motores).
+# Salve o arquivo: vale na PROXIMA PERGUNTA, sem upload. (Ou digite "config" no Monitor Serial.)
+# TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
+
+# ---- Som ----
+VOLUME = 21            # volume do amplificador: 0 (mudo) a 21 (maximo)
+EFEITO_ROBO = 0        # 0 = voz normal do eSpeak | 1 = efeito robotico extra (voz "tremida")
+FREQ_EFEITO = 30       # forca do efeito robotico: 10 (lento) a 100 (bem metalico)
+
+# ---- Motores (canais da placa PCA9685) ----
+CANAL_LADOS = 15       # motor que vira para os lados
+CANAL_CIMA = 14        # motor que olha para cima/baixo
+
+# ---- Posicoes da cabeca (em graus) ----
+LADOS_CENTRO = 90      # olhando para frente
+CIMA_CENTRO = 90
+LADOS_MIN = 30         # o maximo que a IA pode virar para a ESQUERDA
+LADOS_MAX = 150        # o maximo que a IA pode virar para a DIREITA
+CIMA_MIN = 70          # o maximo que a IA pode olhar para CIMA
+CIMA_MAX = 110         # o maximo que a IA pode olhar para BAIXO
+PENSANDO_LADOS = 100   # posicao "pensando" enquanto espera a IA
+PENSANDO_CIMA = 84
+
+# ---- Velocidade da cabeca ----
+PASSO_MOTOR = 2        # graus por passo: 1 (suave) a 10 (brusco)
+TEMPO_PASSO_MS = 15    # pausa entre passos: maior = mais devagar
+
+# ---- Frases enquanto a IA pensa ----
+ESPERA_FRASE_SEG = 5   # fala uma frase de espera a cada X segundos de silencio
+
+
+[IA]
+# ---- Jeito da IA responder: criatividade, tamanhos e tempos ----
+# Ajustes de como a IA responde (vale na proxima pergunta, sem upload)
+TEMPERATURA = 1.0       # 0.2 (sempre igual, certinho) a 1.0 (bem criativo). O LM Studio NAO aceita mais que 1.0
+TOP_P = 0.95            # 0.5 a 1.0: quanto maior, mais variedade de palavras
+REPETICAO = 1.15        # 1.0 (pode repetir) a 1.3 (evita muito repetir palavras)
+MAX_TOKENS = 300        # tamanho maximo da resposta na CONVERSA normal (300 = 1 a 2 minutos de fala)
+MAX_TOKENS_CODIGO = 3000     # tamanho maximo de CADA PARTE no modo programador (abap): 100 a 32000
+CONTINUACOES_MAX = 5         # se uma parte for cortada no limite, quantas vezes pede "continue": 0 a 10
+LINHAS_POR_PEDACO = 255      # ao LER um codigo grande, quantas linhas por pedaco: 20 a 1000
+TEMPO_LIMITE_IA_SEG = 180    # tempo maximo esperando cada resposta da IA: 30 a 1800 segundos
+MAX_TOKENS_LONGA = 1000     # tamanho maximo quando a pergunta pede resposta completa (conta, explica...): 100 a 4000
+
+
+[BUSCA]
+# ---- Busca na internet (as CHAVES ficam no chaves_secretas.txt) ----
+# Ajustes da BUSCA NA INTERNET do robo. Salve o arquivo: vale na proxima pergunta, sem upload.
+# TODOS os itens sem # sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
+# Quem busca e a ponte do PC (nunca o LM Studio): a busca fica isolada do resto do computador.
+# Teste no navegador do PC: http://localhost:5005/buscar?q=previsao do tempo sao paulo
+
+# ---- Qual busca usar ----
+# Opcoes: searxng | duckduckgo | tavily | brave | api_nova
+BUSCA_PRINCIPAL = searxng       # a primeira que ele tenta (SearXNG roda no seu PC, pelo Docker)
+BUSCA_RESERVA = duckduckgo      # se a principal falhar ou nao achar nada
+
+MAX_RESULTADOS = 3              # quantos resultados a IA le: 1 a 10 (mais = resposta mais lenta)
+TEMPO_LIMITE_SEG = 8            # tempo maximo de cada busca: 2 a 30 segundos
+
+# ---- SearXNG (busca principal, no seu PC) ----
+SEARXNG_URL = http://localhost:8888
+
+# ---- Frases que o robo fala ----
+FRASE_VOU_BUSCAR = Isso eu nao sei de cabeca. Vou procurar na internet, segura ai.
+FRASE_SEM_CEREBRO = Meu cerebro ta desligado. Vou procurar na internet mesmo.
+FRASE_BUSCA_FALHOU = Procurei na internet e nao achei nada que preste.
+
+# =====================================================================================
+# MODELOS PRONTOS para servicos COM CHAVE DE API.
+# A CHAVE NUNCA FICA AQUI: ela vai no arquivo chaves_secretas.txt (que nunca vai para o GitHub).
+# Para usar: tire o # das linhas do servico, troque BUSCA_PRINCIPAL ou BUSCA_RESERVA pelo nome dele,
+# e cole a chave no chaves_secretas.txt.
+# =====================================================================================
+
+# ---- Tavily (gratis ate 1000 buscas/mes - https://tavily.com) ----
+# nada para preencher aqui: so a chave TAVILY no chaves_secretas.txt e BUSCA_... = tavily
+
+# ---- Brave Search (tem plano gratis - https://brave.com/search/api) ----
+# nada para preencher aqui: so a chave BRAVE no chaves_secretas.txt e BUSCA_... = brave
+
+# ---- API NOVA (qualquer outro servico que devolve JSON) ----
+# Use {pergunta} e {quantidade} no endereco: a ponte troca pelos valores certos.
+# API_NOVA_URL = https://api.exemplo.com/v1/search?q={pergunta}&limit={quantidade}
+# API_NOVA_CABECALHO_CHAVE = Authorization   # nome do cabecalho onde vai a chave (ver na documentacao)
+# API_NOVA_PREFIXO_CHAVE = Bearer            # palavra antes da chave (deixe vazio se nao tiver)
+# API_NOVA_NOME_CHAVE = API_NOVA             # nome da chave dentro do chaves_secretas.txt
+# API_NOVA_LISTA = results                   # onde fica a lista de resultados no JSON (ex.: web.results)
+# API_NOVA_TITULO = title                    # campo do titulo de cada resultado
+# API_NOVA_TEXTO = content                   # campo do texto/resumo de cada resultado
+
+
+[CONVERSA]
+# ---- Frases dos comandos, programacao automatica e respostas completas ----
+# Frases da CONVERSA do robo (comandos e avisos). Salve: vale na proxima pergunta, sem upload.
+# TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
+
+FRASE_NOVO = Pronto, comecando do zero.
+FRASE_MODO_BRAVO = Pronto. Voltei ao normal, infelizmente pra voce.
+FRASE_MODO_EDUCADO = Modo educado ativado. Como posso ajudar?
+FRASE_CODIGO_PRONTO = Pronto, o codigo completo esta na pasta codigos, arquivo {arquivo}. A explicacao de cada parte tambem.
+FRASE_ARQUIVO_NAO_ACHADO = Nao achei esse arquivo na pasta para ler. Confere o nome e coloca ele em codigos, para ler.
+FRASE_ERRO = Deu um problema aqui na ponte. Olha o Monitor Serial.
+
+# ---- Programacao AUTOMATICA (sem comando) ----
+# A personalidade e sempre a BRAVO (ou EDUCADO, so se voce pedir). Quando a pergunta e de programacao,
+# o robo SOMA as regras tecnicas do personalidades.txt [PROGRAMACAO] e usa a memoria de codigo.
+# Separe as palavras por virgula (sem acento, maiuscula ou minuscula tanto faz).
+PALAVRAS_PROGRAMACAO = abap, codigo, codigos, programa, programar, programacao, report, relatorio z, classe, metodo, interface, select, cds, rap, odata, segw, bapi, badi, user exit, enhancement, funcao, function, modulo de funcao, alv, smartforms, smartform, adobe form, debug, debugar, dump, sap, s/4, s4, s/4hana, hana, ecc, fiori, ui5, sapui5, cpi, iflow, groovy, python, javascript, typescript, sql, json, xml, api, variavel, loop, field-symbol, field symbol, tabela interna, transacao, se38, se80, se24, se11, mcp, arquivo para ler, le o arquivo, ler o arquivo
+# Se o ultimo assunto foi programacao (ha menos de MINUTOS_CONTINUACAO), estas palavras CONTINUAM nele:
+PALAVRAS_CONTINUACAO = parte, trecho, pedaco, bloco, linha, isso, esse, essa, este, esta, ele, dele, nele, continua, continue, detalha, detalhe, explica, explique, melhora, melhore, ajusta, ajuste, corrige, corrija, muda, mude, altera, altere, refaz, refaca, otimiza, otimize, comenta, comente, por que, porque, como assim
+MINUTOS_CONTINUACAO = 10        # depois de X minutos sem falar de codigo, volta a ser conversa normal: 1 a 240
+
+# ---- Resposta COMPLETA (sem mexer na personalidade) ----
+# Se a pergunta tiver uma destas palavras, o robo pede para a IA responder completo (e libera MAX_TOKENS_LONGA).
+PALAVRAS_RESPOSTA_LONGA = conte, conta, contar, historia, historinha, explique, explica, explicar, detalhe, detalha, detalhes, como funciona, como surgiu, por que, porque, fale sobre, fala sobre, me fala, descreva, descreve, resuma, resume, resumo, ensina, ensine, me ensina
+INSTRUCAO_RESPOSTA_LONGA = [Esta pergunta pede uma resposta COMPLETA: responda com 8 a 15 frases, com comeco, meio e fim, mantendo a sua personalidade. A regra de respostas curtas nao vale para esta pergunta.]

@@ -45,8 +45,8 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 12 | [Fala + cabeça + bip](testes/teste_12_fala_e_cabeca/teste_12_fala_e_cabeca.ino) | 19/12/2026 | ✅ Voz Google com efeito robótico |
 | 13 | [Conversa com IA local (LM Studio)](testes/teste_13_conversa_lmstudio/teste_13_conversa_lmstudio.ino) | 20/12/2026 | ✅ Wi-Fi pelo celular (WiFiManager) |
 | 14 | [Conversa 100% local + voz eSpeak](testes/teste_14_conversa_espeak/teste_14_conversa_espeak.ino) | 20/12/2026 | ✅ Sem thinking, com memória; ponte de voz em [pc/](pc/) |
-| 15 | [Ajustes no PC (volume e cabeça sem upload)](testes/teste_15_ajustes_no_pc/teste_15_ajustes_no_pc.ino) | 21/12/2026 | 🔧 Preparado: [pc/ajustes_som_e_cabeca.txt](pc/ajustes_som_e_cabeca.txt); confere parâmetros antes de executar |
-| 16 | [Busca na internet (SearXNG + DuckDuckGo)](testes/teste_16_busca_internet/teste_16_busca_internet.ino) | 21/12/2026 | ✅ OK com o cérebro desligado (falta testar a IA pedindo busca): [pc/ajustes_busca.txt](pc/ajustes_busca.txt); chaves de API só no PC (`chaves_secretas.txt`) |
+| 15 | [Ajustes no PC (volume e cabeça sem upload)](testes/teste_15_ajustes_no_pc/teste_15_ajustes_no_pc.ino) | 21/12/2026 | 🔧 Preparado: [pc/ajustes_robo.txt](pc/ajustes_robo.txt) [SOM_E_CABECA]; confere parâmetros antes de executar |
+| 16 | [Busca na internet (SearXNG + DuckDuckGo)](testes/teste_16_busca_internet/teste_16_busca_internet.ino) | 21/12/2026 | ✅ OK com o cérebro desligado (falta testar a IA pedindo busca): [pc/ajustes_robo.txt](pc/ajustes_robo.txt) [BUSCA]; chaves de API só no PC (`chaves_secretas.txt`) |
 | 17 | [Placa simples: cérebro todo no PC](testes/teste_17_placa_simples/teste_17_placa_simples.ino) | 21/12/2026 | 🔧 Preparado: [pc/cerebro.py](pc/cerebro.py) — IA, busca, modo programador ABAP (código em partes) e leitura de código. Inteligência nova = sem upload |
 | 07b | [Conferir fios da câmera sem multímetro](testes/teste_07b_camera_fios/teste_07b_camera_fios.ino) | 18/12/2026 | ⚠️ Câmera não "aparece" nos bornes 19/20: sem energia ou emenda sem contato (fio esmaltado) |
 
@@ -71,7 +71,9 @@ Personalidade, frases, voz e ajustes ficam em arquivos na pasta [pc/](pc/) (no P
 
 Toda atualização desses arquivos é feita **sempre** em `D:\Ollama_Models\robo` (cópia aqui em [pc/](pc/)) e registrada em `HISTORICO_ATUALIZACOES.txt`.
 
-**Dispositivos novos:** todo dispositivo adicionado (tela, câmera, sensores, luzes...) que tiver parâmetros fixos ganha um arquivo de ajustes em `D:\Ollama_Models\robo` (ex.: `ajustes_tela.txt`, no padrão de [ajustes_som_e_cabeca.txt](pc/ajustes_som_e_cabeca.txt)). Na placa fica só o código; os valores ficam no PC. Todo parâmetro é obrigatório e conferido antes de executar: se faltar, o robô avisa qual.
+**Arquivos de ajuste (21/12/2026):** tudo fica em [pc/ajustes_robo.txt](pc/ajustes_robo.txt) (tópicos `[VOZ]`, `[SOM_E_CABECA]`, `[IA]`, `[BUSCA]`, `[CONVERSA]`) e [pc/personalidades.txt](pc/personalidades.txt) (`[BRAVO]`, `[EDUCADO]`, `[PROGRAMACAO]` e as frases de espera). Chaves de API só no PC, em `chaves_secretas.txt`. Dispositivo novo ganha um tópico novo no `ajustes_robo.txt`.
+
+**Dispositivos novos:** todo dispositivo adicionado (tela, câmera, sensores, luzes...) que tiver parâmetros fixos ganha um arquivo de ajustes em `D:\Ollama_Models\robo` (ex.: `ajustes_tela.txt`, no padrão de [ajustes_robo.txt](pc/ajustes_robo.txt)). Na placa fica só o código; os valores ficam no PC. Todo parâmetro é obrigatório e conferido antes de executar: se faltar, o robô avisa qual.
 
 
 ## Formato do robô

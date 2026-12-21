@@ -86,8 +86,16 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   - cerebro.py: aplica isso so nessas perguntas; se a resposta for cortada no limite,
                     aproveita a fala em vez de ler o JSON quebrado.
 
+21/12/2026 18:05  TUDO JUNTO EM 2 ARQUIVOS (por [TOPICOS]), conteudo identico ao dos antigos:
+                  - ajustes_robo.txt: [VOZ] [SOM_E_CABECA] [IA] [BUSCA] [CONVERSA]
+                  - personalidades.txt: [BRAVO] [BRAVO_FRASES_ESPERA] [EDUCADO] [EDUCADO_FRASES_ESPERA]
+                    [PROGRAMACAO] [PROGRAMACAO_FRASES_ESPERA]
+                  - chaves_secretas.txt continua separado (seguranca).
+                  - Os 11 arquivos antigos foram para _antigos\ (copia de seguranca).
+                  - ponte_voz.py le por topico; os avisos dizem o arquivo e o [TOPICO] que falta.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
-fixos ganha um arquivo de ajustes NESTA pasta (ex.: ajustes_tela.txt), lido pela ponte. Na placa so
+fixos ganha um [TOPICO] novo no ajustes_robo.txt (ex.: [TELA]), lido pela ponte. Na placa so
 fica o codigo; os valores ficam aqui. Todo parametro e obrigatorio e conferido antes de executar.

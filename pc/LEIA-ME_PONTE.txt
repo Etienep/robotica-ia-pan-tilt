@@ -1,52 +1,29 @@
-PONTE DE VOZ DO ROBO (eSpeak NG no PC)
+PONTE DO ROBO (roda no PC) - D:\Ollama_Models\robo
 
-iniciar_voz.bat               -> liga a ponte COM janela preta (bom para ver o que acontece)
-ativar_inicio_automatico.bat  -> 1 vez so: a ponte liga SOZINHA (escondida) sempre que o Windows iniciar
-desativar_inicio_automatico.bat -> desfaz o inicio automatico
-ver_se_esta_ligada.bat        -> abre o navegador: se aparecer "ok - ponte de voz ligada", esta funcionando
-ponte_voz.log                 -> historico do que o robo falou e erros
+ARQUIVOS QUE VOCE EDITA (salvou, vale na hora, sem upload):
+  ajustes_robo.txt     -> TODOS os ajustes, por topico:
+                          [VOZ]          voz do eSpeak (tom, velocidade, intensidade, volume)
+                          [SOM_E_CABECA] volume do amplificador, canais e posicoes da cabeca, velocidade
+                          [IA]           criatividade, tamanho das respostas, tempos
+                          [BUSCA]        busca na internet (SearXNG, DuckDuckGo, modelos Tavily/Brave/API nova)
+                          [CONVERSA]     frases dos comandos, programacao automatica, respostas completas
+  personalidades.txt   -> [BRAVO] (padrao) [EDUCADO] (so quando pedir) [PROGRAMACAO] (somado sozinho
+                          quando o assunto e codigo) e as FRASES_ESPERA de cada uma.
+                          Mudou personalidade? Digite "novo" no robo.
+  chaves_secretas.txt  -> chaves de API. SO neste PC. Nunca mande para ninguem.
 
-Teste de voz no navegador: http://localhost:5005/falar?texto=Ola
-No robo (Monitor Serial), digite: status
-
-reiniciar_voz.bat            -> desliga e liga de novo a ponte escondida
-voz_config.txt               -> TOM, VELOCIDADE e VOZ (muda na hora, sem reiniciar)
-
-PERSONALIDADE E FRASES (editar aqui, sem upload na placa)
-personalidade_bravo.txt      -> jeito do robo no modo "bravo"
-personalidade_educado.txt    -> jeito do robo no modo "educado"
-frases_espera_bravo.txt      -> frases enquanto a IA pensa (uma por linha)
-frases_espera_educado.txt    -> idem, modo educado
-Depois de salvar: digite "novo" no robo (a personalidade vale a partir da conversa nova).
-As frases de espera valem na hora.
-
-REGRA DO PROJETO: na placa (upload) so o que nao tem alternativa (motores, som, Wi-Fi, ligacao com o PC).
-Textos, personalidade, voz e ajustes ficam em arquivos aqui no PC.
-
-LOCAL DESTA PASTA: D:\Ollama_Models\robo  (antes ficava em Documentos\Arduino\robotica_ia\pc)
-Se mudar a pasta de lugar: de dois cliques em ativar_inicio_automatico.bat no lugar novo.
-O robo ACHA O PC SOZINHO na rede (porta 5006), entao nao precisa de IP fixo nem de upload.
-ia_config.txt                -> criatividade da IA (TEMPERATURA, TOP_P, REPETICAO, MAX_TOKENS). Vale na proxima pergunta.
-HISTORICO_ATUALIZACOES.txt   -> tudo que mudou nesta pasta, com data.
-
-AJUSTES (21/12/2026) - todos nesta pasta, sem upload:
-  voz_config.txt   -> voz do eSpeak (TOM, VELOCIDADE, INTENSIDADE, PICO = volume do audio)
-  ajustes_som_e_cabeca.txt  -> volume do amplificador, canais e posicoes da cabeca, velocidade dos motores
-  ia_config.txt    -> criatividade e tamanho das respostas da IA
 Todos os parametros sao OBRIGATORIOS. Se faltar algum, o robo nao executa e mostra no
-Monitor Serial qual parametro e qual arquivo. Teste no navegador: http://localhost:5005/verificar
+Monitor Serial qual parametro e em qual [TOPICO]. Teste no navegador: http://localhost:5005/verificar
 
-BUSCA NA INTERNET (21/12/2026):
-  ajustes_busca.txt     -> qual busca usar (principal SearXNG, reserva DuckDuckGo), frases do robo,
-                           e modelos comentados para servicos com chave (Tavily, Brave, API NOVA).
-  chaves_secretas.txt   -> as chaves de API. Fica SO neste PC. Nunca mande este arquivo para ninguem.
-  iniciar_busca_searxng.bat -> liga o SearXNG (precisa do Docker Desktop). Ele so aceita o proprio PC.
-  Teste no navegador: http://localhost:5005/buscar?q=previsao do tempo sao paulo
+PROGRAMAS (nao precisa mexer):
+  ponte_voz.py (voz, ajustes, busca) + cerebro.py (IA, memoria, programacao, codigo em partes)
+  reiniciar_voz.bat         -> reinicia a ponte (use depois de atualizar ponte_voz.py ou cerebro.py)
+  ativar/desativar_inicio_automatico.bat, ver_se_esta_ligada.bat
+  iniciar_busca_searxng.bat / desligar_busca_searxng.bat (precisa do Docker Desktop)
 
-CEREBRO NO PC (21/12/2026) - cerebro.py:
-  A placa so manda a pergunta e fala o que a ponte devolve. Personalidade: bravo (padrao) | educado (se pedir).
-  Programacao e AUTOMATICA pelo assunto (palavras em ajustes_conversa.txt). Ex.: "cria um programa que..." -> o codigo sai em partes em codigos\NOME.abap
-             e a explicacao em codigos\NOME_explicacao.txt.
-             Para ler um codigo seu: coloque o arquivo em codigos\para_ler e diga "le o arquivo NOME".
-             Depois: "detalha a parte 3", "explica o trecho 2"...
-  Ajustes: ia_config.txt (tamanhos/tempos), ajustes_conversa.txt (frases), personalidade_abap.txt.
+PASTAS:
+  codigos\            -> codigos gerados (NOME.abap) e explicacoes (NOME_explicacao.txt)
+  codigos\para_ler\   -> coloque aqui um codigo seu e diga "le o arquivo NOME"
+  searxng\            -> configuracao da busca local
+  _antigos\           -> copia dos arquivos antigos (antes de juntar tudo). Pode apagar.
+  HISTORICO_ATUALIZACOES.txt -> tudo que mudou nesta pasta

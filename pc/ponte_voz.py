@@ -39,18 +39,61 @@ OBRIGATORIOS = {
                           "FRASE_SEM_CEREBRO": None, "FRASE_BUSCA_FALHOU": None},
 }
 
-def ler_arquivo_config(nome):
-    """Le CHAVE = valor de um .txt desta pasta (o que vem depois de # e comentario)."""
-    cfg = {}
-    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), nome)
+# Tudo fica em 2 arquivos, separados por [TOPICOS]. Os nomes antigos continuam valendo no codigo:
+AJUSTES = "ajustes_robo.txt"
+PERSONALIDADES = "personalidades.txt"
+TOPICOS = {"voz_config.txt": (AJUSTES, "VOZ"), "ajustes_som_e_cabeca.txt": (AJUSTES, "SOM_E_CABECA"),
+           "ia_config.txt": (AJUSTES, "IA"), "ajustes_busca.txt": (AJUSTES, "BUSCA"),
+           "ajustes_conversa.txt": (AJUSTES, "CONVERSA"),
+           "personalidade_bravo.txt": (PERSONALIDADES, "BRAVO"),
+           "frases_espera_bravo.txt": (PERSONALIDADES, "BRAVO_FRASES_ESPERA"),
+           "personalidade_educado.txt": (PERSONALIDADES, "EDUCADO"),
+           "frases_espera_educado.txt": (PERSONALIDADES, "EDUCADO_FRASES_ESPERA"),
+           "personalidade_abap.txt": (PERSONALIDADES, "PROGRAMACAO"),
+           "frases_espera_abap.txt": (PERSONALIDADES, "PROGRAMACAO_FRASES_ESPERA")}
+
+def linhas_do_topico(nome):
+    """Devolve as linhas do [TOPICO] (ou do arquivo, se nao for um topico). None = nao existe."""
+    pasta = os.path.dirname(os.path.abspath(__file__))
+    if nome not in TOPICOS:
+        try:
+            return open(os.path.join(pasta, nome), encoding="utf-8-sig").read().splitlines()
+        except FileNotFoundError:
+            return None
+    arq, topico = TOPICOS[nome]
     try:
-        for linha in open(arq, encoding="utf-8-sig"):
+        todas = open(os.path.join(pasta, arq), encoding="utf-8-sig").read().splitlines()
+    except FileNotFoundError:
+        return None
+    dentro, achou, linhas = False, False, []
+    for l in todas:
+        m = re.match(r"^\s*\[([A-Z0-9_]+)\]\s*$", l)
+        if m:
+            dentro = (m.group(1) == topico)
+            achou = achou or dentro
+            continue
+        if dentro:
+            linhas.append(l)
+    return linhas if achou else None
+
+def nome_amigavel(texto):
+    """Troca os nomes antigos pelo arquivo + [TOPICO] nas mensagens de aviso."""
+    for antigo, (arq, topico) in TOPICOS.items():
+        texto = texto.replace(antigo, "%s [%s]" % (arq, topico))
+    return texto
+
+def ler_arquivo_config(nome):
+    """Le CHAVE = valor de um [TOPICO] (o que vem depois de # e comentario)."""
+    cfg = {}
+    linhas = linhas_do_topico(nome)
+    if linhas is None:
+        return None
+    if True:
+        for linha in linhas:
             linha = linha.split("#")[0].strip()
             if "=" in linha:
                 k, v = [x.strip() for x in linha.split("=", 1)]
                 cfg[k.upper()] = v
-    except FileNotFoundError:
-        return None
     return cfg
 
 def verificar_config():
@@ -59,7 +102,7 @@ def verificar_config():
     for nome, regras in OBRIGATORIOS.items():
         cfg = ler_arquivo_config(nome)
         if cfg is None:
-            problemas.append("FALTA O ARQUIVO %s" % nome); continue
+            problemas.append("FALTA (arquivo ou topico) %s" % nome); continue
         for k, faixa in regras.items():
             v = cfg.get(k, "")
             if v == "":
@@ -75,7 +118,7 @@ def verificar_config():
     for modo in ("bravo", "educado", "abap"):
         for base in ("personalidade_", "frases_espera_"):
             if not ler_linhas(base + modo + ".txt"):
-                problemas.append("FALTA O ARQUIVO (ou esta vazio) %s%s.txt" % (base, modo))
+                problemas.append("FALTA (ou esta vazio) %s%s.txt" % (base, modo))
     r = ler_arquivo_config("ajustes_som_e_cabeca.txt") or {}
     try:
         if float(r["LADOS_MIN"]) > float(r["LADOS_MAX"]): problemas.append("ajustes_som_e_cabeca.txt: LADOS_MIN maior que LADOS_MAX")
@@ -83,7 +126,7 @@ def verificar_config():
         if r["CANAL_LADOS"] == r["CANAL_CIMA"]: problemas.append("ajustes_som_e_cabeca.txt: CANAL_LADOS e CANAL_CIMA iguais")
     except (KeyError, ValueError):
         pass
-    return problemas
+    return [nome_amigavel(p) for p in problemas]
 
 
 # =============================== BUSCA NA INTERNET ===============================
@@ -229,12 +272,8 @@ CAMINHOS = [r"C:\Program Files\eSpeak NG\espeak-ng.exe",
 ESPEAK = next((c for c in CAMINHOS if c == "espeak-ng" or os.path.exists(c)), "espeak-ng")
 
 def ler_linhas(nome):
-    """Le um .txt da pasta pc, ignorando linhas vazias e comentarios (#)."""
-    try:
-        arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), nome)
-        return [l.strip() for l in open(arq, encoding="utf-8-sig") if l.strip() and not l.strip().startswith("#")]
-    except FileNotFoundError:
-        return []
+    """Le um [TOPICO] de texto (personalidade, frases), ignorando linhas vazias e comentarios (#)."""
+    return [l.strip() for l in (linhas_do_topico(nome) or []) if l.strip() and not l.strip().startswith("#")]
 
 def melhorar_audio(arq, pico_pct):
     """Deixa o som mais limpo para o alto-falante pequeno:

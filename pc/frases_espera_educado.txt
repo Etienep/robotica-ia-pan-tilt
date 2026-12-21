@@ -1,5 +1,0 @@
-# Frases que o robô fala enquanto a IA pensa (uma por linha, a cada 5 segundos), modo EDUCADO.
-Hum, deixa eu pensar.
-Estou buscando as informações.
-Só um instante, estou processando o contexto.
-Aguarde mais um pouco, ainda estou processando.
