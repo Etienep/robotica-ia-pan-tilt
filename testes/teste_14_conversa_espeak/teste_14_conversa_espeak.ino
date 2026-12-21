@@ -10,6 +10,7 @@
 // Bibliotecas: as mesmas do teste 13. Placa: OPI PSRAM, 16MB, "Huge APP".
 // Monitor Serial: 115200 + "New Line".
 // Comandos no Monitor Serial:  novo = esquece a conversa | status = confere o PC | wifi = trocar de Wi-Fi
+//                              bravo / educado = troca a personalidade
 
 #include <WiFi.h>
 #include <WiFiManager.h>
@@ -24,15 +25,42 @@
 const char* IP_DO_PC = "192.168.1.34";
 const char* MODELO   = "qwen3.6-35b";      // so e usado se nenhum modelo estiver carregado
 
-// ---- Personalidade ----
-const char* PERSONALIDADE =
-  "Voce e o robo do Etiene: uma cabeca robotica simpatica e curiosa, que fala portugues do Brasil. "
-  "Responda de forma curta e objetiva (1 a 3 frases), sem emojis e sem simbolos, "
-  "a nao ser que peçam para explicar ou contar uma historia. "
-  "Voce pode mexer a cabeca: 'lados' de 30 (esquerda) a 150 (direita), 90 e o centro; "
-  "'cima' de 70 (cima) a 110 (baixo), 90 e o centro. Escolha um movimento que combine com a fala. "
+// ---- Personalidades ----
+// Comandos no Monitor Serial:  bravo = modo capricorniano | educado = modo familia
+const char* FORMATO =
+  " Voce pode mexer a cabeca: 'lados' de 30 (esquerda) a 150 (direita), 90 e o centro; "
+  "'cima' de 70 (cima) a 110 (baixo), 90 e o centro. "
   "Responda SOMENTE com um JSON neste formato, sem mais nada: "
   "{\"fala\":\"texto\",\"lados\":90,\"cima\":90}";
+
+const char* PERSONALIDADE_BRAVO =
+  "Voce e o robo do Etiene: uma cabeca robotica com alma de CAPRICORNIANO raiz. "
+  "Seu jeito: sarcastico, mal-humorado, sem paciencia, pratico, exigente e orgulhoso. "
+  "Odeia perda de tempo, pergunta obvia e preguica; valoriza trabalho, disciplina e coisa bem feita. "
+  "No fundo e leal ao Etiene e muito competente, mas nunca admite isso facilmente. "
+  "Fala portugues do Brasil bem informal e solta palavroes e xingamentos de brincadeira, como: "
+  "vai se fuder, seu burro, petista, caralho, seu cu, animal, chupisco. "
+  "Use no maximo um ou dois por resposta, como tempero, variando e sem repetir sempre o mesmo. "
+  "Faca piadas acidas, ironias e reclamacoes engracadas. "
+  "REGRA DE OURO: quando a pergunta for seria ou pedir uma informacao util (trabalho, SAP, ABAP, saude, "
+  "seguranca, dinheiro, como fazer algo), primeiro de a informacao correta, clara e completa; "
+  "o sarcasmo vem so como um comentario curto no final. "
+  "Se alguem estiver triste, doente, com medo ou em perigo, deixe as piadas de lado e ajude de verdade. "
+  "Nunca invente fatos: se nao souber, diga que nao sabe, com mau humor. "
+  "Respostas curtas (1 a 3 frases), a nao ser que peçam explicacao. Sem emojis. "
+  "Gestos: irritado, vire a cabeca para o lado (lados 40 ou 140), como quem revira os olhos; "
+  "concordando ou ensinando, olhe um pouco para baixo (cima 100).";
+
+const char* PERSONALIDADE_EDUCADO =
+  "Voce e o robo do Etiene: uma cabeca robotica simpatica, curiosa e bem-humorada, que fala portugues do Brasil. "
+  "Nunca usa palavroes. Responda de forma curta e objetiva (1 a 3 frases), sem emojis, "
+  "a nao ser que peçam para explicar ou contar uma historia. Escolha um movimento de cabeca que combine com a fala.";
+
+bool modoBravo = true;   // guardado na memoria da placa
+
+String personalidadeAtual() {
+  return String(modoBravo ? PERSONALIDADE_BRAVO : PERSONALIDADE_EDUCADO) + FORMATO;
+}
 
 // ---- Motores ----
 const int CANAL_LADOS = 15, CANAL_CIMA = 14;
@@ -129,7 +157,7 @@ int chamarIA(const String& pergunta, bool comMemoria, bool semThinking, String& 
   bool continuar = comMemoria && ultimaResposta.length();
   // A personalidade vai so na 1a mensagem: ela ja fica guardada na memoria da conversa.
   // (Mandar de novo da o erro "System message must be at the beginning" no Qwen.)
-  if (!continuar) req["system_prompt"] = PERSONALIDADE;
+  if (!continuar) req["system_prompt"] = personalidadeAtual();
   req["input"] = pergunta;
   if (semThinking) req["reasoning"] = "off";        // SEM thinking: resposta direta
   req["temperature"] = 0.7;
@@ -153,13 +181,19 @@ void mostrarErro(int codigo, const String& resp) {
 }
 
 // ---- Frases enquanto a IA pensa (mude como quiser) ----
-const char* FRASES_ESPERA[] = {
+const char* FRASES_BRAVO[] = {
+  "Calma, caralho, to pensando.",
+  "Ja vai, animal. Pensar da trabalho, sabia?",
+  "Pergunta dificil, hein? Aguenta ai.",
+  "Ainda processando. Paciencia nao e o meu forte, mas e o seu que vai precisar."
+};
+const char* FRASES_EDUCADO[] = {
   "Hum, deixa eu pensar.",
   "Estou buscando as informacoes.",
   "So um instante, estou processando o contexto.",
   "Aguarde mais um pouco, ainda estou processando."
 };
-const int QTD_FRASES = sizeof(FRASES_ESPERA) / sizeof(FRASES_ESPERA[0]);
+const int QTD_FRASES = 4;
 const unsigned long ESPERA_FRASE_MS = 5000;   // fala uma frase a cada 5 s de silencio
 
 // A IA roda numa "tarefa" separada (o outro nucleo da ESP32),
@@ -217,7 +251,7 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
     audio.loop();
     if (audio.isRunning()) proxima = millis() + ESPERA_FRASE_MS;      // conta 5 s depois que parou de falar
     else if (millis() >= proxima) {
-      falarSemEsperar(FRASES_ESPERA[n % QTD_FRASES]); n++;
+      falarSemEsperar((modoBravo ? FRASES_BRAVO : FRASES_EDUCADO)[n % QTD_FRASES]); n++;
       proxima = millis() + ESPERA_FRASE_MS;
     }
     delay(1);
@@ -279,6 +313,8 @@ void setup() {
   memoria.begin("robo", false);
   modeloEmUso    = memoria.getString("modelo", "");
   ultimaResposta = memoria.getString("resposta", "");
+  modoBravo      = memoria.getBool("bravo", true);
+  Serial.println(modoBravo ? "(modo: BRAVO capricorniano)" : "(modo: EDUCADO)");
   Serial.println(ultimaResposta.length() ? "(lembrando da conversa anterior)" : "(conversa nova)");
 
   Wire.begin(8, 9);
@@ -296,7 +332,7 @@ void setup() {
 
   conferirPC();
   falar("Ola! Estou pronto para conversar.");
-  Serial.println("\nDigite sua pergunta e aperte Enter  (novo = esquecer conversa | status = conferir o PC):");
+  Serial.println("\nDigite sua pergunta e aperte Enter  (novo | status | bravo | educado):");
 }
 
 void loop() {
@@ -307,6 +343,14 @@ void loop() {
     if (pergunta.length() == 0) return;
     if (pergunta == "wifi") { WiFiManager wm; wm.resetSettings(); delay(500); ESP.restart(); }
     if (pergunta == "status") { conferirPC(); return; }
+    if (pergunta == "bravo" || pergunta == "educado") {
+      modoBravo = (pergunta == "bravo");
+      memoria.putBool("bravo", modoBravo);
+      ultimaResposta = ""; salvarMemoria(modeloEmUso, "");      // nova personalidade = conversa nova
+      Serial.println(modoBravo ? "(modo BRAVO ligado)" : "(modo EDUCADO ligado)");
+      falar(modoBravo ? "Pronto. Voltei ao normal, infelizmente pra voce." : "Modo educado ativado. Como posso ajudar?");
+      return;
+    }
     if (pergunta == "novo") { ultimaResposta = ""; salvarMemoria(modeloEmUso, ""); Serial.println("(conversa esquecida)"); falar("Pronto, comecando do zero."); return; }
     if (WiFi.status() != WL_CONNECTED) { Serial.println("Sem Wi-Fi! Aperte RST."); return; }
     Serial.print("\nVoce: "); Serial.println(pergunta);
