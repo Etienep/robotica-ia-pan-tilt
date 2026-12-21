@@ -16,6 +16,7 @@
 #include <Wire.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <Preferences.h>     // guarda a memoria da conversa mesmo desligando
 #include <Adafruit_PWMServoDriver.h>
 #include "Audio.h"
 
@@ -59,6 +60,12 @@ Adafruit_PWMServoDriver pca(0x40);
 Audio audio;
 int posLados = 90, posCima = 90;
 String ultimaResposta = "";             // memoria da conversa (id do LM Studio)
+Preferences memoria;                    // memoria "permanente" da placa (nao apaga no RST)
+
+void salvarMemoria(const String& modelo, const String& resposta) {
+  memoria.putString("modelo", modelo);
+  memoria.putString("resposta", resposta);
+}
 
 void escreverMotor(int canal, int graus) { pca.writeMicroseconds(canal, map(graus, 0, 180, 500, 2400)); }
 
@@ -113,7 +120,7 @@ String modeloAtivo() {
   return "";
 }
 
-String modeloEmUso = "";
+String modeloEmUso = "";   // carregado da memoria no setup
 
 // Uma chamada ao LM Studio. Devolve o codigo HTTP e a resposta.
 int chamarIA(const String& pergunta, bool comMemoria, bool semThinking, String& resp) {
@@ -173,6 +180,7 @@ bool perguntarIA(const String& pergunta, String& fala, int& lados, int& cima) {
   JsonDocument r;
   if (deserializeJson(r, resp)) { Serial.println("Resposta estranha:"); Serial.println(resp.substring(0, 300)); return false; }
   ultimaResposta = r["response_id"] | "";
+  salvarMemoria(modeloEmUso, ultimaResposta);
   Serial.printf("(a IA respondeu em %.1f s | tokens de thinking: %d)\n",
                 (millis() - t0) / 1000.0, (int)(r["stats"]["reasoning_output_tokens"] | 0));
   String conteudo = "";
@@ -217,6 +225,11 @@ void setup() {
   delay(1500);
   Serial.println("Teste 14 - conversa 100% local (LM Studio + eSpeak)");
 
+  memoria.begin("robo", false);
+  modeloEmUso    = memoria.getString("modelo", "");
+  ultimaResposta = memoria.getString("resposta", "");
+  Serial.println(ultimaResposta.length() ? "(lembrando da conversa anterior)" : "(conversa nova)");
+
   Wire.begin(8, 9);
   pca.begin(); pca.setOscillatorFrequency(27000000); pca.setPWMFreq(50);
   escreverMotor(CANAL_LADOS, 90); escreverMotor(CANAL_CIMA, 90);
@@ -243,7 +256,7 @@ void loop() {
     if (pergunta.length() == 0) return;
     if (pergunta == "wifi") { WiFiManager wm; wm.resetSettings(); delay(500); ESP.restart(); }
     if (pergunta == "status") { conferirPC(); return; }
-    if (pergunta == "novo") { ultimaResposta = ""; Serial.println("(conversa esquecida)"); falar("Pronto, comecando do zero."); return; }
+    if (pergunta == "novo") { ultimaResposta = ""; salvarMemoria(modeloEmUso, ""); Serial.println("(conversa esquecida)"); falar("Pronto, comecando do zero."); return; }
     if (WiFi.status() != WL_CONNECTED) { Serial.println("Sem Wi-Fi! Aperte RST."); return; }
     Serial.print("\nVoce: "); Serial.println(pergunta);
 
