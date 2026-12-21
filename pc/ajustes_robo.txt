@@ -83,9 +83,9 @@ TEMPO_LIMITE_SEG = 8            # tempo maximo de cada busca: 2 a 30 segundos
 SEARXNG_URL = http://localhost:8888
 
 # ---- Frases que o robo fala ----
-FRASE_VOU_BUSCAR = Isso eu nao sei de cabeca. Vou procurar na internet, segura ai.
-FRASE_SEM_CEREBRO = Meu cerebro ta desligado. Vou procurar na internet mesmo.
-FRASE_BUSCA_FALHOU = Procurei na internet e nao achei nada que preste.
+FRASE_VOU_BUSCAR = Isso eu não sei de cabeça. Vou procurar na internet, segura aí.
+FRASE_SEM_CEREBRO = Meu cérebro tá desligado. Vou procurar na internet mesmo.
+FRASE_BUSCA_FALHOU = Procurei na internet e não achei nada que preste.
 
 # =====================================================================================
 # MODELOS PRONTOS para servicos COM CHAVE DE API.
@@ -116,11 +116,11 @@ FRASE_BUSCA_FALHOU = Procurei na internet e nao achei nada que preste.
 # Frases da CONVERSA do robo (comandos e avisos). Salve: vale na proxima pergunta, sem upload.
 # TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
 
-FRASE_NOVO = Pronto, comecando do zero.
-FRASE_MODO_BRAVO = Pronto. Voltei ao normal, infelizmente pra voce.
+FRASE_NOVO = Pronto, começando do zero.
+FRASE_MODO_BRAVO = Pronto. Voltei ao normal, infelizmente pra você.
 FRASE_MODO_EDUCADO = Modo educado ativado. Como posso ajudar?
-FRASE_CODIGO_PRONTO = O codigo completo esta na pasta codigos, arquivo {arquivo}. Quer detalhes? Pede: detalha a parte tal.
-FRASE_ARQUIVO_NAO_ACHADO = Nao achei esse arquivo na pasta para ler. Confere o nome e coloca ele em codigos, para ler.
+FRASE_CODIGO_PRONTO = O código completo está na pasta códigos, arquivo {arquivo}. Quer detalhes? Pede: detalha a parte tal.
+FRASE_ARQUIVO_NAO_ACHADO = Não achei esse arquivo na pasta para ler. Confere o nome e coloca ele em códigos, para ler.
 FRASE_ERRO = Deu um problema aqui na ponte. Olha o Monitor Serial.
 
 # ---- Programacao AUTOMATICA (sem comando) ----
@@ -135,10 +135,10 @@ MINUTOS_CONTINUACAO = 10        # depois de X minutos sem falar de codigo, volta
 # ---- Resposta COMPLETA (sem mexer na personalidade) ----
 # Se a pergunta tiver uma destas palavras, o robo pede para a IA responder completo (e libera MAX_TOKENS_LONGA).
 PALAVRAS_RESPOSTA_LONGA = conte, conta, contar, historia, historinha, explique, explica, explicar, detalhe, detalha, detalhes, como funciona, como surgiu, por que, porque, fale sobre, fala sobre, me fala, descreva, descreve, resuma, resume, resumo, ensina, ensine, me ensina
-INSTRUCAO_RESPOSTA_LONGA = [Esta pergunta pede uma resposta COMPLETA: responda com 8 a 15 frases, com comeco, meio e fim, mantendo a sua personalidade. A regra de respostas curtas nao vale para esta pergunta.]
+INSTRUCAO_RESPOSTA_LONGA = [Esta pergunta pede uma resposta COMPLETA: responda com 8 a 15 frases, com começo, meio e fim, mantendo a sua personalidade. A regra de respostas curtas não vale para esta pergunta.]
 
 # ---- Frases de espera: no comeco rapido, depois espacadas e com o PROGRESSO ----
 ESPERA_FRASES_SEGUIDAS = 2       # quantas frases de espera "rapidas" (a cada ESPERA_FRASE_SEG do [SOM_E_CABECA]): 1 a 20
 ESPERA_DEPOIS_SEG = 90           # depois disso, so 1 aviso a cada X segundos: 10 a 600
-FRASE_PROGRESSO = Ainda to trabalhando nisso: {status}. Segura ai.
-STATUS_PENSANDO_CODIGO = pensando em como fazer o codigo
+FRASE_PROGRESSO = Ainda tô trabalhando nisso: {status}. Segura aí.
+STATUS_PENSANDO_CODIGO = pensando em como fazer o código

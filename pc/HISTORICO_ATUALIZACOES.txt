@@ -122,6 +122,11 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                     "Continue" so se o programa for gigante e cortar no limite (completa o MESMO programa).
                   - ajustes_robo.txt [CONVERSA]: FRASE_CODIGO_PRONTO convida a pedir detalhes.
 
+21/12/2026 18:50  ACENTOS: as frases criadas pelo Claude estavam sem acento (a IA ja respondia com acento).
+                  Acentuadas: ajustes_robo.txt (FRASE_*, STATUS_*, INSTRUCAO_RESPOSTA_LONGA),
+                  personalidades.txt [PROGRAMACAO] (1a linha) e [PROGRAMACAO_FRASES_ESPERA], avisos do cerebro.py.
+                  As personalidades [BRAVO] e [EDUCADO] do Etiene nao foram mexidas.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

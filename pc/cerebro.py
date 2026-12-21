@@ -112,7 +112,7 @@ def proxima(jid):
                         "espera": True}
             if not j["espera"]:
                 e = ler_estado()
-                j["espera"] = F["ler_linhas"]("frases_espera_%s.txt" % ("abap" if e["ativo"] == "abap" else e["base"])) or ["So um instante."]
+                j["espera"] = F["ler_linhas"]("frases_espera_%s.txt" % ("abap" if e["ativo"] == "abap" else e["base"])) or ["Só um instante."]
                 random.shuffle(j["espera"])
             frase = j["espera"][j["n_espera"] % len(j["espera"])]
             j["n_espera"] += 1
@@ -312,7 +312,7 @@ def processar(jid, texto):
     if modo == "abap":
         entrada = contexto_codigo(est, texto) + entrada
     t0 = time.time()
-    if abap: status_job(jid, conv.get("STATUS_PENSANDO_CODIGO", "pensando no codigo"))
+    if abap: status_job(jid, conv.get("STATUS_PENSANDO_CODIGO", "pensando no código"))
     resp = chamar_ia(entrada, sistema, modelo, max_tok, est, chave, raciocinio)
     j = extrair_json(resp) or {"fala": resp}
     emitir(jid, "(a IA respondeu em %.1f s)" % (time.time() - t0), aviso=True)
@@ -458,7 +458,7 @@ def gerar_codigo(jid, g, pedido, sistema, modelo, est, conv, raciocinio="off"):
         f.write(codigo + "\n")
 
     # explicacao: resumo geral + 1 a 3 frases por bloco (rapido, sem raciocinio)
-    status_job(jid, "preparando a explicacao do programa")
+    status_job(jid, "preparando a explicação do programa")
     lista = "\n\n".join("BLOCO %d - %s:\n%s" % (k + 1, t, c[:3000]) for k, (t, c) in enumerate(blocos))
     exp = chamar_ia("Programa %s, dividido em %d blocos:\n\n%s\n\nResponda SOMENTE com JSON: "
                     "{\"resumo\":\"resumo geral falado, ate 5 frases, do que o programa faz\",\"blocos\":"
@@ -495,7 +495,7 @@ def ler_codigo(jid, nome_arq, sistema, modelo, est, conv, raciocinio="off"):
     m = {"nome": nome, "origem": "lido de " + achado, "partes": []}
     emitir(jid, "(lendo %s: %d linhas em %d pedacos)" % (achado, len(linhas), len(pedacos)), aviso=True)
     for k, p in enumerate(pedacos):
-        status_job(jid, "lendo o pedaco %d de %d do arquivo %s" % (k + 1, len(pedacos), achado))
+        status_job(jid, "lendo o pedaço %d de %d do arquivo %s" % (k + 1, len(pedacos), achado))
         a = k * por + 1
         resumo = chamar_ia("Trecho %d de %d do arquivo %s (linhas %d a %d):\n%s\n\nExplique em 2 a 4 frases, "
                            "para ouvir em voz alta, o que este trecho faz (contexto e objetivo, nao linha a linha). "
