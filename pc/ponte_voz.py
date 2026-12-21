@@ -25,7 +25,12 @@ OBRIGATORIOS = {
                         "PASSO_MOTOR": (1, 20), "TEMPO_PASSO_MS": (1, 200),
                         "ESPERA_FRASE_SEG": (1, 60)},
     "ia_config.txt": {"TEMPERATURA": (0, 2), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
-                      "MAX_TOKENS": (20, 4000)},
+                      "MAX_TOKENS": (20, 4000), "MAX_TOKENS_CODIGO": (100, 32000),
+                      "CONTINUACOES_MAX": (0, 10), "LINHAS_POR_PEDACO": (20, 1000),
+                      "TEMPO_LIMITE_IA_SEG": (30, 1800)},
+    "ajustes_conversa.txt": {"FRASE_NOVO": None, "FRASE_MODO_BRAVO": None, "FRASE_MODO_EDUCADO": None,
+                             "FRASE_MODO_ABAP": None, "FRASE_CODIGO_PRONTO": None,
+                             "FRASE_ARQUIVO_NAO_ACHADO": None, "FRASE_ERRO": None},
     "ajustes_busca.txt": {"BUSCA_PRINCIPAL": None, "BUSCA_RESERVA": None, "MAX_RESULTADOS": (1, 10),
                           "TEMPO_LIMITE_SEG": (2, 30), "FRASE_VOU_BUSCAR": None,
                           "FRASE_SEM_CEREBRO": None, "FRASE_BUSCA_FALHOU": None},
@@ -64,6 +69,10 @@ def verificar_config():
                 if not (faixa[0] <= n <= faixa[1]):
                     problemas.append("%s: %s = %s fora da faixa (%s a %s)" % (nome, k, v, faixa[0], faixa[1]))
     problemas += verificar_busca()
+    for modo in ("bravo", "educado", "abap"):
+        for base in ("personalidade_", "frases_espera_"):
+            if not ler_linhas(base + modo + ".txt"):
+                problemas.append("FALTA O ARQUIVO (ou esta vazio) %s%s.txt" % (base, modo))
     r = ler_arquivo_config("ajustes_som_e_cabeca.txt") or {}
     try:
         if float(r["LADOS_MIN"]) > float(r["LADOS_MAX"]): problemas.append("ajustes_som_e_cabeca.txt: LADOS_MIN maior que LADOS_MAX")
@@ -199,6 +208,13 @@ def resumo_curto(res):
     return t
 # =================================================================================
 
+def texto_agora():
+    d = datetime.datetime.now()
+    dias = ["segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado", "domingo"]
+    meses = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto",
+             "setembro", "outubro", "novembro", "dezembro"]
+    return "[Agora: %s, %d de %s de %d, %02d:%02d]" % (dias[d.weekday()], d.day, meses[d.month - 1], d.year, d.hour, d.minute)
+
 def ler_config():
     return ler_arquivo_config("voz_config.txt") or {}
 
@@ -275,6 +291,21 @@ class Voz(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return
+        if u.path in ("/conversar", "/proxima", "/estado"):     # o cerebro (cerebro.py)
+            qs = parse_qs(u.query)
+            if u.path == "/conversar":
+                texto = qs.get("texto", [""])[0].strip()[:4000]
+                registrar("Pergunta: " + texto)
+                resposta = json.dumps({"job": cerebro.novo_job(texto)})
+            elif u.path == "/proxima":
+                resposta = json.dumps(cerebro.proxima(qs.get("job", [""])[0]), ensure_ascii=False)
+            else:
+                resposta = cerebro.status()
+            dados = resposta.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8" if u.path != "/estado" else "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
         if u.path in ("/buscar", "/ajustes_busca"):
             if u.path == "/buscar":
                 qs = parse_qs(u.query)
@@ -297,11 +328,7 @@ class Voz(BaseHTTPRequestHandler):
             self.wfile.write(dados); return
         if u.path in ("/agora", "/ia_config"):
             if u.path == "/agora":
-                d = datetime.datetime.now()
-                dias = ["segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado", "domingo"]
-                meses = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto",
-                         "setembro", "outubro", "novembro", "dezembro"]
-                texto = "[Agora: %s, %d de %s de %d, %02d:%02d]" % (dias[d.weekday()], d.day, meses[d.month - 1], d.year, d.hour, d.minute)
+                texto = texto_agora()
             else:
                 texto = "\n".join(l.split("#")[0].replace(" ", "") for l in ler_linhas("ia_config.txt"))
             dados = texto.encode("utf-8")
@@ -373,6 +400,11 @@ def responder_descoberta():
             registrar("Descoberta: %s" % e)
 
 threading.Thread(target=responder_descoberta, daemon=True).start()
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cerebro
+cerebro.iniciar({"ler_arquivo_config": ler_arquivo_config, "buscar": buscar, "resumo_curto": resumo_curto,
+                 "ler_linhas": ler_linhas, "registrar": registrar, "agora": texto_agora})
 registrar("Ponte de voz ligada na porta %d | eSpeak: %s" % (PORTA, ESPEAK))
 for _p in verificar_config(): registrar("AJUSTE COM PROBLEMA: " + _p)
 print("Teste no navegador: http://localhost:%d/falar?texto=Ola" % PORTA)

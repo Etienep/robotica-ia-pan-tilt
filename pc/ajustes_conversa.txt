@@ -1,0 +1,10 @@
+# Frases da CONVERSA do robo (comandos e avisos). Salve: vale na proxima pergunta, sem upload.
+# TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
+
+FRASE_NOVO = Pronto, comecando do zero.
+FRASE_MODO_BRAVO = Pronto. Voltei ao normal, infelizmente pra voce.
+FRASE_MODO_EDUCADO = Modo educado ativado. Como posso ajudar?
+FRASE_MODO_ABAP = Modo programador ligado. Manda o problema que eu resolvo.
+FRASE_CODIGO_PRONTO = Pronto, o codigo completo esta na pasta codigos, arquivo {arquivo}. A explicacao de cada parte tambem.
+FRASE_ARQUIVO_NAO_ACHADO = Nao achei esse arquivo na pasta para ler. Confere o nome e coloca ele em codigos, para ler.
+FRASE_ERRO = Deu um problema aqui na ponte. Olha o Monitor Serial.

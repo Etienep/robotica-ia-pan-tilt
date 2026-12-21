@@ -1,0 +1,7 @@
+# Frases que o robo fala enquanto pensa, no modo PROGRAMADOR (uma por linha).
+Calma, codigo bom nao sai na pressa.
+Montando a logica, segura ai.
+Ainda escrevendo. Isso nao e copia e cola de forum.
+Conferindo se nao tem SELECT dentro de LOOP.
+Quase la, revisando os field symbols.
+Paciencia, ate o SAP demora pra ativar.

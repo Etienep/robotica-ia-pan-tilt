@@ -47,6 +47,19 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   - Placa (teste 16, upload): cerebro desligado -> avisa e le o resultado da internet;
                     IA nao sabe -> avisa, busca e a IA responde com os resultados.
 
+21/12/2026 14:10  CEREBRO NO PC (teste 17 - placa simples):
+                  - cerebro.py (novo): conversa com a IA, memoria, modos, busca, MODO PROGRAMADOR ABAP
+                    (plano -> codigo parte por parte -> codigos\NOME.abap + NOME_explicacao.txt; se cortar, pede
+                    "continue") e LEITURA de codigo grande em pedacos (arquivos em codigos\para_ler).
+                    Fala quebrada em frases; frases de espera tambem saem daqui.
+                  - ponte_voz.py: /conversar, /proxima, /estado; /verificar confere personalidades e frases.
+                  - ia_config.txt: MAX_TOKENS_CODIGO 3000, CONTINUACOES_MAX 3, LINHAS_POR_PEDACO 150,
+                    TEMPO_LIMITE_IA_SEG 300.
+                  - ajustes_conversa.txt (novo): frases dos comandos e avisos.
+                  - personalidade_abap.txt e frases_espera_abap.txt (novos), resumidos do prompt de arquiteto SAP.
+                  - estado_conversa.json: modo e memoria da conversa agora ficam no PC.
+                  - Placa (teste 17, upload): so fala e mexe a cabeca. Novas funcoes = so arquivos no PC.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
