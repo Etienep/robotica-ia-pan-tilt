@@ -36,3 +36,6 @@ Testes:
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 
 ATENCAO: o Arduino IDE salva sozinho. Se voce digitou a senha no arquivo, ela fica gravada no seu computador.
+
+20/12/2026 - A pasta "pc" (ponte de voz, personalidade e frases) mudou no PC para D:\Ollama_Models\robo.
+             O robo acha o PC sozinho na rede (porta 5006): sem IP fixo.
