@@ -5,7 +5,7 @@
 //
 // No PC, antes de ligar o robo:
 //   1) LM Studio aberto, servidor "Running", modelo carregado
-//   2) Ponte de voz ligada: dois cliques em robotica_ia\pc\iniciar_voz.bat
+//   2) Ponte de voz ligada: D:\Ollama_Models\robo\ativar_inicio_automatico.bat (liga sozinha com o Windows)
 //      (ou, uma vez so, "ativar_inicio_automatico.bat" para ligar sozinha com o Windows)
 // Bibliotecas: as mesmas do teste 13. Placa: OPI PSRAM, 16MB, "Huge APP".
 // Monitor Serial: 115200 + "New Line".
@@ -36,7 +36,7 @@ const char* FORMATO =
   "Responda SOMENTE com um JSON neste formato, sem mais nada: "
   "{\"fala\":\"texto\",\"lados\":90,\"cima\":90}";
 
-// A personalidade e as frases ficam em ARQUIVOS no PC (pasta robotica_ia\pc):
+// A personalidade e as frases ficam em ARQUIVOS no PC (pasta D:\Ollama_Models\robo):
 //   personalidade_bravo.txt, personalidade_educado.txt, frases_espera_bravo.txt, frases_espera_educado.txt
 // Para mudar: edite o .txt e salve (vale na proxima conversa nova: digite "novo"). Sem upload!
 // Abaixo, so uma reserva minima, caso a ponte do PC esteja desligada.
@@ -336,7 +336,7 @@ void conferirPC() {
   Serial.println(ia  ? "Cerebro (LM Studio): LIGADO" : "Cerebro (LM Studio): DESLIGADO -> abra o LM Studio e ligue o servidor");
   if (m.length()) { Serial.print("Modelo carregado:    "); Serial.println(m); }
   else Serial.println("Modelo carregado:    NENHUM (carregue um no LM Studio)");
-  Serial.println(voz ? "Voz (ponte eSpeak):  LIGADA" : "Voz (ponte eSpeak):  DESLIGADA -> de dois cliques em pc\\iniciar_voz.bat");
+  Serial.println(voz ? "Voz (ponte eSpeak):  LIGADA" : "Voz (ponte eSpeak):  DESLIGADA -> no PC: D:\\Ollama_Models\\robo\\reiniciar_voz.bat");
   Serial.println("---------------------------");
 }
 
