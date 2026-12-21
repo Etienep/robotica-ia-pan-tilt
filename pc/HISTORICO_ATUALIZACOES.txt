@@ -72,6 +72,10 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
 21/12/2026 16:55  voz_config.txt: PICO 95 -> 75 e INTENSIDADE 100 -> 90. Com o GAIN do amplificador ligado no GND
                   (+3 dB), o som estourava (chiado forte nos agudos, visto na analise do video).
 
+21/12/2026 17:45  ia_config.txt: TEMPERATURA 1.1 -> 1.0. O LM Studio so aceita ate 1.0 (erro 400 "temperature").
+                  O comentario dizia "ate 1.2" (erro meu): corrigido. ponte_voz.py: /verificar agora barra acima de 1.0.
+                  (Personalidades editadas pelo Etiene nao foram alteradas.)
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros

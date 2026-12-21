@@ -24,7 +24,7 @@ OBRIGATORIOS = {
                         "PENSANDO_LADOS": (0, 180), "PENSANDO_CIMA": (0, 180),
                         "PASSO_MOTOR": (1, 20), "TEMPO_PASSO_MS": (1, 200),
                         "ESPERA_FRASE_SEG": (1, 60)},
-    "ia_config.txt": {"TEMPERATURA": (0, 2), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
+    "ia_config.txt": {"TEMPERATURA": (0, 1), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
                       "MAX_TOKENS": (20, 4000), "MAX_TOKENS_CODIGO": (100, 32000),
                       "CONTINUACOES_MAX": (0, 10), "LINHAS_POR_PEDACO": (20, 1000),
                       "TEMPO_LIMITE_IA_SEG": (30, 1800)},

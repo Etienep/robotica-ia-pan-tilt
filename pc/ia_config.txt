@@ -1,9 +1,9 @@
 # Ajustes de como a IA responde (vale na proxima pergunta, sem upload)
-TEMPERATURA = 0.95      # 0.2 (sempre igual, certinho) a 1.2 (bem criativo/aleatorio)
+TEMPERATURA = 1.0       # 0.2 (sempre igual, certinho) a 1.0 (bem criativo). O LM Studio NAO aceita mais que 1.0
 TOP_P = 0.95            # 0.5 a 1.0: quanto maior, mais variedade de palavras
 REPETICAO = 1.15        # 1.0 (pode repetir) a 1.3 (evita muito repetir palavras)
 MAX_TOKENS = 300        # tamanho maximo da resposta na CONVERSA normal (300 = 1 a 2 minutos de fala)
 MAX_TOKENS_CODIGO = 3000     # tamanho maximo de CADA PARTE no modo programador (abap): 100 a 32000
-CONTINUACOES_MAX = 3         # se uma parte for cortada no limite, quantas vezes pede "continue": 0 a 10
-LINHAS_POR_PEDACO = 150      # ao LER um codigo grande, quantas linhas por pedaco: 20 a 1000
-TEMPO_LIMITE_IA_SEG = 300    # tempo maximo esperando cada resposta da IA: 30 a 1800 segundos
+CONTINUACOES_MAX = 5         # se uma parte for cortada no limite, quantas vezes pede "continue": 0 a 10
+LINHAS_POR_PEDACO = 255      # ao LER um codigo grande, quantas linhas por pedaco: 20 a 1000
+TEMPO_LIMITE_IA_SEG = 180    # tempo maximo esperando cada resposta da IA: 30 a 1800 segundos
