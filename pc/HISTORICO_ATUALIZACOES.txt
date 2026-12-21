@@ -69,6 +69,9 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                   - personalidade_abap.txt: agora sao so as REGRAS TECNICAS (a personalidade continua a bravo).
                   - Placa: nada muda (sem upload).
 
+21/12/2026 16:55  voz_config.txt: PICO 95 -> 75 e INTENSIDADE 100 -> 90. Com o GAIN do amplificador ligado no GND
+                  (+3 dB), o som estourava (chiado forte nos agudos, visto na analise do video).
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
