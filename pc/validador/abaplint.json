@@ -1,0 +1,5 @@
+{
+  "global": {"files": "/src/**/*.*"},
+  "syntax": {"version": "v757", "errorNamespace": "^(LCL_|LIF_|LTY_|TY_)"},
+  "rules": {"parser_error": true, "cds_parser_error": true, "structure": true, "check_syntax": true, "unknown_types": true}
+}

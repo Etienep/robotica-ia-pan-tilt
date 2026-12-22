@@ -34,6 +34,11 @@ where docker >nul 2>nul && (
 REM 4) Servidor do LM Studio (se o comando "lms" estiver instalado)
 where lms >nul 2>nul && lms server start >nul 2>nul
 
+REM    Audio do Telegram: instala o conversor de MP3 (lameenc) se ainda nao tiver
+python -c "import lameenc" >nul 2>nul || python -m pip install --quiet lameenc >nul 2>nul
+REM    Ouvido do robo: instala o Whisper (reconhecimento de voz local) se ainda nao tiver. 1a vez demora.
+python -c "import faster_whisper" >nul 2>nul || python -m pip install --quiet faster-whisper >nul 2>nul
+
 REM 5) Liga a ponte escondida (sem janela)
 start "" pythonw "%~dp0ponte_voz.py"
 

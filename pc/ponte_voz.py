@@ -16,6 +16,7 @@ from urllib.parse import urlparse, parse_qs
 OBRIGATORIOS = {
     "voz_config.txt": {"VOZ": None, "TOM": (0, 99), "VELOCIDADE": (80, 450),
                        "INTENSIDADE": (10, 200), "PICO": (10, 100),
+                       "PAUSA_VIRGULA_MS": (0, 2000), "PAUSA_PONTO_MS": (0, 3000),
                        "TOCAR_NO_ROBO": None, "TOCAR_NO_PC": None},
     "ajustes_som_e_cabeca.txt": {"VOLUME": (0, 21), "EFEITO_ROBO": (0, 1), "FREQ_EFEITO": (1, 200),
                         "CANAL_LADOS": (0, 15), "CANAL_CIMA": (0, 15),
@@ -31,30 +32,56 @@ OBRIGATORIOS = {
     "ia_config.txt": {"TEMPERATURA": (0, 1), "TOP_P": (0, 1), "REPETICAO": (0.5, 2),
                       "MAX_TOKENS": (20, 4000), "MAX_TOKENS_CODIGO": (100, 32000), "MAX_TOKENS_LONGA": (100, 4000),
                       "CONTINUACOES_MAX": (0, 10), "LINHAS_POR_PEDACO": (20, 1000),
-                      "TEMPO_LIMITE_IA_SEG": (30, 1800), "RACIOCINIO_CODIGO": None},
+                      "TEMPO_LIMITE_IA_SEG": (30, 1800), "TEMPO_LIMITE_CODIGO_SEG": (30, 3600),
+                      "RACIOCINIO_CODIGO": None, "RACIOCINIO_ESCREVER": None,
+                      "TEMPERATURA_CODIGO": (0, 1), "REPETICAO_CODIGO": (0.5, 2),
+                      "VALIDAR_SINTAXE": None, "VALIDAR_TENTATIVAS": (0, 10), "ABAP_VERSAO": None},
     "ajustes_conversa.txt": {"FRASE_NOVO": None, "FRASE_MODO_BRAVO": None, "FRASE_MODO_EDUCADO": None,
-                             "FRASE_CODIGO_PRONTO": None,
+                             "FRASE_MODO_FOCO": None, "FRASE_MODO_VISITA": None,
+                             "FRASE_CODIGO_PRONTO": None, "FRASE_CODIGO_FALHOU": None,
+                             "FRASE_CODIGO_COM_ERRO": None, "FRASE_CODIGO_SEM_VALIDAR": None,
                              "FRASE_ARQUIVO_NAO_ACHADO": None, "FRASE_ERRO": None,
                              "PALAVRAS_PROGRAMACAO": None, "PALAVRAS_CONTINUACAO": None,
                              "MINUTOS_CONTINUACAO": (1, 240), "PALAVRAS_RESPOSTA_LONGA": None,
+                             "PALAVRAS_RESPOSTA_LONGA_FOCO": None,
                              "INSTRUCAO_RESPOSTA_LONGA": None, "ESPERA_FRASES_SEGUIDAS": (1, 20),
                              "ESPERA_DEPOIS_SEG": (10, 600), "FRASE_PROGRESSO": None,
                              "STATUS_PENSANDO_CODIGO": None},
+    "ajustes_casa.txt": {"CASA_LIGADA": None, "CASA_URL": None, "CASA_TEMPO_SEG": (2, 60), "FRASE_CASA_FALHOU": None},
+    "ajustes_telegram.txt": {"TELEGRAM_LIGADO": None, "TELEGRAM_DONO": (0, 10**15),
+                             "TELEGRAM_RESPOSTA": None, "TELEGRAM_VOLUME_AUDIO": (10, 100)},
+    "ajustes_sap.txt": {"SAP_LIGADO": None, "SAP_PLUGIN": None, "SAP_MAX_TOKENS": (100, 6000),
+                        "FRASE_SAP_FALHOU": None, "FRASE_SAP_SEM_CONSULTA": None},
+    "ajustes_microfone.txt": {"PINO_SCK": (0, 48), "PINO_WS": (0, 48), "PINO_SD": (0, 48), "GANHO": (1, 64),
+                              "SENSIBILIDADE": (1.2, 20), "SILENCIO_FIM_MS": (200, 3000), "MAX_FALA_SEG": (2, 30),
+                              "MIN_FALA_MS": (100, 3000), "PALAVRAS_ATIVACAO": None, "ESCUTA_SEM_NOME_SEG": (0, 120),
+                              "MODELO_WHISPER": None, "DISPOSITIVO_WHISPER": None, "FRASE_CHAMADO": None},
     "ajustes_busca.txt": {"BUSCA_PRINCIPAL": None, "BUSCA_RESERVA": None, "MAX_RESULTADOS": (1, 10),
                           "TEMPO_LIMITE_SEG": (2, 30), "FRASE_VOU_BUSCAR": None,
-                          "FRASE_SEM_CEREBRO": None, "FRASE_BUSCA_FALHOU": None},
+                          "FRASE_SEM_CEREBRO": None, "FRASE_BUSCA_FALHOU": None,
+                          "FRASE_VOU_BUSCAR_VISITA": None, "FRASE_SEM_CEREBRO_VISITA": None,
+                          "FRASE_BUSCA_FALHOU_VISITA": None},
 }
 
 # Tudo fica em 2 arquivos, separados por [TOPICOS]. Os nomes antigos continuam valendo no codigo:
 AJUSTES = "ajustes_robo.txt"
 PERSONALIDADES = "personalidades.txt"
 TOPICOS = {"voz_config.txt": (AJUSTES, "VOZ"), "ajustes_som_e_cabeca.txt": (AJUSTES, "SOM_E_CABECA"),
+           "ajustes_casa.txt": (AJUSTES, "CASA"),
+           "ajustes_telegram.txt": (AJUSTES, "TELEGRAM"),
+           "ajustes_sap.txt": (AJUSTES, "SAP"),
+           "pronuncia.txt": (AJUSTES, "PRONUNCIA"),
            "ia_config.txt": (AJUSTES, "IA"), "ajustes_busca.txt": (AJUSTES, "BUSCA"),
            "ajustes_conversa.txt": (AJUSTES, "CONVERSA"),
+           "ajustes_microfone.txt": (AJUSTES, "MICROFONE"),
            "personalidade_bravo.txt": (PERSONALIDADES, "BRAVO"),
            "frases_espera_bravo.txt": (PERSONALIDADES, "BRAVO_FRASES_ESPERA"),
            "personalidade_educado.txt": (PERSONALIDADES, "EDUCADO"),
            "frases_espera_educado.txt": (PERSONALIDADES, "EDUCADO_FRASES_ESPERA"),
+           "personalidade_foco.txt": (PERSONALIDADES, "FOCO"),
+           "frases_espera_foco.txt": (PERSONALIDADES, "FOCO_FRASES_ESPERA"),
+           "personalidade_visita.txt": (PERSONALIDADES, "VISITA"),
+           "frases_espera_visita.txt": (PERSONALIDADES, "VISITA_FRASES_ESPERA"),
            "personalidade_abap.txt": (PERSONALIDADES, "PROGRAMACAO"),
            "frases_espera_abap.txt": (PERSONALIDADES, "PROGRAMACAO_FRASES_ESPERA")}
 
@@ -102,6 +129,15 @@ def ler_arquivo_config(nome):
                 cfg[k.upper()] = v
     return cfg
 
+def pronunciar(texto):
+    """Troca as palavras do [PRONUNCIA] pelo jeito de falar (so para a voz; o log guarda o texto original)."""
+    trocas = {re.sub(r"[\s-]+", " ", k): v for k, v in (ler_arquivo_config("pronuncia.txt") or {}).items() if k and v}
+    if not trocas:
+        return texto
+    partes = [r"[\s-]+".join(re.escape(p) for p in k.split(" ")) for k in sorted(trocas, key=len, reverse=True)]
+    return re.sub(r"(?<!\w)(?:%s)(?!\w)" % "|".join(partes),
+                  lambda m: trocas.get(re.sub(r"[\s-]+", " ", m.group(0)).upper(), m.group(0)), texto, flags=re.I)
+
 def verificar_config():
     """Confere TODOS os arquivos de ajuste. Devolve a lista de problemas (vazia = tudo certo)."""
     problemas = []
@@ -120,17 +156,27 @@ def verificar_config():
                     problemas.append("%s: %s = '%s' nao e numero" % (nome, k, v)); continue
                 if not (faixa[0] <= n <= faixa[1]):
                     problemas.append("%s: %s = %s fora da faixa (%s a %s)" % (nome, k, v, faixa[0], faixa[1]))
+    tg = (ler_arquivo_config("ajustes_telegram.txt") or {}).get("TELEGRAM_RESPOSTA", "").lower()
+    if tg and tg not in ("texto", "audio", "ambos"):
+        problemas.append("ajustes_telegram.txt: TELEGRAM_RESPOSTA = '%s' (use: texto | audio | ambos)" % tg)
+    if ler_arquivo_config("pronuncia.txt") is None:
+        problemas.append("FALTA (arquivo ou topico) pronuncia.txt")
+    mic = ler_arquivo_config("ajustes_microfone.txt") or {}
+    if mic.get("DISPOSITIVO_WHISPER") and mic["DISPOSITIVO_WHISPER"].lower() not in ("cpu", "cuda"):
+        problemas.append("ajustes_microfone.txt: DISPOSITIVO_WHISPER = '%s' (use: cpu | cuda)" % mic["DISPOSITIVO_WHISPER"])
     problemas += verificar_busca()
+    problemas += cerebro.verificar_sap()
     voz = ler_arquivo_config("voz_config.txt") or {}
     for k in ("TOCAR_NO_ROBO", "TOCAR_NO_PC"):
         if voz.get(k) and voz[k].lower() not in ("sim", "nao"):
             problemas.append("voz_config.txt: %s = '%s' (use: sim | nao)" % (k, voz[k]))
     if voz.get("TOCAR_NO_ROBO", "").lower() == "nao" and voz.get("TOCAR_NO_PC", "").lower() == "nao":
         problemas.append("voz_config.txt: TOCAR_NO_ROBO e TOCAR_NO_PC estao os dois 'nao' (o robo ficaria mudo)")
-    rac = (ler_arquivo_config("ia_config.txt") or {}).get("RACIOCINIO_CODIGO", "").lower()
-    if rac and rac not in ("off", "low", "medium", "high", "on"):
-        problemas.append("ia_config.txt: RACIOCINIO_CODIGO = '%s' nao existe (use: off | on | low | medium | high)" % rac)
-    for modo in ("bravo", "educado", "abap"):
+    for k in ("RACIOCINIO_CODIGO", "RACIOCINIO_ESCREVER"):
+        rac = (ler_arquivo_config("ia_config.txt") or {}).get(k, "").lower()
+        if rac and rac not in ("off", "low", "medium", "high", "on"):
+            problemas.append("ia_config.txt: %s = '%s' nao existe (use: off | on | low | medium | high)" % (k, rac))
+    for modo in ("bravo", "educado", "foco", "visita", "abap"):
         for base in ("personalidade_", "frases_espera_"):
             if not ler_linhas(base + modo + ".txt"):
                 problemas.append("FALTA (ou esta vazio) %s%s.txt" % (base, modo))
@@ -336,6 +382,46 @@ def melhorar_audio(arq, pico_pct):
         w.setnchannels(par.nchannels); w.setsampwidth(2); w.setframerate(par.framerate)
         w.writeframes((antes + amostras + depois).tobytes())
 
+ABREVIACOES = {"sr", "sra", "srs", "dr", "dra", "prof", "profa", "av", "ex", "obs", "pag", "tel", "art"}
+
+def marcar_pausas(texto, virgula_ms, ponto_ms):
+    """Marca as pausas da pontuacao para o eSpeak (SSML). So conta sinal seguido de espaco:
+    1.500,50, S/4, 10:42 e Dr. Silva continuam sem pausa. ; e : ficam no meio-termo."""
+    saida, fim = "", 0
+    for m in re.finditer(r"(\w*)([.,;:!?\u2026]+)[\"')\]]*\s+(?=\S)", texto):
+        palavra, sinal = m.group(1), m.group(2)
+        if sinal == "." and palavra.lower() in ABREVIACOES:
+            continue
+        ms = virgula_ms if sinal[-1] == "," else (virgula_ms + ponto_ms) // 2 if sinal[-1] in ";:" else ponto_ms
+        saida += html.escape(texto[fim:m.end()], quote=False)
+        if ms > 0:
+            saida += '<break time="%dms"/> ' % ms
+        fim = m.end()
+    return saida + html.escape(texto[fim:], quote=False)
+
+def gerar_wav(texto, pico=None):
+    """Transforma o texto na voz do robo (WAV). pico=None usa o PICO do [VOZ]."""
+    pasta = tempfile.mkdtemp()
+    arq_txt, arq_wav = os.path.join(pasta, "t.txt"), os.path.join(pasta, "v.wav")
+    try:
+        c = ler_config()
+        falta = [k for k in OBRIGATORIOS["voz_config.txt"] if not c.get(k)]
+        if falta:
+            raise ValueError("voz_config.txt: falta preencher " + ", ".join(falta))
+        with open(arq_txt, "w", encoding="utf-8") as f:
+            f.write(marcar_pausas(pronunciar(texto), int(float(c["PAUSA_VIRGULA_MS"].replace(",", "."))),
+                                  int(float(c["PAUSA_PONTO_MS"].replace(",", ".")))))
+        subprocess.run([ESPEAK, "-m", "-v", c["VOZ"], "-s", c["VELOCIDADE"], "-p", c["TOM"],
+                        "-a", c["INTENSIDADE"], "-b", "1",
+                        "-f", arq_txt, "-w", arq_wav], check=True, timeout=60)
+        melhorar_audio(arq_wav, float(c["PICO"].replace(",", ".")) if pico is None else pico)
+        with open(arq_wav, "rb") as f:
+            return f.read()
+    finally:
+        for a in (arq_txt, arq_wav):
+            if os.path.exists(a): os.remove(a)
+        os.rmdir(pasta)
+
 class Voz(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
@@ -348,7 +434,8 @@ class Voz(BaseHTTPRequestHandler):
             self.send_response(200); self.end_headers(); self.wfile.write(b"desligando")
             registrar("Ponte desligada (reinicio)."); os._exit(0)
         if u.path in ("/personalidade", "/frases"):          # textos editaveis da pasta pc
-            modo = "educado" if parse_qs(u.query).get("modo", ["bravo"])[0] == "educado" else "bravo"
+            modo = parse_qs(u.query).get("modo", ["bravo"])[0]
+            if modo not in cerebro.MODOS: modo = "bravo"
             nome = ("personalidade_" if u.path == "/personalidade" else "frases_espera_") + modo + ".txt"
             linhas = ler_linhas(nome)
             if u.path == "/frases":
@@ -388,6 +475,14 @@ class Voz(BaseHTTPRequestHandler):
             dados = resposta.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8" if u.path != "/estado" else "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados))); self.end_headers()
+            self.wfile.write(dados); return
+        if u.path == "/ajustes_microfone":            # so os numeros que a placa usa
+            cfg = ler_arquivo_config("ajustes_microfone.txt") or {}
+            chaves = ("PINO_SCK", "PINO_WS", "PINO_SD", "GANHO", "SENSIBILIDADE", "SILENCIO_FIM_MS", "MAX_FALA_SEG", "MIN_FALA_MS")
+            dados = "\n".join("%s=%s" % (k, cfg[k]) for k in chaves if k in cfg).encode("utf-8")
+            self.send_response(200 if dados else 404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return
         if u.path in ("/buscar", "/ajustes_busca"):
@@ -436,20 +531,8 @@ class Voz(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "audio/wav")
             self.send_header("Content-Length", str(len(dados))); self.end_headers()
             self.wfile.write(dados); return
-        pasta = tempfile.mkdtemp()
-        arq_txt, arq_wav = os.path.join(pasta, "t.txt"), os.path.join(pasta, "v.wav")
         try:
-            with open(arq_txt, "w", encoding="utf-8") as f:
-                f.write(texto)
-            c = ler_config()
-            falta = [k for k in OBRIGATORIOS["voz_config.txt"] if not c.get(k)]
-            if falta:
-                raise ValueError("voz_config.txt: falta preencher " + ", ".join(falta))
-            subprocess.run([ESPEAK, "-v", c["VOZ"], "-s", c["VELOCIDADE"], "-p", c["TOM"],
-                            "-a", c["INTENSIDADE"], "-b", "1",
-                            "-f", arq_txt, "-w", arq_wav], check=True, timeout=60)
-            melhorar_audio(arq_wav, float(c["PICO"].replace(",", ".")))
-            dados = open(arq_wav, "rb").read()
+            dados, c = gerar_wav(texto), ler_config()
             no_pc = c.get("TOCAR_NO_PC", "nao").lower() == "sim"
             no_robo = c.get("TOCAR_NO_ROBO", "sim").lower() == "sim"
             if no_pc:
@@ -465,10 +548,19 @@ class Voz(BaseHTTPRequestHandler):
         except Exception as e:
             registrar("ERRO: %s" % e)
             self.send_response(500); self.end_headers()
-        finally:
-            for a in (arq_txt, arq_wav):
-                if os.path.exists(a): os.remove(a)
-            os.rmdir(pasta)
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        if u.path != "/ouvir":                        # o robo manda o audio que gravou (WAV)
+            self.send_response(404); self.end_headers(); return
+        tam = int(self.headers.get("Content-Length", "0") or 0)
+        wav = self.rfile.read(tam) if 0 < tam <= 2000000 else b""
+        resposta = ouvido.ouvir(wav) if wav else {"ouviu": "", "ignorar": True}
+        dados = json.dumps(resposta, ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(dados))); self.end_headers()
+        self.wfile.write(dados)
 
     def log_message(self, *args):
         pass
@@ -508,6 +600,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cerebro
 cerebro.iniciar({"ler_arquivo_config": ler_arquivo_config, "buscar": buscar, "resumo_curto": resumo_curto,
                  "ler_linhas": ler_linhas, "registrar": registrar, "agora": texto_agora})
+import telegram_robo, casa
+casa.iniciar({"ler_arquivo_config": ler_arquivo_config, "ler_chave": ler_chave, "registrar": registrar})
+cerebro.F["casa"] = casa
+telegram_robo.iniciar({"ler_arquivo_config": ler_arquivo_config, "ler_chave": ler_chave, "registrar": registrar,
+                       "gerar_wav": gerar_wav}, cerebro)
+import ouvido
+ouvido.iniciar({"ler_arquivo_config": ler_arquivo_config, "registrar": registrar,
+                "novo_job": cerebro.novo_job, "job_so_fala": cerebro.job_so_fala,
+                "ultimo_fim": lambda: cerebro.ULTIMO_FIM})
 registrar("Ponte de voz ligada na porta %d | eSpeak: %s" % (PORTA, ESPEAK))
 for _p in verificar_config(): registrar("AJUSTE COM PROBLEMA: " + _p)
 print("Teste no navegador: http://localhost:%d/falar?texto=Ola" % PORTA)

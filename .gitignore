@@ -7,3 +7,4 @@ pc/chaves_secretas.txt
 pc/estado_conversa.json
 pc/codigos/
 __pycache__/
+pc/validador/node_modules/

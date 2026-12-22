@@ -11,14 +11,43 @@
 # Ajustes da VOZ do robo (eSpeak no PC). 
 # TODOS os itens sao obrigatorios. Se faltar algum, o robo avisa no Monitor Serial qual e.
 VOZ = pt-br         # pt-br (original) | pt-br+m1 ... pt-br+m7 | pt-br+croak (robo assustador)
-TOM = 65            # 0 (bem grave) a 99 (agudo). ORIGINAL do eSpeak = 50
-VELOCIDADE = 180    # palavras por minuto: 80 (devagar) a 450 (rapido). ORIGINAL do eSpeak = 175
-INTENSIDADE = 200    # forca da voz no eSpeak: 10 a 200 (ORIGINAL = 100). Ajustado pelo Etiene em 21/12
+TOM = 45            # 0 (bem grave) a 99 (agudo). ORIGINAL do eSpeak = 50
+VELOCIDADE = 150    # palavras por minuto: 80 (devagar) a 450 (rapido). ORIGINAL do eSpeak = 165
+INTENSIDADE = 90    # forca da voz no eSpeak: 10 a 200 (ORIGINAL = 100). Ajustado pelo Etiene em 15/12
 PICO = 20           # volume final do audio em %: 10 a 100. Ajustado pelo Etiene em 21/12 (com GAIN no GND)
+PAUSA_VIRGULA_MS = 350   # pausa na virgula, em milissegundos: 0 a 2000 (o normal do eSpeak = uns 200)
+PAUSA_PONTO_MS = 700     # pausa no ponto, ! e ?: 0 a 3000 (o normal = uns 400). Em ; e : fica o meio-termo
 
 # ---- Onde a voz toca ----
 TOCAR_NO_ROBO = nao     # sim = caixinha do robo | nao = robo mudo (desligado durante os testes, pedido em 21/12)
 TOCAR_NO_PC = sim       # sim = toca no PC: no fone Bluetooth, se ele for o som padrao do Windows | nao
+
+[PRONUNCIA]
+# ---- Como FALAR certas palavras (vale na proxima fala, sem reiniciar) ----
+# PALAVRA = jeito de falar. So muda a VOZ: o texto na tela e no log continua normal.
+# Maiuscula/minuscula tanto faz; espaco e hifen valem igual. Para criar uma nova: escreva como se le em portugues.
+Dani = Dâni
+dump = dâmp
+dumps = dâmps
+debug = débug
+deploy = deplói
+report = ripórti
+reports = ripórts
+field symbol = fild símbou
+field symbols = fild símbous
+select = selékt
+join = djóin
+daily = dêili
+Fiori = fióri
+BAPI = bápi
+hard code = rárdi côudi
+release = rilíze
+feedback = fídi béqui
+commit = comíti
+deadline = dédi láini
+Python = páiton
+Bluetooth = blutúf
+Qwen = quên
 
 [SOM_E_CABECA]
 # ---- Volume e movimentos da cabeca (vale na proxima pergunta) ----
@@ -52,7 +81,7 @@ PENSANDO_LADOS = 100   # posicao "pensando" enquanto espera a IA
 PENSANDO_CIMA = 84
 
 # ---- Velocidade da cabeca ----
-PASSO_MOTOR = 2        # graus por passo: 1 (suave) a 10 (brusco)
+PASSO_MOTOR = 3        # graus por passo: 1 (suave) a 10 (brusco)
 TEMPO_PASSO_MS = 15    # pausa entre passos: maior = mais devagar
 
 # ---- Frases enquanto a IA pensa ----
@@ -65,16 +94,23 @@ PAUSA_MOVIMENTO_MS = 300     # pausa entre um movimento e outro, em milissegundo
 [IA]
 # ---- Jeito da IA responder: criatividade, tamanhos e tempos ----
 # Ajustes de como a IA responde (vale na proxima pergunta, sem upload)
-TEMPERATURA = 1.0       # 0.2 (sempre igual, certinho) a 1.0 (bem criativo). O LM Studio NAO aceita mais que 1.0
-TOP_P = 0.95            # 0.5 a 1.0: quanto maior, mais variedade de palavras
-REPETICAO = 1.15        # 1.0 (pode repetir) a 1.3 (evita muito repetir palavras)
+TEMPERATURA = 0.7       # 0.4 (sempre igual, certinho) a 1.0 (bem criativo). O LM Studio NAO aceita mais que 1.0
+TOP_P = 0.95            # 0.7 a 1.0: quanto maior, mais variedade de palavras
+REPETICAO = 1.10        # 1.0 (pode repetir) a 1.3 (evita muito repetir palavras)
 MAX_TOKENS = 300        # tamanho maximo da resposta na CONVERSA normal (300 = 1 a 2 minutos de fala)
-MAX_TOKENS_CODIGO = 6000     # tamanho maximo de CADA PARTE de codigo (o raciocinio tambem conta aqui): 100 a 32000
+MAX_TOKENS_CODIGO = 12000     # tamanho maximo de CADA PARTE de codigo (o raciocinio tambem conta aqui): 100 a 32000
 CONTINUACOES_MAX = 5         # se uma parte for cortada no limite, quantas vezes pede "continue": 0 a 10
 LINHAS_POR_PEDACO = 255      # ao LER um codigo grande, quantas linhas por pedaco: 20 a 1000
-TEMPO_LIMITE_IA_SEG = 600    # tempo maximo esperando cada resposta da IA (codigo com raciocinio demora): 30 a 1800 segundos
+TEMPO_LIMITE_IA_SEG = 600    # tempo maximo esperando cada resposta da IA na CONVERSA: 30 a 1800 segundos
+TEMPO_LIMITE_CODIGO_SEG = 1800   # o mesmo, para CODIGO (ABAP etc.), que pensa antes: 30 a 3600 segundos (1800 = 30 min)
 MAX_TOKENS_LONGA = 1000     # tamanho maximo quando a pergunta pede resposta completa (conta, explica...): 100 a 4000
-RACIOCINIO_CODIGO = on      # a IA PENSA antes de escrever codigo: off (rapido, pior) | on (mais lento, bem melhor)
+RACIOCINIO_CODIGO = on      # a IA PENSA ao PLANEJAR e conversar sobre codigo: off (rapido, pior) | on (mais lento, melhor)
+RACIOCINIO_ESCREVER = off   # a IA PENSA de novo ao ESCREVER o programa: off (recomendado) | on (o Qwen4 gastou tudo pensando)
+TEMPERATURA_CODIGO = 0.2    # criatividade ao ESCREVER codigo: 0 a 1.0 (baixo = menos sintaxe inventada)
+REPETICAO_CODIGO = 1.0      # ao ESCREVER codigo: deixe 1.0 (codigo repete palavras de proposito)
+VALIDAR_SINTAXE = sim       # confere o ABAP com o abaplint antes de liberar: sim | nao
+VALIDAR_TENTATIVAS = 3      # quantas vezes a IA tenta corrigir os erros do validador: 0 a 10 (cada uma leva uns 3 min)
+ABAP_VERSAO = v757          # release do seu SAP: v750 | v751 | v752 | v753 | v754 | v755 | v756 | v757 | v758
 
 [BUSCA]
 # ---- Busca na internet (as CHAVES ficam no chaves_secretas.txt) ----
@@ -98,6 +134,10 @@ SEARXNG_URL = http://localhost:8888
 FRASE_VOU_BUSCAR = Isso eu não sei de cabeça. Vou procurar na internet, segura aí.
 FRASE_SEM_CEREBRO = Meu cérebro tá desligado. Vou procurar na internet mesmo.
 FRASE_BUSCA_FALHOU = Procurei na internet e não achei nada que preste.
+# No modo VISITA o robo usa estas (mais gentis):
+FRASE_VOU_BUSCAR_VISITA = Boa pergunta! Vou dar uma olhada na internet, só um instante.
+FRASE_SEM_CEREBRO_VISITA = Estou meio sonolento agora, mas vou procurar na internet para vocês.
+FRASE_BUSCA_FALHOU_VISITA = Poxa, procurei e não encontrei essa. Quer tentar perguntar de outro jeito?
 
 # =====================================================================================
 # MODELOS PRONTOS para servicos COM CHAVE DE API.
@@ -123,6 +163,46 @@ FRASE_BUSCA_FALHOU = Procurei na internet e não achei nada que preste.
 # API_NOVA_TEXTO = content                   # campo do texto/resumo de cada resultado
 
 
+[CASA]
+# ---- Home Assistant: controlar a casa pelo robo e pelo Telegram ----
+# A CHAVE fica em chaves_secretas.txt (HOMEASSISTANT = ...). Sem a chave, esta parte fica desligada sozinha.
+CASA_LIGADA = sim                                # sim | nao
+CASA_URL = http://homeassistant.local:8123       # endereco do Home Assistant (ou o IP: http://192.168.1.50:8123)
+CASA_TEMPO_SEG = 15                              # tempo maximo esperando o Home Assistant: 2 a 60
+FRASE_CASA_FALHOU = Não consegui falar com a casa. Confere o Home Assistant.
+
+[SAP]
+# ---- Consulta ao SAP pelo MCP (so LEITURA). O robo escolhe sozinho as ferramentas de cada pergunta ----
+# No LM Studio: Model Server > Server Settings > ligar "Allow calling servers from mcp.json".
+# GRUPO_NOME = palavras da pergunta, separadas por virgula > ferramentas que serao ligadas (so nessa pergunta)
+# Ferramentas que criam, alteram, ativam ou liberam sao bloqueadas no cerebro.py, mesmo se escritas aqui.
+SAP_LIGADO = sim                                # sim | nao
+SAP_PLUGIN = mcp/mcp-abap-adt-write             # nome do MCP no LM Studio
+SAP_MAX_TOKENS = 1500                           # tamanho maximo da resposta: 100 a 6000
+FRASE_SAP_FALHOU = Não consegui consultar o SAP. Olha o motivo no log da ponte.
+FRASE_SAP_SEM_CONSULTA = Não consultei o SAP de verdade, então não vou inventar. Pergunta de novo com o nome do objeto.
+GRUPO_TRANSPORTES = request, requests, transporte, transportes, se09, se10, stms > ListTransports, GetTransport, ReadTransportObjects
+GRUPO_PROGRAMA = le o programa, leia o programa, codigo do programa, fonte do programa, include, includes > GetProgram, GetInclude, SearchObject
+GRUPO_CLASSE = le a classe, leia a classe, codigo da classe, fonte da classe, metodos da classe > GetClass, GetInterface, SearchObject
+GRUPO_FUNCAO = modulo de funcao, parametros da funcao, parametros da bapi, codigo da funcao > GetFunctionModule, SearchObject
+GRUPO_DICIONARIO = campos da tabela, campo da tabela, campos da estrutura, elemento de dados, dominio, se11 > GetTable, GetStructure, GetDataElement, GetDomain
+GRUPO_CDS = campos da cds, le a cds, leia a cds, codigo da cds, fonte da cds > GetDdl, SearchObject
+GRUPO_EXISTE = existe no sap, existe a tabela, existe a cds, existe o programa, existe a classe, procura o objeto, procure o objeto, busca o objeto > SearchObject
+GRUPO_ONDE_USADO = onde e usado, onde e usada, onde usa, quem usa, quem chama, where used > GetWhereUsed, SearchObject
+GRUPO_AMPLIACOES = enhancement, enhancements, ampliacao, ampliacoes > GetEnhancements, GetEnhancementSpot
+GRUPO_SINTAXE = sintaxe do programa, sintaxe da classe, sintaxe da cds, erro de sintaxe > CheckProgram, CheckClass, CheckDdl
+GRUPO_DUMPS = dumps, st22, dump de hoje, ultimo dump > RuntimeListFeeds, RuntimeGetDumpById
+GRUPO_PACOTE = pacote, pacotes, objetos do pacote > GetPackageContents
+GRUPO_INATIVOS = objetos inativos, inativos > GetInactiveObjects
+
+[TELEGRAM]
+# ---- Conversar com o robo pelo Telegram (vale em ate 1 minuto, sem reiniciar) ----
+# A CHAVE do bot fica em chaves_secretas.txt (TELEGRAM = ...). Nunca aqui.
+TELEGRAM_LIGADO = sim    # sim | nao
+TELEGRAM_DONO =  0        # seu numero no Telegram: SO ele e atendido. Com 0, o bot so informa o seu numero
+TELEGRAM_RESPOSTA = ambos       # texto | audio | ambos (escrita + audio)
+TELEGRAM_VOLUME_AUDIO = 80      # volume do audio no Telegram: 10 a 100 (nao mexe no PICO do [VOZ])
+
 [CONVERSA]
 # ---- Frases dos comandos, programacao automatica e respostas completas ----
 # Frases da CONVERSA do robo (comandos e avisos). Salve: vale na proxima pergunta, sem upload.
@@ -131,7 +211,12 @@ FRASE_BUSCA_FALHOU = Procurei na internet e não achei nada que preste.
 FRASE_NOVO = Pronto, começando do zero.
 FRASE_MODO_BRAVO = Pronto. Voltei ao normal, infelizmente pra você.
 FRASE_MODO_EDUCADO = Modo educado ativado. Como posso ajudar?
-FRASE_CODIGO_PRONTO = O código completo está na pasta códigos, arquivo {arquivo}. Quer detalhes? Pede: detalha a parte tal.
+FRASE_MODO_FOCO = Modo foco ativado. Respostas diretas.
+FRASE_MODO_VISITA = Modo visita ativado! Pode deixar que eu recebo todo mundo bem.
+FRASE_CODIGO_PRONTO = Sintaxe validada. O código está na pasta códigos, arquivo {arquivo}.
+FRASE_CODIGO_SEM_VALIDAR = Atenção: o validador não está funcionando, então a sintaxe não foi conferida. Arquivo {arquivo}.
+FRASE_CODIGO_COM_ERRO = Tentei corrigir, mas ainda ficaram {erros} erros de sintaxe. Não use ainda. Arquivo {arquivo}.
+FRASE_CODIGO_FALHOU = Pensei, pensei e não escrevi o código. Não salvei nada. Pede de novo.
 FRASE_ARQUIVO_NAO_ACHADO = Não achei esse arquivo na pasta para ler. Confere o nome e coloca ele em códigos, para ler.
 FRASE_ERRO = Deu um problema aqui na ponte. Olha o Monitor Serial.
 
@@ -139,7 +224,7 @@ FRASE_ERRO = Deu um problema aqui na ponte. Olha o Monitor Serial.
 # A personalidade e sempre a BRAVO (ou EDUCADO, so se voce pedir). Quando a pergunta e de programacao,
 # o robo SOMA as regras tecnicas do personalidades.txt [PROGRAMACAO] e usa a memoria de codigo.
 # Separe as palavras por virgula (sem acento, maiuscula ou minuscula tanto faz).
-PALAVRAS_PROGRAMACAO = abap, codigo, codigos, programa, programar, programacao, report, relatorio z, classe, metodo, interface, select, cds, rap, odata, segw, bapi, badi, user exit, enhancement, funcao, function, modulo de funcao, alv, smartforms, smartform, adobe form, debug, debugar, dump, sap, s/4, s4, s/4hana, hana, ecc, fiori, ui5, sapui5, cpi, iflow, groovy, python, javascript, typescript, sql, json, xml, api, variavel, loop, field-symbol, field symbol, tabela interna, transacao, se38, se80, se24, se11, mcp, arquivo para ler, le o arquivo, ler o arquivo
+PALAVRAS_PROGRAMACAO = abap, codigo, codigos, programa, programar, programacao, report, relatorio z, classe, metodo, interface, select, cds, amdp, bopf, rap, cap, odata, segw, bapi, badi, user exit, enhancement, funcao, function, modulo de funcao, alv, smartforms, smartform, adobe form, debug, debugar, dump, sap, s/4, s4, s/4hana, hana, ecc, fiori, ui5, sapui5, cpi, iflow, groovy, python, javascript, typescript, sql, json, xml, xslt, api, variavel, loop, field-symbol, field symbol, tabela interna, transacao, se38, se80, se24, se11, se16n, st22, acdoca, matdoc, prcd_elements, but000, tvarvc, adt, eclipse, vs code, vscode, mcp, langchain, langgraph, ollama, lm studio, arquivo para ler, le o arquivo, ler o arquivo
 # Se o ultimo assunto foi programacao (ha menos de MINUTOS_CONTINUACAO), estas palavras CONTINUAM nele:
 PALAVRAS_CONTINUACAO = parte, trecho, pedaco, bloco, linha, isso, esse, essa, este, esta, ele, dele, nele, continua, continue, detalha, detalhe, explica, explique, melhora, melhore, ajusta, ajuste, corrige, corrija, muda, mude, altera, altere, refaz, refaca, otimiza, otimize, comenta, comente, por que, porque, como assim
 MINUTOS_CONTINUACAO = 10        # depois de X minutos sem falar de codigo, volta a ser conversa normal: 1 a 240
@@ -148,9 +233,30 @@ MINUTOS_CONTINUACAO = 10        # depois de X minutos sem falar de codigo, volta
 # Se a pergunta tiver uma destas palavras, o robo pede para a IA responder completo (e libera MAX_TOKENS_LONGA).
 PALAVRAS_RESPOSTA_LONGA = conte, conta, contar, historia, historinha, explique, explica, explicar, detalhe, detalha, detalhes, como funciona, como surgiu, por que, porque, fale sobre, fala sobre, me fala, descreva, descreve, resuma, resume, resumo, ensina, ensine, me ensina
 INSTRUCAO_RESPOSTA_LONGA = [Esta pergunta pede uma resposta COMPLETA: responda com 8 a 15 frases, com começo, meio e fim, mantendo a sua personalidade. A regra de respostas curtas não vale para esta pergunta.]
+# No modo FOCO so estas palavras liberam a resposta completa (o resto fica em uma frase):
+PALAVRAS_RESPOSTA_LONGA_FOCO = em detalhes, com detalhes, detalhe, detalha, detalhada, detalhado, detalhadamente, explicacao completa, resposta completa, passo a passo
 
 # ---- Frases de espera: no comeco rapido, depois espacadas e com o PROGRESSO ----
 ESPERA_FRASES_SEGUIDAS = 2       # quantas frases de espera "rapidas" (a cada ESPERA_FRASE_SEG do [SOM_E_CABECA]): 1 a 20
 ESPERA_DEPOIS_SEG = 90           # depois disso, so 1 aviso a cada X segundos: 10 a 600
 FRASE_PROGRESSO = Ainda tô trabalhando nisso: {status}. Segura aí.
 STATUS_PENSANDO_CODIGO = pensando em como fazer o código
+
+
+[MICROFONE]
+# ---- Ouvido do robo (microfone INMP441): "Hey Jarvis, ..." ----
+# A placa grava quando alguem fala (acima do barulho de fundo, que ela mede sozinha) e o PC
+# transforma em texto com o Whisper (local, sem internet). So responde se comecar com o nome.
+PINO_SCK = 15               # pinos do microfone (mudou? aperte RST na placa)
+PINO_WS = 16
+PINO_SD = 17
+GANHO = 4                   # amplifica o som do microfone: 1 a 64
+SENSIBILIDADE = 3.0         # quantas vezes acima do barulho de fundo conta como fala: 1.5 (ouve tudo) a 10 (so fala alta)
+SILENCIO_FIM_MS = 900       # silencio que encerra a frase: 200 a 3000 ms
+MAX_FALA_SEG = 12           # maximo de uma fala: 2 a 30 segundos
+MIN_FALA_MS = 400           # fala mais curta que isso e ignorada (barulho): 100 a 3000 ms
+PALAVRAS_ATIVACAO = hey jarvis, hei jarvis, ei jarvis, rei jarvis, e jarvis, oi jarvis, hey javis, ei javis, jarvis, javis, jarbas
+ESCUTA_SEM_NOME_SEG = 10    # depois que o robo responde, X segundos para continuar SEM dizer "Hey Jarvis": 0 a 120
+MODELO_WHISPER = small      # tiny (rapido, erra mais) | base | small (bom) | medium (melhor, lento)
+DISPOSITIVO_WHISPER = cpu   # cpu (nao disputa a placa de video com a IA) | cuda
+FRASE_CHAMADO = Fala, tô ouvindo.

@@ -6,8 +6,11 @@ ARQUIVOS QUE VOCE EDITA (salvou, vale na hora, sem upload):
                           [SOM_E_CABECA] volume do amplificador, canais e posicoes da cabeca, velocidade
                           [IA]           criatividade, tamanho das respostas, tempos
                           [BUSCA]        busca na internet (SearXNG, DuckDuckGo, modelos Tavily/Brave/API nova)
+                          [CASA]         Home Assistant (chave em chaves_secretas.txt)
+                          [TELEGRAM]     conversar pelo celular (chave em chaves_secretas.txt)
+                          [PRONUNCIA]    como falar certas palavras
                           [CONVERSA]     frases dos comandos, programacao automatica, respostas completas
-  personalidades.txt   -> [BRAVO] (padrao) [EDUCADO] (so quando pedir) [PROGRAMACAO] (somado sozinho
+  personalidades.txt   -> [BRAVO] (padrao) [EDUCADO] [FOCO] [VISITA] (so quando pedir) [PROGRAMACAO] (somado sozinho
                           quando o assunto e codigo) e as FRASES_ESPERA de cada uma.
                           Mudou personalidade? Digite "novo" no robo.
   chaves_secretas.txt  -> chaves de API. SO neste PC. Nunca mande para ninguem.
@@ -28,3 +31,8 @@ PASTAS:
   searxng\            -> configuracao da busca local
   _antigos\           -> copia dos arquivos e .bat antigos (antes de juntar tudo). Pode apagar.
   HISTORICO_ATUALIZACOES.txt -> tudo que mudou nesta pasta
+
+OUVIDO (22/12/2026) - ouvido.py:
+  Diga "Hey Jarvis, ..." perto do microfone do robo. O PC transforma a fala em texto (Whisper, local)
+  e o cerebro responde. Ajustes no [MICROFONE] do ajustes_robo.txt. Na 1a vez o reiniciar_tudo.bat
+  instala o Whisper, e na 1a fala ele baixa o modelo (uns 500 MB): a primeira resposta demora.

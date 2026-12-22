@@ -154,6 +154,111 @@ Toda mudanca nos arquivos desta pasta fica registrada aqui (a mais nova embaixo)
                     pareado). Com o robo mudo, ele recebe silencio do mesmo tamanho (cabeca e conversa no ritmo).
                   - ajustes_robo.txt [VOZ]: TOCAR_NO_ROBO = nao (caixinha desligada nos testes), TOCAR_NO_PC = sim.
 
+22/12/2026 09:10  MODOS FOCO E VISITA (textos e frases escritos pelo Etiene; sem upload):
+                  - cerebro.py: comandos "foco" e "visita" (tambem "modo foco", "modo visita"). Trocar de modo
+                    apaga a memoria da conversa, igual ao bravo/educado. No VISITA a programacao automatica fica desligada.
+                  - ponte_voz.py: le os topicos [FOCO] e [VISITA] e confere se estao preenchidos.
+                  - Copias de antes: _antigos\cerebro_antes_foco_visita.py e _antigos\ponte_voz_antes_foco_visita.py
+                  - Precisa rodar reiniciar_tudo.bat para valer.
+
+22/12/2026 09:15  FOCO MAIS CURTO E BUSCA GENTIL NO VISITA (sem upload):
+                  - ajustes_robo.txt [CONVERSA]: PALAVRAS_RESPOSTA_LONGA_FOCO (no FOCO so elas liberam resposta longa).
+                  - ajustes_robo.txt [BUSCA]: FRASE_VOU_BUSCAR_VISITA, FRASE_SEM_CEREBRO_VISITA, FRASE_BUSCA_FALHOU_VISITA.
+                  - ajustes_robo.txt [CONVERSA]: apagada a linha repetida depois de PALAVRAS_PROGRAMACAO.
+                  - cerebro.py e ponte_voz.py: usam e conferem os itens novos. Rodar reiniciar_tudo.bat.
+                  - Copia de antes: _antigos\ajustes_robo_antes_foco_visita.txt
+
+22/12/2026 09:20  personalidades.txt [BRAVO]: adicionadas 20 piadas e 3 xingamentos (pedidos pelo Etiene) no fim do topico.
+                  Nada do que ja existia foi alterado. Copia de antes: _antigos\personalidades_antes_piadas.txt
+
+22/12/2026 09:30  VOZ MAIS CLARA (sem upload):
+                  - ajustes_robo.txt [VOZ]: VELOCIDADE 165 -> 150. PICO ficou em 20 (pedido do Etiene).
+                  - ajustes_robo.txt [PRONUNCIA] (novo): como falar certas palavras (Dani, dump, debug...).
+                  - ponte_voz.py: aplica o [PRONUNCIA] so na voz; o log mostra o texto original.
+                  - cerebro.py: a IA nao deve mais falar graus/posicoes da cabeca em voz alta.
+                  - Copias de antes: _antigos\*_antes_pronuncia.* | Rodar reiniciar_tudo.bat.
+
+22/12/2026 09:30  ajustes_robo.txt [PRONUNCIA]: "debug" saiu da lista (volta a ser lido como se escreve, pedido do Etiene);
+                  entrou deploy = deplói.
+
+22/12/2026 09:32  ajustes_robo.txt [PRONUNCIA]: debug = débug (forca no comeco da palavra, pedido do Etiene).
+
+22/12/2026 09:40  TELEGRAM (sem upload, sem a placa):
+                  - telegram_robo.py (novo): conversa por texto com o mesmo cerebro, memoria e modos do robo.
+                  - ajustes_robo.txt [TELEGRAM]: TELEGRAM_LIGADO e TELEGRAM_DONO (so o dono e atendido).
+                  - chaves_secretas.txt: linha TELEGRAM (o Etiene cola a chave do BotFather).
+                  - ponte_voz.py: liga o Telegram junto com a ponte. Rodar reiniciar_tudo.bat.
+
+22/12/2026 09:45  TELEGRAM COM AUDIO (sem upload):
+                  - ajustes_robo.txt [TELEGRAM]: TELEGRAM_RESPOSTA = texto | audio | ambos e TELEGRAM_VOLUME_AUDIO.
+                  - ponte_voz.py: a geracao da voz virou a funcao gerar_wav (usada pelo robo e pelo Telegram).
+                  - telegram_robo.py: manda a resposta como mensagem de voz (MP3). Se o audio falhar, vai o texto.
+                  - reiniciar_tudo.bat: instala sozinho o conversor de MP3 (pacote Python lameenc).
+                  - Copias de antes: _antigos\*_antes_audio.* | Rodar reiniciar_tudo.bat.
+
+22/12/2026 10:55  HOME ASSISTANT (sem upload):
+                  - casa.py (novo): manda a frase para o Assist. So alcanca o que foi exposto ao Assist.
+                  - ajustes_robo.txt [CASA] (endereco, tempo, frase) e chaves_secretas.txt (linha HOMEASSISTANT).
+                  - cerebro.py: a IA usa o campo "casa"; "status" mostra a conexao; tira a data "[Agora: ...]" da fala.
+                  - ponte_voz.py: le e confere o [CASA].
+                  - Copias de antes: _antigos\*_antes_casa.* | Rodar reiniciar_tudo.bat e digitar "novo".
+
+22/12/2026 13:35  PEDIDO DE CODIGO COM PERGUNTA (sem upload):
+                  - cerebro.py: se a IA pergunta o escopo de um codigo sem mandar o plano, o pedido fica guardado
+                    e a proxima resposta do Etiene continua com as regras ABAP (ate 3 perguntas seguidas).
+                  - cerebro.py: "novo" tambem apaga o pedido pendente.
+                  - Copia de antes: _antigos\cerebro_antes_pergunta_codigo.py | Rodar reiniciar_tudo.bat e digitar "novo".
+
+22/12/2026 13:40  PAUSAS NA FALA (sem upload):
+                  - ajustes_robo.txt [VOZ]: PAUSA_VIRGULA_MS = 350 e PAUSA_PONTO_MS = 700 (novos, obrigatorios).
+                  - ponte_voz.py: a pontuacao vira pausa na voz. Numeros, S/4, horas e abreviacoes ficam sem pausa.
+                  - Copias de antes: _antigos\*_antes_pausas.* | Rodar reiniciar_tudo.bat.
+
+22/12/2026 13:53  TEMPO LIMITE SEPARADO PARA CODIGO (sem upload):
+                  - ajustes_robo.txt [IA]: TEMPO_LIMITE_CODIGO_SEG = 1800 (novo, obrigatorio). Conversa continua em 600.
+                  - cerebro.py: gerar, ler e conversar sobre codigo usam o limite novo. ponte_voz.py: confere o ajuste.
+                  - Copias de antes: _antigos\*_antes_tempo_codigo.* | Rodar reiniciar_tudo.bat.
+
+22/12/2026 13:55  ajustes_robo.txt [IA]: MAX_TOKENS_CODIGO 6000 -> 12000 (o raciocinio conta no total).
+                  Precisa do modelo carregado com contexto de 16384 no LM Studio.
+
+22/12/2026 14:25  PENSA NO PLANO, ESCREVE DIRETO (sem upload):
+                  - ajustes_robo.txt [IA]: RACIOCINIO_ESCREVER = off (novo). RACIOCINIO_CODIGO (on) vale para o plano.
+                  - ajustes_robo.txt [CONVERSA]: FRASE_CODIGO_FALHOU (nova).
+                  - cerebro.py: resposta vazia ou que nao e codigo nao vira arquivo nem pede "continue".
+                  - ponte_voz.py: confere os ajustes novos.
+                  - Copias de antes: _antigos\*_antes_escrever_direto.* | Rodar reiniciar_tudo.bat.
+
+22/12/2026 15:00  VALIDADOR DE SINTAXE ABAP (sem upload):
+                  - validador\ (nova pasta): abaplint, roda no PC. Instalar 1 vez: validador\instalar_validador.bat
+                  - cerebro.py: escreve, valida, a IA corrige ate VALIDAR_TENTATIVAS vezes e valida de novo.
+                    Se ainda houver erro, o arquivo sai com o final _COM_ERRO.
+                  - cerebro.py: nao gera mais _explicacao.txt para codigo novo: so um resumo curto no chat.
+                  - ajustes_robo.txt [IA]: TEMPERATURA_CODIGO, REPETICAO_CODIGO, VALIDAR_SINTAXE, VALIDAR_TENTATIVAS, ABAP_VERSAO.
+                  - ajustes_robo.txt [CONVERSA]: FRASE_CODIGO_COM_ERRO e FRASE_CODIGO_SEM_VALIDAR (novas), FRASE_CODIGO_PRONTO.
+                  - personalidades.txt [PROGRAMACAO]: regras de sintaxe (ALV, DATA inline, SELECT-OPTIONS).
+                  - Copias de antes: _antigos\*_antes_validador.* | Rodar reiniciar_tudo.bat.
+
+22/12/2026 15:30  SAP PELO MCP, SO LEITURA, COM ESCOLHA AUTOMATICA DE FERRAMENTAS (sem upload):
+                  - ajustes_robo.txt [SAP] (novo topico): grupos de palavras > ferramentas. Editavel.
+                  - cerebro.py: cada pergunta liga so as ferramentas do seu grupo; as outras perguntas, nenhuma.
+                    Lista fechada SAP_SO_LEITURA: nada que crie, altere, ative ou libere. Fora do modo VISITA.
+                  - Se a IA responder sem ter consultado, o robo avisa em vez de falar a resposta.
+                  - ponte_voz.log: ferramentas ligadas e usadas, tokens e tempo de cada consulta.
+                  - LM Studio: ligar "Allow calling servers from mcp.json" em Server Settings.
+                  - Copias de antes: _antigos\*_antes_sap.* | Rodar reiniciar_tudo.bat.
+
+22/12/2026 16:10  O ROBO OUVE: "HEY JARVIS" (teste 19, upload 1 vez):
+                  - ouvido.py (novo): recebe o audio da placa (/ouvir), o Whisper (local, faster-whisper) transforma
+                    em texto e so responde se a frase comecar com "Hey Jarvis" (ou variacoes). Logo depois de uma
+                    resposta, da para continuar sem o nome (ESCUTA_SEM_NOME_SEG).
+                  - ajustes_robo.txt [MICROFONE] (novo): pinos, ganho, sensibilidade, tempos, palavras de ativacao,
+                    modelo do Whisper, FRASE_CHAMADO.
+                  - ponte_voz.py: /ouvir (POST), /ajustes_microfone e conferencia do [MICROFONE].
+                  - cerebro.py: job_so_fala e ULTIMO_FIM (para a janela de conversa).
+                  - reiniciar_tudo.bat: instala o Whisper (faster-whisper) na 1a vez.
+                  - Copias de antes: _antigos\*_antes_ouvido.* | Rodar reiniciar_tudo.bat.
+
 REGRA: daqui pra frente, toda atualizacao de arquivo do PC (voz, personalidade, frases, ponte)
 e feita NESTA pasta e anotada neste historico. Na placa (upload) so o que nao tem alternativa.
 REGRA 2 (21/12/2026): todo dispositivo novo (tela, camera, sensores, luzes...) que tiver parametros
