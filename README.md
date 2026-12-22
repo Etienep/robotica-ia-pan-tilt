@@ -48,7 +48,7 @@ Projeto de uma "cabeça" robótica que gira e inclina (suporte pan-tilt com 2 mi
 | 15 | [Ajustes no PC (volume e cabeça sem upload)](testes/teste_15_ajustes_no_pc/teste_15_ajustes_no_pc.ino) | 21/12/2026 | 🔧 Preparado: [pc/ajustes_robo.txt](pc/ajustes_robo.txt) [SOM_E_CABECA]; confere parâmetros antes de executar |
 | 16 | [Busca na internet (SearXNG + DuckDuckGo)](testes/teste_16_busca_internet/teste_16_busca_internet.ino) | 21/12/2026 | ✅ OK com o cérebro desligado (falta testar a IA pedindo busca): [pc/ajustes_robo.txt](pc/ajustes_robo.txt) [BUSCA]; chaves de API só no PC (`chaves_secretas.txt`) |
 | 17 | [Placa simples: cérebro todo no PC](testes/teste_17_placa_simples/teste_17_placa_simples.ino) | 21/12/2026 | 🔧 Preparado: [pc/cerebro.py](pc/cerebro.py) — IA, busca, modo programador ABAP (código em partes) e leitura de código. Inteligência nova = sem upload |
-| 18 | [Microfone INMP441 (I2S)](testes/teste_18_microfone/teste_18_microfone.ino) | 22/12/2026 | 🔧 Preparado: VDD→3V3, GND, L/R→GND, SCK→15, WS→16, SD→17 |
+| 18 | [Microfone INMP441 (I2S)](testes/teste_18_microfone/teste_18_microfone.ino) | 22/12/2026 | ✅ OK (som no canal direito): VDD→3V3, GND, L/R→GND, SCK→15, WS→16, SD→17 |
 | 07b | [Conferir fios da câmera sem multímetro](testes/teste_07b_camera_fios/teste_07b_camera_fios.ino) | 18/12/2026 | ⚠️ Câmera não "aparece" nos bornes 19/20: sem energia ou emenda sem contato (fio esmaltado) |
 
 > A senha do Wi-Fi e a chave de API **nunca** vão para este repositório. Nos arquivos elas aparecem como `COLOQUE_SUA_SENHA_AQUI` e `COLOQUE_SUA_CHAVE_DE_API_AQUI`.
