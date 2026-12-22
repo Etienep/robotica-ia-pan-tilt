@@ -35,7 +35,7 @@ Testes:
   15  teste_15_ajustes_no_pc 21/12/2026 PREPARADO  volume e cabeca saem do codigo para ajustes_som_e_cabeca.txt no PC; voz original do eSpeak com volume alto; confere se falta parametro antes de executar
   16  teste_16_busca_internet 21/12/2026 OK (cerebro desligado)  busca na internet pela ponte (SearXNG principal, DuckDuckGo reserva): cerebro desligado -> le o resultado; IA nao sabe -> busca e responde
   17  teste_17_placa_simples 21/12/2026 PREPARADO  placa so fala e mexe a cabeca; cerebro no PC (cerebro.py): IA, busca, modo programador ABAP em partes, leitura de codigo em pedacos
-  18  teste_18_microfone 22/12/2026 PREPARADO  microfone INMP441 (I2S): barrinha de volume no Serial. VDD 3V3, GND, L/R GND, SCK 15, WS 16, SD 17
+  18  teste_18_microfone 22/12/2026 RESPONDEU (faltava L/R no GND; som no canal DIREITO)  microfone INMP441 (I2S): barrinha de volume no Serial. VDD 3V3, GND, L/R GND, SCK 15, WS 16, SD 17
 
 Para abrir um teste: Arduino IDE -> File -> Sketchbook -> robotica_ia -> nome do teste.
 
